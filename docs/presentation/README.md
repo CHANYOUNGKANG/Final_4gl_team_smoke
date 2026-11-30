@@ -65,3 +65,8 @@
 | 두 AZ 실행·권한 인계 | [EKS 과정](../../aws/infrastructure/1127-eks-access-and-controller.md) | 노드2개 Ready·2a/2c, 접근 그룹 정정, chart3.6.2 설치 결과. 전체 설정 원문은 미확보 |
 | 데이터 보존 검증 | [이관 대조표](../../aws/migration/1127-source-and-target-evidence.md) · [실행 발췌](../../aws/verification/1127-recovered-user-results.log) | 실제 원본과 RDS14/1/6·digest, EFS/S3 첨부189,525bytes·SHA 일치. 새 AWS 재실행이 아닌 사용자 출력 회수 대조 |
 | 성공과 남은 시험 구분 | [운영 기록](../../aws/operations/1127-sync-and-handoff.md) | 수동 Job Complete1/1과 CronJob suspend=True를 함께 설명. 정기 자동화 성공으로 제시하지 않음 |
+
+## DAY3 발표 자료 후보 (11/30)
+
+- [실제 JSP CI #18](../../cicd/verification/1130-notice-ci-build-18-auto.log): SCM 자동 감지, 테스트 8/8, Maven·Docker·ECR 검증 화면/로그의 근거.
+- [Green 업무 앱 기능·AWS 인계](../../cicd/verification/1130-green-functional-check.md): 실제 RDS/EFS 연동, 교차 Pod CRUD 및 기존 첨부 무결성, Slack 연결. 대화 요약/인계와 원본 발췌의 증거 수준 구별. 원본 캡처 추가 확보 전 화면 생성하지 않음.
