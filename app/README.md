@@ -63,3 +63,11 @@ sudo cp notice.war /opt/tomcat/webapps/ROOT.war && sudo chown tomcat:tomcat /opt
 sudo systemctl start tomcat && sleep 10
 curl -s http://127.0.0.1/health; echo
 ```
+
+## Redis Cache-Aside (검토용, 기본 OFF)
+
+- `REDIS_ENABLED=true`일 때만 공개 공지 목록의 검색·분류 없는 1페이지(10건, 전체 건수 포함)를 공유 캐시에서 읽는다. 상세·검색·첨부·검증용 글은 기존 처리 유지.
+- `REDIS_HOST`: primary DNS (포트 제외), `REDIS_PORT`: 6379, `REDIS_PASSWORD`: Kubernetes Secret의 키. TLS 및 호스트명 검증 필수. 실제 값 저장 금지.
+- TTL 60초. DB commit 후 generation marker 변경, 이전 reader의 CAS 재저장 차단. Redis 조회/저장 실패는 RDS 직접 조회 또는 결과 유지. 연결/읽기 200ms, pool 대기 100ms, 오류 후 Pod별 10초 재시도 유예. DNS/TLS 포함 종단 지연 상한을 의미하지 않는다.
+- `X-Smoke-Cache`: HIT/MISS/FALLBACK/BYPASS/DISABLED. MISS 뒤 저장 실패도 사용자 DB 결과는 유지. DB 오류는 HTTP 503. /health는 기존 DB/storage 기준 유지. 조회수 및 직접 SQL/구버전 쓰기는 TTL 내 오래된 값이 보일 수 있고, Redis 무효화 실패 시에도 TTL 내 stale 허용. 강한 일관성 보장 아님.
+- 온프레미스 및 CI 기존 경로는 기본 OFF. 운영 활성화 전 서버/AWS 담당 승인과 후보 실측 필요. [연동 계획](../cicd/redis/README.md).

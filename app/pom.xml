@@ -18,6 +18,12 @@
   </properties>
 
   <dependencies>
+    <!-- Optional Redis cache; existing DB remains authoritative. -->
+    <dependency>
+      <groupId>redis.clients</groupId>
+      <artifactId>jedis</artifactId>
+      <version>5.2.0</version>
+    </dependency>
     <!-- 운영 DB (온프레미스 MariaDB · AWS RDS) -->
     <dependency>
       <groupId>org.mariadb.jdbc</groupId>
