@@ -1,0 +1,52 @@
+package kr.smoke.site;
+
+import org.junit.jupiter.api.Test;
+import java.sql.Timestamp;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class NoticeCacheTest {
+    static class Fake implements NoticeCache.Backend {
+        String value; boolean down;
+        void check(){if(down)throw new IllegalStateException("offline");}
+        public String get(){check();return value;}
+        public void reserve(String m){check();if(value==null)value=m;}
+        public void store(String m,String v){check();if(Objects.equals(value,m))value=v;}
+        public void invalidate(String m){check();value=m;}
+    }
+    static NoticeCache.Page page(){
+        Map<String,Object> m=new HashMap<>();
+        m.put("id",7);m.put("title","공지 테스트");m.put("writer","팀");
+        m.put("reg",Timestamp.valueOf("2026-11-30 12:34:56.123456"));
+        m.put("cat","공지");m.put("hit",3);m.put("pin",true);m.put("fcnt",1);
+        return new NoticeCache.Page(1,List.of(m));
+    }
+    @Test void disabled(){assertEquals(NoticeCache.Status.DISABLED,new NoticeCache(false,null).read().status());}
+    @Test void missThenHit(){
+        var f=new Fake();var c=new NoticeCache(true,f);var r=c.read();
+        assertEquals(NoticeCache.Status.MISS,r.status());assertNotNull(r.marker());
+        c.store(r.marker(),page());var hit=c.read();
+        assertEquals(NoticeCache.Status.HIT,hit.status());assertEquals(page(),hit.page());
+    }
+    @Test void invalidateAndRejectStaleFill(){
+        var f=new Fake();var c=new NoticeCache(true,f);var before=c.read();
+        c.invalidate();c.store(before.marker(),page());
+        var after=c.read();assertEquals(NoticeCache.Status.MISS,after.status());
+        assertNotEquals(before.marker(),after.marker());c.store(after.marker(),page());
+        assertEquals(NoticeCache.Status.HIT,c.read().status());
+    }
+    @Test void unavailableFallsBack(){
+        var f=new Fake();f.down=true;var c=new NoticeCache(true,f);
+        assertEquals(NoticeCache.Status.FALLBACK,c.read().status());
+        f.down=false;assertEquals(NoticeCache.Status.FALLBACK,c.read().status());
+        assertDoesNotThrow(c::invalidate);
+    }
+    @Test void missingConfigFallsBack(){assertEquals(NoticeCache.Status.FALLBACK,new NoticeCache(true,null).read().status());}
+    @Test void corruptValueFallsBack(){var f=new Fake();f.value="invalid";assertEquals(NoticeCache.Status.FALLBACK,new NoticeCache(true,f).read().status());}
+    @Test void cacheWriteFailureDoesNotBreakDbResult(){
+        var f=new Fake();var c=new NoticeCache(true,f);var r=c.read();f.down=true;
+        assertDoesNotThrow(()->c.store(r.marker(),page()));assertDoesNotThrow(c::invalidate);
+        assertEquals(NoticeCache.Status.FALLBACK,c.read().status());
+    }
+    @Test void bypass(){assertEquals(NoticeCache.Status.BYPASS,NoticeCache.Read.bypass().status());}
+}
