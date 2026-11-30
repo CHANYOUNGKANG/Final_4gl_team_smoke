@@ -280,7 +280,7 @@ def release(e,mode,active,candidate):
     e.guard(); backup(e,changed)
     samples=Samples(e.host,{active,candidate})
     samples.begin()
-    mutated=False; injected=False; restored=False
+    mutated=False; injected=False; restored=False; finished=False; failed=0
     try:
         time.sleep(5)
         require(samples.rows and all(r[-1]=="PASS" for r in samples.rows),"baseline sample failure")
@@ -297,20 +297,26 @@ def release(e,mode,active,candidate):
         if mode=="ROLLBACK_TEST":
             injected=True
             raise ValueError("synthetic post-switch assertion failure")
+        # Stop sampling before declaring success; a late sample failure also triggers restoration.
+        failed=samples.finish(); finished=True
+        require(failed==0,"HTTP continuity failure")
         print("RELEASE SWITCH SUCCESS active="+e.candidate,flush=True)
     except (Exception,KeyboardInterrupt) as exc:
         print("RELEASE CHECK FAILED: "+(str(exc) if isinstance(exc,ValueError) else type(exc).__name__),flush=True)
         if mutated:
             samples.phase="ROLLBACK"
             started=time.monotonic()
-            require(canonical(e.actions()) in (canonical(e.original),canonical(changed)),"ROLLBACK UNCONFIRMED: external edit; use private backup")
-            e.modify(e.original); e.confirm(e.original,active)
-            restored=True
+            try:
+                require(canonical(e.actions()) in (canonical(e.original),canonical(changed)),"external edit; use private backup")
+                e.modify(e.original); e.confirm(e.original,active)
+                restored=True
+            except (Exception,KeyboardInterrupt):
+                raise ValueError("ROLLBACK UNCONFIRMED: stop and contact AWS owner; inspect private backup") from None
             print(f"ROLLBACK VERIFIED active={e.active} elapsed_s={time.monotonic()-started:.2f}",flush=True)
             samples.phase="RESTORED"; time.sleep(5)
         if not (injected and restored): raise ValueError("release failed; inspect rollback log") from None
     finally:
-        failed=samples.finish()
+        if not finished: failed=samples.finish()
     require(failed==0,"HTTP continuity failure")
     require(any(r[2]=="/health" and r[4:6]==active and r[-1]=="PASS" for r in samples.rows),"active sample missing")
     if mode=="ROLLBACK_TEST":

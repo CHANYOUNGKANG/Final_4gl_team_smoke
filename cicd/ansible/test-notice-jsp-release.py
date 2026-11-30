@@ -38,4 +38,29 @@ class Tests(unittest.TestCase):
         self.assertTrue(m.health_identity(h,("blue","1234567")))
         h["db"]="DOWN"
         self.assertFalse(m.health_identity(h,("blue","1234567")))
+    def test_synthetic_release_restores_original(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        e=SimpleNamespace(original=self.actions(),groups={"blue":"b","green":"g"},active="green",candidate="blue",host="fake")
+        e.guard=Mock(); e.actions=Mock(return_value=m.switch_actions(e.original,e.groups,"blue"))
+        e.modify=Mock(); e.confirm=Mock()
+        a=("green","1234567"); c=("blue","7654321")
+        sample=Mock()
+        sample.rows=[("0","BASELINE","/health",200,*a,"PASS"),("1","CANDIDATE","/health",200,*c,"PASS"),("2","RESTORED","/health",200,*a,"PASS")]
+        sample.finish.return_value=0
+        with patch.object(m,"Samples",return_value=sample),patch.object(m,"backup"),patch.object(m.time,"sleep"):
+            m.release(e,"ROLLBACK_TEST",a,c)
+        self.assertEqual(e.modify.call_count,2)
+        self.assertEqual(e.modify.call_args.args[0],e.original)
+    def test_failed_route_rolls_back_and_fails(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        e=SimpleNamespace(original=self.actions(),groups={"blue":"b","green":"g"},active="green",candidate="blue",host="fake")
+        e.guard=Mock(); e.actions=Mock(return_value=m.switch_actions(e.original,e.groups,"blue"))
+        e.modify=Mock(); e.confirm=Mock(side_effect=[ValueError("candidate failed"),None])
+        a=("green","1234567"); c=("blue","7654321")
+        sample=Mock(); sample.rows=[("0","BASELINE","/health",200,*a,"PASS")]; sample.finish.return_value=0
+        with patch.object(m,"Samples",return_value=sample),patch.object(m,"backup"),patch.object(m.time,"sleep"):
+            with self.assertRaises(ValueError): m.release(e,"SWITCH",a,c)
+        self.assertEqual(e.modify.call_args.args[0],e.original)
 if __name__=="__main__": unittest.main()
