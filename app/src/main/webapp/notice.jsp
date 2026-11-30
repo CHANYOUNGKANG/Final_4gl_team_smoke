@@ -20,6 +20,13 @@
     List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
     int total = 0;
     String dbError = null;
+    kr.smoke.site.NoticeCache cache = kr.smoke.site.NoticeCache.instance();
+    boolean eligible = cat.isEmpty() && q.isEmpty() && pg == 1;
+    kr.smoke.site.NoticeCache.Read cached = eligible ? cache.read() : kr.smoke.site.NoticeCache.Read.bypass();
+    if (cached.page() != null) {
+        total = cached.page().total();
+        rows = cached.page().rows();
+    } else {
     Connection conn = null; PreparedStatement ps = null; ResultSet rs = null;
     try {
         conn = getConn();
@@ -56,6 +63,12 @@
     } catch (Exception e) {
         dbError = e.getMessage();
     } finally { closeQuietly(rs, ps, conn); }
+    if (dbError == null && cached.marker() != null)
+        cache.store(cached.marker(), new kr.smoke.site.NoticeCache.Page(total, rows));
+    }
+    response.setHeader("X-Smoke-Cache", cached.status().name());
+    response.setHeader("Cache-Control", "no-store");
+    if (dbError != null) response.setStatus(503);
 
     int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
     String base = ctx + "/notice.jsp?cat=" + url(cat) + "&f=" + url(field) + "&q=" + url(q) + "&page=";

@@ -1,5 +1,24 @@
 # 네트워크·보안 작업일지
 
+## 2026-11-30 · DAY 3 — 통합 검증 인계 점검
+
+### 실제 확인한 결과
+- 저장소의 [DAY3 기록](../docs/daily/1130.md)과 [인계표](../docs/delivery/README.md)를 대조했다. CI/CD 담당 기록에는 실제 JSP 자동 배포 연쇄 HTTP 148/148 및 합성 실패 롤백 HTTP 262/262 성공이 있다. 이는 네트워크 담당 장비 실측이나 본사·지사 절체 결과가 아니다.
+- [공식 진행률 #1](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1): 전체 21/32, 네트워크 1/8. DAY3 네트워크 신규 실행 근거는 확인되지 않았다.
+- [운영 알림 #29](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)는 VPN 미연결 환경에서 관리 서버가 HTTPS로 SQS를 조회하는 인계안을 추적한다. 실제 수신 성공으로 판정하지 않는다.
+
+### 막힌 부분
+- VLAN20 중복 주소, CPU hog 원인, Core2/HSRP901, 최종 GNS3 서비스·DB 경로 및 [주소 인계 #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)은 해결 증빙 미확보.
+- ACL/NAT/VPN/IDS 및 네트워크 절체 시간은 미검증. 다른 파트의 ALB 전환 시간을 네트워크 절체 시간으로 사용하지 않는다.
+
+### 다음 작업
+- 네트워크: 중복 주소와 L2 경로 조사, Core2/HSRP901 및 절체 실측.
+- 네트워크·서버: 서비스/DB 주소·게이트웨이 합의, 최종 경로 TCP 3306/2049 허용·차단 검증.
+- 네트워크·서버·AWS: #29의 HTTPS 송신 경로 및 최소 허용 정책 협의, 동일 시험 식별자·발생 시각과 IDS/운영 메일 수신 로그 대조. 실제 접속값은 비공개 인계.
+
+### 증빙
+- 위 DAY3 공통 기록 및 이슈 #1/#11/#29. 신규 장비 Config·콘솔 원본·증빙 이미지는 확보하지 못했다.
+
 ## 2026-11-27 · DAY 2 — 저장소 인계 점검
 
 ### 실제 확인한 결과

@@ -33,5 +33,22 @@ pipeline {
       }
     }
   }
-  post { success { echo "NOTICE RELEASE OK: mode=${params.RELEASE_MODE}; build=${env.BUILD_NUMBER}" } }
+  post {
+    success { echo "NOTICE RELEASE OK: mode=${params.RELEASE_MODE}; build=${env.BUILD_NUMBER}" }
+    cleanup {
+      script {
+        def result = currentBuild.currentResult
+        if (params.RELEASE_MODE in ['SWITCH', 'ROLLBACK_TEST'] && result in ['SUCCESS', 'FAILURE']) {
+          catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE', catchInterruptions: false,
+                     message: 'Slack notification failed') {
+            withEnv(["DEPLOY_RESULT=${result}", "DEPLOY_ACTION=${params.RELEASE_MODE}"]) {
+              withCredentials([string(credentialsId: 'slack-webhook-jenkins', variable: 'SLACK_WEBHOOK')]) {
+                sh 'python3 cicd/jenkins/notify-deployment-slack.py'
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

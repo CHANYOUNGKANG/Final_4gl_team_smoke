@@ -160,3 +160,20 @@ jobs:
       - name: 앱 로그 (실패 시)
         if: failure()
         run: docker logs notice 2>&1 | tail -120 || true
+
+  redis-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Cache unit tests and WAR
+        working-directory: app
+        run: mvn -B -ntp clean package
+      - name: Isolated Redis TLS AUTH cache and fallback
+        run: bash cicd/redis/test-cache-tls.sh

@@ -101,5 +101,7 @@
         response.sendRedirect(ctx + "/write.jsp?err=db"); return;
     } finally { closeQuietly(rs, ps, conn); }
 
+    // DB and attachment transaction already committed. Cache failure never rolls it back.
+    kr.smoke.site.NoticeCache.instance().invalidate();
     response.sendRedirect(ctx + "/view.jsp?id=" + newId);
 %>

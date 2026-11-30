@@ -41,3 +41,38 @@
 11/26은 자료 정리·업로드 기준일이다. 화면에 시각이 보이는 도메인 등록 실패 자료 외의 원본은 정확한 캡처 시각과 리소스 생성 시각을 단정하지 않는다. 실제 스크린샷의 민감 부분만 불투명하게 제거하고 메타데이터를 지웠으며 성공 화면을 생성하지 않았다. 실패·보류·미검증 자료를 성과 지표로 바꾸지 않는다.
 
 [AWS 상세 설명·출처](../../aws/WORKLOG.md) · [AWS 현황](../../aws/README.md)
+
+## AWS · 11/27 실제 구축 화면 (11/28 회수)
+
+담당: 이우빈. 각 자료의 출처·업로드 시각·증명 범위는 [AWS 작업일지](../../aws/WORKLOG.md)와 [구성 기록](../../aws/infrastructure/1127-console-configuration.md)에 있다. 실제 원본을 마스킹한 사본이며 생성 전 설정 양식은 성공 증빙에 포함하지 않았다.
+
+| 발표 후보 | 실제 화면 | 설명과 한계 |
+| --- | --- | --- |
+| Blue/Green 대상 준비 | [Blue](../../aws/evidence/1127-alb-blue-targets-masked.png), [Green](../../aws/evidence/1127-alb-green-targets-masked.png) | 대상 그룹 각각 Healthy 2개. 팀원 파이프라인의 전환·복귀 로그와 함께 설명 |
+| HTTP 경로와 리스너 | [test-v2 응답](../../aws/evidence/1127-alb-http-response-masked.png), [HTTP80 리스너](../../aws/evidence/1127-alb-http-listener-masked.png) | 실제 정적 시험 응답 및 Blue100/Green0. HTTPS 완료로 제시하지 않음 |
+| DB 대상 준비 | [DB subnet group](../../aws/evidence/1127-rds-subnet-group-masked.png), [RDS](../../aws/evidence/1127-rds-instance-masked.png) | 두 AZ DB subnet group 및 RDS 사용 가능·private. EKS 두 AZ 배치 또는 DB 복원 무결성과 구분 |
+| 공유 파일 저장소 | [EFS Access Point](../../aws/evidence/1127-efs-access-point-masked.png) | 사용 가능·UID/GID1500. 실제 마운트·해시 검증은 별도 |
+| 이관 원본과 S3 대상 | [버킷](../../aws/evidence/1127-s3-bucket-masked.png), [객체](../../aws/evidence/1127-s3-object-masked.png) | S3 객체1개·표시크기와 원본 목록 대응. [원본 기준값](../../aws/verification/1127-handoff-source-baseline-masked.log)은 온프레미스이며 RDS 복원 후 결과가 아님 |
+## AWS · DAY2 재조회 보완 자료
+
+11/27 수행 결과를 11/28에 보완했다. 기존 다른 파트의 후보와 AWS9장은 유지한다. 원본과 마스킹 사본을 대조한 신규 이미지는 아래3장이다.
+
+| 후보 | 경로 | 설명·증명 범위 |
+| --- | --- | --- |
+| ALB 포트 규칙 | [ALB SG](../../aws/evidence/1127-alb-security-group-masked.png) | 저장된 TCP80·443 규칙. 소스 범위는 화면 밖이며 HTTPS 완료와 구분 |
+| DB 접속 경계 | [RDS SG](../../aws/evidence/1127-rds-security-group-masked.png) | TCP3306 출발지 Bastion/EKS cluster SG. 실제 접속·복원은 별도 사용자 결과 |
+| 공유 파일 접속 경계 | [EFS SG](../../aws/evidence/1127-efs-security-group-masked.png) | TCP2049 출발지 EKS cluster SG. 파일 공유 시험은 별도 사용자 결과 |
+| 두 AZ 실행·권한 인계 | [EKS 과정](../../aws/infrastructure/1127-eks-access-and-controller.md) | 노드2개 Ready·2a/2c, 접근 그룹 정정, chart3.6.2 설치 결과. 전체 설정 원문은 미확보 |
+| 데이터 보존 검증 | [이관 대조표](../../aws/migration/1127-source-and-target-evidence.md) · [실행 발췌](../../aws/verification/1127-recovered-user-results.log) | 실제 원본과 RDS14/1/6·digest, EFS/S3 첨부189,525bytes·SHA 일치. 새 AWS 재실행이 아닌 사용자 출력 회수 대조 |
+| 성공과 남은 시험 구분 | [운영 기록](../../aws/operations/1127-sync-and-handoff.md) | 수동 Job Complete1/1과 CronJob suspend=True를 함께 설명. 정기 자동화 성공으로 제시하지 않음 |
+
+## DAY3 발표 자료 후보 (11/30)
+
+- [실제 JSP CI #18](../../cicd/verification/1130-notice-ci-build-18-auto.log): SCM 자동 감지, 테스트 8/8, Maven·Docker·ECR 검증 화면/로그의 근거.
+- [Green 업무 앱 기능·AWS 인계](../../cicd/verification/1130-green-functional-check.md): 실제 RDS/EFS 연동, 교차 Pod CRUD 및 기존 첨부 무결성, Slack 연결. 대화 요약/인계와 원본 발췌의 증거 수준 구별. 원본 캡처 추가 확보 전 화면 생성하지 않음.
+
+- [DAY3 실제 JSP 무중단 관측 및 자동 롤백](../../cicd/verification/1130-jsp-live-rollback.md): 발표용 KPI 전환 21.69초/복귀 23.93초/262건 실패0. 합성 실패 시험으로 범위 표기, Jenkins 원본 CSV 아티팩트 별도.
+
+## 11/30 12:58 전체 자동 연쇄 성공
+
+[실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.

@@ -57,8 +57,10 @@ def render(c):
                     "terminationGracePeriodSeconds": 45,
                     "nodeSelector": {"kubernetes.io/os": "linux", "kubernetes.io/arch": "amd64"},
                     "topologySpreadConstraints": [{
-                        "maxSkew": 1, "topologyKey": "kubernetes.io/hostname",
-                        "whenUnsatisfiable": "ScheduleAnyway", "labelSelector": {"matchLabels": labels}
+                        "maxSkew": 1, "minDomains": 1, "topologyKey": "topology.kubernetes.io/zone",
+                        "whenUnsatisfiable": "DoNotSchedule", "nodeAffinityPolicy": "Honor",
+                        "nodeTaintsPolicy": "Honor", "matchLabelKeys": ["pod-template-hash"],
+                        "labelSelector": {"matchLabels": labels}
                     }],
                     "containers": [{
                         "name": "notice", "image": c["image"], "imagePullPolicy": "IfNotPresent",

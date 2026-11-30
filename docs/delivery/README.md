@@ -38,14 +38,28 @@
 
 ## 결과 기록표
 
-구축 후 측정값과 로그 또는 PR 링크를 채운다. 아래 항목은 계획 단계다.
+구축 후 측정값과 로그 또는 PR 링크를 채운다. 각 행에 실제 확인 범위와 아직 계획 단계인 부분을 구분한다.
 
 | 시험 | 남길 증거 | 결과 |
 | --- | --- | --- |
-| 데이터 이관 | 원본·대상 게시글 건수, 대표 본문, 파일별 해시 | 측정 전 |
-| 정상 배포 | 커밋 SHA, Jenkins 빌드 번호, ECR 태그, 전환 전후 버전, 총 요청·실패 수 | 측정 전 |
+| 데이터 이관 | 원본·대상 게시글 건수, 대표 본문, 파일별 해시 | 11/27 AWS 개별 저장소 검증: RDS14/1/6·비교 digest, EFS 두 AZ·S3 첨부 SHA가 원본과 일치. [실제 명령·대조 범위](../../aws/migration/1127-source-and-target-evidence.md). 최종 업무 앱 통합·서비스 주소 전환은 별도 대기 |
+| 정상 배포 | 커밋 SHA, Jenkins 빌드 번호, ECR 태그, 전환 전후 버전, 총 요청·실패 수 | 정적 CD #4 Green v3→v4, Blue v2 유지(50초). 최종 JSP CI #8 ECR 검증 및 Green patch까지. 실제 업무 앱 정상 배포/승인 전환은 대기. [로그](../../cicd/verification/1127-day2-afternoon.log) |
 | 전환 전 차단 | Green 검사 실패 로그, 운영 주소의 Blue 응답 유지 | 측정 전 |
-| 전환 후 자동 롤백 | 전환 시각, 실패 판정, 복귀 시각, 복귀 버전, 연속 조회 결과 | 측정 전 |
+| 전환 후 자동 롤백 | 전환 시각, 실패 판정, 복귀 시각, 복귀 버전, 연속 조회 결과 | 정적 Release #4 22.98/21.64초, #5 20.23/21.56초(전환/복귀 확인), 341/341 PASS·실패0. 합성 검사 실패, CSV 원본 대기, 실제 업무 롤백·RTO 별도. [집계](../../cicd/verification/1127-alb-continuity-summary.md) |
 | 워커 장애 | 사용자 요청 실패·회복 시각과 ASG 대체 워커 준비 시각 | 측정 전 |
-| 접근 통제·운영 알림 | 허용·차단 로그, Snort·백업·장애·배포 메일 수신 시각 | 측정 전 |
+| 접근 통제·운영 알림 | 허용·차단 로그, Snort·백업·장애·배포 메일 수신 시각 | 온프레미스 root 차단·중앙 로그, 문의 12:50·백업 성공 16:20 수신. Snort/CloudWatch/Jenkins 및 최종 방화벽 통합 대기. [서버 검증](../../server/verification/1127-ops-check.md) |
 | 비용 | 예산 대비 실제 비용, Blue·Green 중복 시간과 워커 용량 | 측정 전 |
+
+## 11/30 DAY3 오전 추가 결과 (위 DAY2 기록 보존)
+
+- 실제 JSP 자동 CI #18 및 ECR 성공, Green 후보 실제 RDS/EFS/교차 Pod CRUD 성공 기록. [CI 원본 발췌](../../cicd/verification/1130-notice-ci-build-18-auto.log) · [Green 결과](../../cicd/verification/1130-green-functional-check.md). 정상 업무 전환/복귀 및 신규 첨부는 미확인.
+- AWS 인계: 예약 동기화 24초 및 CloudFront/OAC 성공 보고, CronJob 현재 정지, 서비스 HTTPS 대기. Slack 연결/코드 병합 완료, 실제 배포 수신 미확인.
+- [DAY3 일일 기록](../daily/1130.md). 기존 정적 341/341·20.23/21.56초 결과를 실제 JSP 실측으로 변경하지 않는다.
+
+## 11/30 12:43 실제 업무 앱 전환 및 복귀 실측
+
+[검증 근거](../../cicd/verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.
+
+## 11/30 12:58 전체 자동 연쇄 성공
+
+[실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.

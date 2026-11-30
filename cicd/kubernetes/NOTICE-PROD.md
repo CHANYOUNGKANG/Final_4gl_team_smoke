@@ -81,3 +81,7 @@ PR #18/#19는 main에 병합됐다. 기존 정적 CD/Release Job은 역사적 �
 - AWS 담당자 보고: RDS MariaDB 10.11.19, boarddb/3306, boarduser DML-only, 필수 테이블 및 v_migration_check 구축 완료, 두 AZ Pod 접속 시험 중. 원본 데이터 이관 및 Secret 생성 확인 대기. Secret 이름 smoke-notice-secret 및 DB_PASSWORD/ADMIN_KEY/CHECK_TOKEN 합의.
 - Ansible 계정의 PVC get 금지, Secret get 권한 없음 확인. PVC smoke-attachments-pvc에 한정한 get 권한을 요청하고 Secret 원문 조회 권한은 요청하지 않는다. Secret 존재 및 키/비어 있지 않음은 AWS 담당자가 별도 확인, 토큰은 승인된 비공개 전달/주입 방식 사용.
 - 운영 실제 이미지 ECR digest, RDS 접속 및 데이터 이관, EFS 마운트, 동적 CD/Release 및 실제 업무 앱 두 버전 검증은 남음. 기존 정적 Pod 4개 Running, Restart 0.
+
+## 11/30 DAY3 최신 확인 (이전 초안보다 우선)
+
+[실제 Green 기능 검증 및 AWS 인계](../verification/1130-green-functional-check.md) · [CI #18](../verification/1130-notice-ci-build-18-auto.log). 실제 Green 두 Pod health·RDS/EFS·CRUD 및 TG 상태 확인 기록 확보. 마지막 Blue100/Green0, Blue는 정적 앱. 신규 첨부 및 실제 업무 두 버전 전환/복귀 미확인. AWS 담당자 예약 동기화·CloudFront 구축 보고, CronJob 정지 상태이므로 FILE_BASE_URL 보류. 기존 Green Secret 및 PVC 보존. 승인 없이 트래픽 변경 금지.

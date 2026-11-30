@@ -2,14 +2,62 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · Redis 실제 후보 baseline 검증
+
+- [실측 및 측정 절차](redis/README.md): Secret 주입 TLS PONG, AWS 담당 SG/임시 exec 회수 확인, PR42·43 병합, CI #28 JUnit16/16·ECR 성공·자동 handoff skip. Green baseline Ready/Healthy2, HTTP200 DISABLED 8/8, Blue unchanged. enabled patch 이후 최종 결과 미확인. 성능 측정 도구 추가, 실제 표본 미수집. 개인 SecretAdmin 회수 및 운영 전환은 별도.
+
+## 2026-11-30 · Redis 연결 및 fallback 추가 검토
+
+- [Redis 실측 및 제안](redis/README.md): Redis 단일 노드 Available, EKS TLS/AUTH PONG, SET/GET/TTL52/DEL1/GET nil, 테스트 Pod 삭제, 기존 Secret patch 확인. 실제 앱 인증과 SG source 검증 미완료. Cache-Aside 코드와 TLS 격리 시험은 draft 제안; 운영 변경/병합 없음.
+
+## 2026-11-30 · 실제 CI/CD 전체 자동 연쇄 실측 성공
+
+- [자동 SCM→CI #25→실제 JSP release 로그](verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+- README 자동 집계 CI/CD 8/8 (100%), 팀 21/32 (65.6%) 확인. 신규 시험은 이정표 추가 점수가 아니라 완료 근거 강화.
+
+## 2026-11-30 · 실제 JSP 자동 전환·복귀 실측 성공
+
+- [실제 Jenkins 로그 및 샘플 집계](verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.
+- 12:39 빈 Candidate 변수 오류는 PR #37 해결, 실패 Slack 발송 성공. 재실행 12:42~12:43 SUCCESS.
+
+## 2026-11-30 · 실제 첨부파일·최초 전환·Blue 배포/AZ 분산
+
+- [실측 화면 정제 기록](verification/1130-jsp-attachment-and-first-switch.md): 신규 ZIP 교차 Pod SHA PASS, Green 최초 ALB 전환 성공(직후 404 1회), Blue CI #18 실제 JSP rollout 성공, 새 Blue/Green 각각 두 워커 분산 확인. AWS 담당자 /health 양쪽 적용 및 CloudWatch 7개 보고.
+- 실제 JSP 통합 release 잡/CI handoff 코드 추가. 실행 전 승인 필요, 자동 handoff 기본 비활성. 자동 롤백 및 연속 요청 실제 Jenkins 검증 대기. Green 배치 정책은 비활성일 때 적용. 테스트 게시글 정리 별도.
+
+## 2026-11-30 · Slack 배포 알림
+
+- Jenkins 연결 테스트 smoke-slack-test #4 성공, 10:47 KST #smoke-alerts에서 같은 빌드 번호의 메시지 수신 확인.
+- [PR #34](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/34)에 CD DEPLOY 및 Release SWITCH/ROLLBACK_TEST 성공·실패 알림 추가. 메시지 형식 두 건은 모의 응답으로 검증.
+- 다음 승인된 배포에서 해당 Jenkins 잡의 SCM 브랜치 적용 및 최종 결과 알림 수신 확인.
+
+## 2026-11-30 · 실제 JSP CI/ECR 및 Green 기능 검증
+
+- [CI #18](verification/1130-notice-ci-build-18-auto.log): main SCM 자동 시작, JSP 1.1.0, JUnit 8/8, Maven 5.918초, WAR, Docker/H2, ECR digest 검증 성공. 기존 #8 수동과 구별.
+- [Green 검증](verification/1130-green-functional-check.md): 실제 JSP 66d6544, 두 Pod health200·DB/storage UP, 공지14건, 기존 첨부 SHA 일치, 교차 Pod CRUD 201/200/204/404 성공 회수 기록. 마지막 Blue100/Green0, 양쪽 TG Healthy2. 원본 콘솔 미확보 범위 표시.
+- AWS DAY3 인계: 예약 동기화 24초 및 CloudFront/OAC 보고, CronJob 현재 정지, 도메인/ACM/ALB HTTPS 대기. FILE_BASE_URL 적용 보류.
+- Slack #4 연결 성공 및 #34 병합 완료. 실제 배포 메시지 검증만 남음.
+- 다음: 신규 첨부, 승인된 첫 실제 Green 전환→Blue 업무 앱 교체, 동적 CD/Release, 실제 업무 전환/복귀/연속 요청 실측. [DAY3](../docs/daily/1130.md).
+
 ## 이정표 현황
 
 | 이정표 | 내용 | 구현 | 실행 | 근거 |
 | --- | --- | :---: | :---: | --- |
-| CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 레퍼런스 앱 SCM 자동 실행 및 최종 JSP 격리 호환 성공 | [CI #6](verification/1127-notice-ci-build-6-auto.log) · [최종 앱](verification/1127-pr21-final-compatibility.log) |
-| CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 레퍼런스 앱 ECR 자동 등록 성공, 최종 JSP ECR 자동 실행 증빙 대기 | [CI #6](verification/1127-notice-ci-build-6-auto.log) |
-| CICD3 | Ansible 후보 배포 · 상태 검사 | 정적 앱 완료, 실제 앱 준비 | 정적 Green 갱신/양쪽 상태 확인, 실제 JSP RDS/EFS 대기 | [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
-| CICD4 | 검증 후 전환 · 자동 롤백 | 정적 앱 완료, 실제 앱 통합 대기 | 정적 앱 자동 전환·복귀 및 341/341 관측 | [Release #5](verification/1127-notice-release-build-5-rollback.log) · [연속 요청](verification/1127-alb-continuity-summary.md) |
+| CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 실제 JSP main SCM 자동 CI #18 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) · [CI #6](verification/1127-notice-ci-build-6-auto.log) |
+| CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 실제 JSP #18 자동 ECR 등록 및 digest 검증 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) |
+| CICD3 | Ansible 후보 배포 · 상태 검사 | 후보 배포 구현 및 실제 Green 기능 확인 | 실제 Green health·TG·RDS/EFS·교차 Pod CRUD 확인 | [Green](verification/1130-green-functional-check.md) · [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
+| CICD4 | 검증 후 전환 · 자동 롤백 | 실제 JSP 통합 구현 | 실제 JSP 자동 전환·복귀 262/262 및 전체 자동 연쇄 148/148 | [전체 자동 연쇄](verification/1130-full-cicd-auto-release.md) · [실제 JSP 실측](verification/1130-jsp-live-rollback.md) · [기존 정적 실측](verification/1127-alb-continuity-summary.md) |
+
+---
+
+## 2026-11-27 · DAY 2 오후 인계 및 실제 Green 후보 (17:24 기준)
+
+- [DAY2 회의·상세 작업 기록](../docs/daily/1127-meeting.md) · [오후 실측 정제 로그](verification/1127-day2-afternoon.log)
+- #22 운영 UID/GID 1500 병합, main 수동 CI #8 30초, JUnit 8/8, Maven 6.084초, ECR digest 대조 성공. 17:15 Plan 19초, 20 tests, Blue 활성/Green 비활성 확인.
+- RDS/EFS/S3 이관 완료 및 해시 일치, Secret 3개 및 PVC get 허용은 AWS 담당자 인계 보고. Secret 값 미기록. FILE_BASE_URL 미설정 유지.
+- #23 SNS 알림 초안: 제목 및 본문 첫 줄 동일 [배포], 실제 SNS·SQS·메일 검증 대기.
+- #25 5 tests 및 server dry-run 성공, 실제 Green patch 적용 화면 확인. 최종 rollout/TG 결과는 미확인. ALB 변경 요청 없음. 실제 업무 앱 검증 및 전환은 후속 작업.
+- Poll SCM main 최신 자동 빌드 미확인; #8은 수동. 공식 실행 근거는 현재 검증 범위만 유지. 원본 PNG/CSV 바이너리 업로드는 미완료.
 
 ---
 
