@@ -41,3 +41,7 @@
 - [작업일지](WORKLOG.md) · [이미지 색인](evidence/2026-11-27/README.md) · [요구사항](../docs/requirements/README.md) · [시연 기록표](../docs/delivery/README.md). PNG와 원본 CSV는 미등록. 실측 성공과 운영 완료 판정은 구분한다.
 
 [PR #18](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/18) · [PR #19](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/19) · [PR #20](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/20) · [PR #21](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/21)
+
+## DAY3 실제 업무 전환 (12:30)
+
+[실제 첨부·최초 Green 전환·Blue 배포/AZ 분산](verification/1130-jsp-attachment-and-first-switch.md) · [신규 JSP release 잡 안내](jenkins/NOTICE-JSP-RELEASE.md). 기존 정적 CD/Release 실행 금지. 실제 Green100, Blue 후보 준비. 실제 자동 롤백/연속 요청·Slack 수신은 신규 잡에서 검증. 전체 CI 자동 연쇄는 첫 시험 후 승인 시에만 활성화.
