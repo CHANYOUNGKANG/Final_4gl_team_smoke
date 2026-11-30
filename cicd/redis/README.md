@@ -31,3 +31,6 @@
 python3 cicd/ansible/notice-redis-benchmark.py enabled --commit "$COMMIT" --per-pod 50 --output "$HOME/redis-enabled.csv"
 ```
 baseline/fallback도 동일 명령에서 모드와 파일명만 변경. 실제 후보 mode가 일치하고 후보 검증이 완료된 후 실행. 재배포는 기존 후보 도구로 별도 시행; 최종 enabled 복원. Avg 및 nearest-rank P95, 상태별 표본/오류를 출력. 포트포워드 포함 클라이언트 왕복 시간이며 CloudWatch RDS 실측이나 ALB 최대 처리량이 아님. DB SQL 횟수는 별도 계측; HIT의 목록 조회 SQL 생략은 코드 경로상 추정. 기존 8개 baseline 표본과 다른 규모의 비교는 정식 성능 비교로 간주하지 않는다.
+
+## 11/30 최종 실측 갱신 (이전 진행 중 기록보다 우선)
+- [실제 EKS Redis 검증 및 재현](../verification/1130-redis-live-candidate.md): Green ON Ready/Healthy 2/2, HIT 8/8 및 benchmark 100/100 HIT, 평균 15.61ms P95 51.46ms. 격리 연결 오류 FALLBACK 4/4 및 별도 정상 설정 HIT 4/4, 두 Deployment와 ALB 유지. 정식 OFF 비교·실제 RDS 부하·AWS 글쓰기 무효화·운영 전환 미완료.

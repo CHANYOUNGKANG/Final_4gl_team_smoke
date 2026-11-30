@@ -76,3 +76,6 @@
 ## 11/30 12:58 전체 자동 연쇄 성공
 
 [실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+
+## Redis 장애 대응 발표 근거 (11/30)
+- [정제 실행 결과](../../cicd/verification/1130-redis-live-candidate.md) · [실측 요약 도식](../../cicd/evidence/1130-redis-results-summary.svg): 실제 EKS 후보 100건 HIT/실패0, 격리 연결 오류에도 RDS Fallback HTTP200 4/4, 별도 정상 설정 HIT 4/4. 기존 운영 슬롯/ALB 유지. 실제 Redis 전체 장애 또는 동일 프로세스 복구로 표현하지 않으며 정식 성능 개선율은 추후 동등 조건 실측으로 제시.
