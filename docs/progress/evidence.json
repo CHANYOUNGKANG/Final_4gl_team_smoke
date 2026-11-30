@@ -70,7 +70,7 @@
   "AWS4": {
     "implementation": {
       "file": "aws/operations/1130-monitoring-and-budget.md",
-      "observed": "부분 구현: 11/30 사용자 실제 화면에서 CloudWatch 대시보드·경보 7개, ASG min2/max3/desired2·2 InService Healthy 및 15:04 SNS 합성 ALARM/OK action 성공 확인. 공개용 전사 aws/verification/1130-observed-results.log. 워커 중단·대체 시간과 연속 요청 실측 미확보로 verification 미등록."
+      "observed": "부분 구현: 11/30 실제 캡처·화면 전사에서 CloudWatch 경보7개·대시보드11위젯, ASG min2/max3/desired2·2 InService Healthy 확인. 15:04 강제 ALARM/OK SNS action과 팀원 Slack 수신을 대조. 근거 색인 aws/verification/1130-day3-evidence.md. 워커 중단·대체 시간과 연속 요청 실측은 미확보하여 verification 미등록. PR #48의1점 유지."
     }
   }
 }

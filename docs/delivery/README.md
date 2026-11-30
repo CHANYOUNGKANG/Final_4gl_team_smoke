@@ -63,3 +63,18 @@
 ## 11/30 12:58 전체 자동 연쇄 성공
 
 [실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+
+
+## 11/30 DAY3 AWS 후속 검증·인계
+
+위 표와 오전 기록은 당시 관찰 이력이며, AWS 최신 결과는 아래를 따른다. [DAY3 근거 색인](../../aws/verification/1130-day3-evidence.md) · [일일 기록](../daily/1130.md).
+
+| 항목 | 실제 확인 결과 | 남은 인계 |
+| --- | --- | --- |
+| 첨부 배포 | 신규 파일 예약 동기화24초·해시 일치, S3직접403/CloudFront200·캐시Hit | 시험 후 CronJob 정지, FILE_BASE_URL·서비스 HTTPS 별도 |
+| 복구 | PITR 시험DB Available12분35초·TLS·복원DB15/2/6, S3버전복구PASS | 서비스 전체RTO·운영DB전체대조와 구분 |
+| AWS 알림 | 15:04 강제ALARM/OK SNS action 및 기존 서버 Slack 수신 화면 대조 | 실제 장애임계치·Budgets수신 미확인. 공용설계 차이 [#45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45) |
+| 비용 | 월$20 예산3조건, CE11/25~30 표시$34.15 | Budgets$0과 기간·필터·비용기준 대조 필요. 원인 미확정 |
+| 가용성·권한 | 두AZ Ready, ASG Healthy2, Ansible 임시exec회수 결과 | 워커중단·대체준비시간, PDB 및 개인IAM임시정책/AdministratorAccess 정리 [#11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11) |
+
+새 캡처9장과 상세 명령·출처를 추가했으며, 팀원 Redis·CI/CD·Slack 결과는 기존 문서에 연결한다. 원문 없는 설정·스크립트를 복원해 실행 코드로 게시하지 않았다.

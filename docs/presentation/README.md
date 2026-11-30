@@ -91,10 +91,20 @@
 - [1130-08-fallback-recovery-masked.png](../../cicd/evidence/2026-11-30/redis/1130-08-fallback-recovery-masked.png) — 격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지.
 - [1130-09-target-draining-masked.png](../../cicd/evidence/2026-11-30/redis/1130-09-target-draining-masked.png) — ALB 기존 Target draining 2개, 신규 healthy 2개.
 
-## 11/30 DAY3 AWS 발표 후보 (화면 전사; 원본 이미지 반출 제한)
+## 11/30 DAY3 AWS 발표 후보 — 실제 캡처9장 보완
 
-| 후보 | 근거 | 증명 범위 |
+담당: 이우빈. 최초 PR #48의 화면 전사에 실제 원본을 확인·마스킹한9장을 보완했다. 전체 출처와 업로드 시각은 [증빙 색인](../../aws/verification/1130-day3-evidence.md), 번호별 목적·한계는 [WORKLOG](../../aws/WORKLOG.md)에 있다. 캡처 업로드 시각을 실제 실행 시각으로 대신 쓰지 않는다.
+
+| 번호 | 실제 화면·발표 후보 | 설명·증명 범위 |
 | --- | --- | --- |
-| 예약 동기화 / CDN | [검증](../../aws/migration/1130-sync-cloudfront-recovery.md) | 24초 표본·SHA 일치·S3 직접403/CloudFront200·Miss→Hit→Hit, 이후 CronJob 정지 |
-| 데이터 복구 | [검증](../../aws/migration/1130-sync-cloudfront-recovery.md) | RDS 별도 복원 available 12분35초(서비스 RTO 아님), TLS·15/2/6·digest, S3 marker 복구 PASS |
-| 운영 관찰 / 비용 | [검증](../../aws/operations/1130-monitoring-and-budget.md) | 7개 경보, SNS 합성 action 2회 성공, ASG 정상 상태, 월 $20 예산 3개 임계값. 워커 교체·수신·실제 비용은 별도 |
+| 1 | [경보 7개 OK](../../aws/evidence/1130-cloudwatch-seven-alarms-masked.png) | 최신 저장된 경보 상태를 확인한다. 실제 장애 유발이나 모든 임계치 시험 완료를 증명하지 않는다. |
+| 2 | [ASG 정상 용량](../../aws/evidence/1130-asg-two-healthy-instances-masked.png) | Min2/Max3/Desired2와 인스턴스2개 InService·Healthy를 보여 준다. 장애 뒤 교체 과정은 별도다. |
+| 3 | [CloudWatch 대시보드](../../aws/evidence/1130-cloudwatch-dashboard-masked.png) | 11위젯과 경보·용량·RDS 지표를 보여 준다. 5xx의 데이터 없음 표시를 0건으로 바꾸지 않는다. |
+| 4 | [비공개 S3와 CloudFront 배포 경로](../../aws/evidence/1130-cloudfront-s3-access-and-hash-masked.png) | S3 직접403, CloudFront HTTPS200·189525bytes·해시 일치를 확인한다. ALB HTTPS 완료와 구분한다. |
+| 5 | [신규 파일 예약 동기화](../../aws/evidence/1130-s3-scheduled-sync-masked.png) | 24초 관측·SHA 일치와 시험 뒤 CronJob 정지를 함께 보여 준다. 상시 운영 재개를 증명하지 않는다. |
+| 6 | [월 예산 알림 조건](../../aws/evidence/1130-budget-alert-thresholds-masked.png) | 실제 >$16, 예상 >$20, 실제 >$20의 저장된 조건을 보여 준다. 비용 경보 실제 수신은 별도다. |
+| 7 | [실제 비용 보고서](../../aws/evidence/1130-cost-explorer-usage-masked.png) | 11/25~30 표시 총 $34.15·일평균 $5.69·16서비스를 확인한다. 적용 필터1개 종류·선택값과 최종 청구액은 미확인이다. |
+| 8 | [RDS PITR Available 관측](../../aws/evidence/1130-rds-restore-duration-masked.png) | 12:42:28~12:55:03 KST의 12분35초를 확인한다. 복원 요청 제출 시각 또는 전체 서비스 RTO와 구분한다. |
+| 9 | [S3 버전 복구 무결성](../../aws/evidence/1130-s3-version-recovery-masked.png) | 삭제 마커 제거 뒤 SHA 일치·cmp 성공을 확인한다. 전체 버킷 복구나 복구 시간 시험은 아니다. |
+
+기존 [Slack ALARM·OK](../../server/evidence/2026-11-30/1130-08-slack-cloudwatch-alarm-ok-masked.png)와 [Redis 구성](../../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png)은 중복 저장하지 않고 연결한다. 강찬영의 Redis·배포 시험, 이준호의 SNS/Amazon Q 구성·수신 결과는 팀 공동 연동 성과로 구분한다. 실제 워커 장애 복구, ALB HTTPS, 비용 경보 수신과 Redis 운영 전환은 완료 성과로 제시하지 않는다.

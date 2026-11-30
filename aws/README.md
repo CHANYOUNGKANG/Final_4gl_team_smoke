@@ -14,14 +14,36 @@
 
 ## 최신 현황 — 2026-11-30 DAY 3
 
-[DAY3 상세 작업일지](WORKLOG.md) · [운영·비용·권한](operations/1130-monitoring-and-budget.md) · [동기화·CloudFront·복구](migration/1130-sync-cloudfront-recovery.md) · [사용자 화면 공개용 전사](verification/1130-observed-results.log)
+[DAY3 상세 작업일지](WORKLOG.md) · [CloudFront·접근·권한](infrastructure/1130-cloudfront-and-access.md) · [동기화·복구](migration/1130-sync-cloudfront-recovery.md) · [모니터링·비용](operations/1130-monitoring-and-budget.md) · [원본·시각·근거 색인](verification/1130-day3-evidence.md) · [화면 공개용 발췌](verification/1130-observed-results.log)
 
-- EKS: 17:14 두 AZ 노드 2 Ready, 각 슬롯 2/2 Ready 및 분산, ASG 2/3/2(min/max/desired) 및 2 Healthy. 워커 교체 실측은 별도.
-- 예약 S3 동기화 24초·SHA 일치, 시험 뒤 CronJob 정지. CloudFront OAC sigv4/always, S3 직접 403 / CloudFront HTTPS 200·189525 bytes·SHA 일치, cache Miss→Hit→Hit.
-- RDS PITR 별도 시험 DB available까지 12분35초, TLS 연결·15/2/6·digest 대조, 시험 DB 삭제 후 운영 DB 유지. S3 버전 복구 PASS 및 시험 객체 정리.
-- CloudWatch 경보 7개·대시보드, SNS 연결 완료 출력, 15:04 ALARM→OK 두 action 성공. Slack/SQS/메일 실제 수신은 별도. 월 $20 예산, 실제 >$16, 예상 >$20, 실제 >$20.
-- Redis OSS 7.1.0 단일 노드 Available 및 TLS required. 팀원 후보 ON 100/100 HIT·격리 FALLBACK 4/4; Blue 운영 유지. [팀원 실측](../cicd/verification/1130-redis-live-candidate.md). 정식 성능 비교 및 운영 전환 별도.
-- AWS4는 모니터링/ASG 실제 핵심 구성 근거 1점 등록, 워커 교체 검증 전 2점 미등록. AWS2는 ALB HTTPS 미확인으로 1점 유지. 브랜치 등록 기준 AWS 6/8(75%); main 공식 반영은 병합 및 자동 집계 후 확인.
+| 작업 | 실제 확인한 DAY3 결과 | 남은 범위 |
+| --- | --- | --- |
+| EKS·가용성 기반 | 두 AZ 노드 2 Ready, Blue/Green 각 2/2 Ready, ASG min2/max3/desired2·2 Healthy | 실제 워커 중단·교체 시간과 연속 요청 시험, PDB 합의 |
+| EFS→S3 예약 동기화 | 신규 파일의 예약 실행·24초 관측·SHA 일치. 시험 뒤 suspend=True·active0 | 상시 운영 재개 여부와 시험 파일 정리 확인 |
+| CloudFront·S3 접근 | OAC sigv4/always, 최신 Deployed. S3 직접403·CloudFront HTTPS200·189525bytes·동일SHA, Miss→Hit→Hit | ALB 서비스 HTTPS·ACM과 FILE_BASE_URL 적용은 별도 |
+| 데이터 복구 | RDS PITR 시험 DB Available 관측 12분35초, TLS 접속·15/2/6 및 digest 확인. S3 버전 복구 PASS | 12분35초는 전체 서비스 RTO 아님. DB 두 조회는 모두 복원 DB이며 운영 DB 전체 대조가 아님 |
+| 운영 알림 | CloudWatch 경보7개·대시보드11위젯. 15:04 ALARM/OK SNS action과 팀원 Slack 수신 대조 | 실제 장애 임계치 시험과 Budgets 경보 실제 수신은 별도 |
+| 비용 | 월 예산 $20, 실제 >$16 / 예상 >$20 / 실제 >$20. 11/25~30 Cost Explorer 표시 총 $34.15 | Budgets $0과 차이의 원인·조건 대조, 비용 경보 수신 미확인 |
+| Redis·권한 인계 | Redis7.1 단일 노드·TLS required. Ansible 임시 exec 권한 회수 뒤 지정 권한 no 확인 | CI/CD 후보 시험은 팀원 실적. 개인 IAM 임시 정책 회수·Terraform 역할 AdministratorAccess 정리 미확인 |
+
+**공식 main 진행률은 AWS 6/8점(75%)**이다. [PR #48](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/48)이 17:28 KST 병합됐고, main `32f5766`의 자동 집계에서 확인했다. AWS1=2, AWS2=1, AWS3=2, AWS4=1이며 이번 실제 캡처·상세 기록 보완은 점수를 추가로 올리지 않는다. [판정 근거](../docs/progress/1130-aws-evidence-audit.md) · [최신 공식 집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1).
+
+팀원 결과는 [실제 JSP 전환·복귀](../cicd/verification/1130-jsp-live-rollback.md), [전체 CI/CD 연쇄](../cicd/verification/1130-full-cicd-auto-release.md), [Redis 후보 OFF/ON·FALLBACK](../cicd/verification/1130-redis-live-candidate.md), [Slack 실제 수신](../server/verification/1130-slack-alert-check.md)을 연결한다. Blue 운영 유지·Green Redis ON 후보 상태이며 Redis 운영 전환·정식 성능 개선율은 미확인이다.
+
+### DAY3 대표 화면
+
+![CloudFront HTTPS200·S3 직접403·첨부 해시 대조](evidence/1130-cloudfront-s3-access-and-hash-masked.png)
+
+![실제 CloudWatch 경보·지표 대시보드](evidence/1130-cloudwatch-dashboard-masked.png)
+
+실제 원본의 민감 영역을 제거한 **신규9장**을 추가했다. 기존 AWS19장은 보존해 총28장이며, Redis·Slack은 이미 공개된 팀원 캡처를 재사용한다. 번호·업로드 시각·증명 범위는 [작업일지](WORKLOG.md)와 [발표 자료](../docs/presentation/README.md)에 있다.
+
+### 다음 작업 — DAY3 기준
+
+1. ALB 도메인·ACM·HTTPS 및 FILE_BASE_URL 적용 범위를 CI/CD와 확정한다.
+2. 워커 한 대 중단 중 공지 요청 실패·회복과 ASG 대체 준비 시간을 같은 시험으로 수집한다.
+3. 비용 보고서와 예산의 기간·필터·비용 기준을 맞추고 Budgets 경보 실제 수신을 확인한다.
+4. Redis 시험의 개인 IAM 임시 권한 회수, Terraform 역할 권한 축소와 CronJob 운영 재개 여부를 합의한다.
 
 ## 이전 현황 — 2026-11-27 DAY 2 / 11-28 재조회 보완
 
@@ -59,7 +81,7 @@
 
 추가 원문이 필요한 것은 실제 Terraform·IAM/RBAC·PV/PVC·ServiceAccount/CronJob 파일과 LBC 이미지 태그·후속 시험 결과다. 이미 확보한 명령·해시·인계 파일·스키마·이미지를 다시 요청하지 않는다. 과거 대화는 선별 결과만 회수됐으므로 모든 메시지·PC/EC2 파일을 열람한 것으로 표현하지 않는다.
 
-아래11/26 항목은 **그날의 이력**이다. 최신 상태는 위 DAY2 표를 따른다.
+아래11/26과 DAY2 항목은 **그날의 이력**이다. 최신 상태는 맨 위 DAY3 표를 따른다.
 
 ## 11/26 초기 인계 기록 (이력)
 
@@ -130,3 +152,4 @@ VPC·서브넷·보안 그룹은 서비스와 관리 통신의 경계를 구성�
 4. **이우빈:** ALB 전환·복귀, 데이터 이관 대조, 워커 장애·복구 시간·비용을 실제 실행 순서대로 기록한다.
 
 아웃바운드 캡처는 전체 트래픽 `0.0.0.0/0` 규칙을 보여 주지만 화면에 SG 이름이 없다. 어느 SG인지 원본 문맥과 대조한 뒤 필요한 최소 권한 범위를 협의한다. 이미 제한한 것처럼 기록하거나 이번 문서 작업으로 AWS 구성을 임의 변경하지 않는다.
+

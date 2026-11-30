@@ -8,24 +8,113 @@
 
 ---
 
-## 2026-11-30 — DAY 3 AWS 실제 작업 및 근거 회수
+## 2026-11-30 — DAY 3 AWS 실제 작업 및 근거 보완
 
-### 확인한 성과
-- EKS: 17:14 두 AZ 노드 2 Ready, 각 슬롯 2/2 Ready 및 분산, ASG 2/3/2(min/max/desired) 및 2 Healthy. 워커 교체 실측은 별도.
-- 예약 S3 동기화 24초·SHA 일치, 시험 뒤 CronJob 정지. CloudFront OAC sigv4/always, S3 직접 403 / CloudFront HTTPS 200·189525 bytes·SHA 일치, cache Miss→Hit→Hit.
-- RDS PITR 별도 시험 DB available까지 12분35초, TLS 연결·15/2/6·digest 대조, 시험 DB 삭제 후 운영 DB 유지. S3 버전 복구 PASS 및 시험 객체 정리.
-- CloudWatch 경보 7개·대시보드, SNS 연결 완료 출력, 15:04 ALARM→OK 두 action 성공. Slack/SQS/메일 실제 수신은 별도. 월 $20 예산, 실제 >$16, 예상 >$20, 실제 >$20.
-- Redis OSS 7.1.0 단일 노드 Available 및 TLS required. 후보 앱/운영 성능 시험은 CI/CD와 협업.
-- AWS4는 모니터링/ASG 실제 핵심 구성 근거 1점 등록, 워커 교체 검증 전 2점 미등록. AWS2는 ALB HTTPS 미확인으로 1점 유지. 브랜치 등록 기준 AWS 6/8(75%); main 공식 반영은 병합 및 자동 집계 후 확인.
+### 이번 기록과 실제 AWS 작업의 구분
 
-실제 사용자 첨부 화면(업로드 시각은 UTC 파일명과 Library 메타데이터 기준)에서 확인한 값만 [전사 기록](verification/1130-observed-results.log)에 선별했다. 프로젝트 대화 「20261130 3일차」 09:39:52 KST USER EKS/Green 상태, 「IAM 사용자 생성 요청」 09:46:43 KST USER 위임 요청, 「CloudWatch 경보 테스트」 14:32:57 KST USER 최초 경보 상태와 15:07~15:09 이전 답변을 찾아 실제 화면과 대조했다. 17:14 KST까지의 후속 화면을 포함했다. 모든 메시지 전체 및 EC2 로컬 원본 코드는 확보하지 못했다. 첨부 픽셀 열람은 가능했지만 raw-byte 반출 권한 제한으로 마스킹 PNG 생성·업로드는 하지 않았다. 기존 19장 유지, 새 캡처 0장. 화면의 계정·주소·인증·리소스 식별자는 옮기지 않았다.
+작업일은 **2026-11-30 KST**다. 프로젝트 대화와 실제 첨부 원본, 최신 main의 팀원 결과를 수집·대조했다. 이번 GitHub 정리 중 AWS 인프라 변경·명령 재실행은 하지 않았다. 최초 자동 정리는 [PR #48](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/48)로 17:28 KST 병합됐으며, 당시 새 이미지0장이었던 기록에 실제 마스킹 캡처9장과 후속 근거를 보완한다.
 
-### 팀 연동 및 남은 작업
-팀원 CI/CD 최신 main 근거: Green Redis ON 100/100 HIT(평균 15.61ms, P95 51.46ms), 격리 연결 오류 FALLBACK 4/4 HTTP200 및 별도 정상 HIT 4/4. Blue 운영 유지, Green ON 후보 유지. 정식 OFF/ON 비교·실제 Redis 전체 장애·운영 전환은 별도. [팀원 실측](../cicd/verification/1130-redis-live-candidate.md).
-실제 업무 앱 전환/복귀 및 자동 연쇄는 강찬영의 [12:43 시험](../cicd/verification/1130-jsp-live-rollback.md), [12:58 연쇄](../cicd/verification/1130-full-cicd-auto-release.md)를 참조한다. AWS 개인 실적으로 중복 계산하지 않는다. 도메인/ACM/ALB HTTPS, 워커 교체 실측, PDB 합의, 알림 실제 수신, 비용 비교, Redis 정식 OFF/ON 성능 비교 및 임시 권한 회수 확인, 시험 데이터/CronJob 운영 여부 확인이 남았다. 실제 인프라 변경은 이번 게시 작업에서 실행하지 않았다.
+검색은 「20261130 3일차」, 「CloudWatch 경보 테스트」, 「IAM 사용자 생성 요청」 등 당일 프로젝트 대화와 관련 후속 결과를 대상으로 했다. Personal Context 반환은 선별·축약된 결과가 포함되어 모든 메시지 전문을 열람한 것으로 보장하지 않는다. 원본 첨부의 최신 확인 범위는 **17:14:45 KST 업로드**까지이고, 게시 자료 대조 기준 main은 `32f5766`이다. 메시지 시각·원본 업로드 시각·화면 내부 이벤트 시각을 분리했다. [원본·시각·증거 수준 색인](verification/1130-day3-evidence.md).
+
+### 목적·환경·기술 선정과 전체 구성
+
+EFS의 신규 첨부를 S3로 동기화하고 CloudFront/OAC 경로의 접근 통제·해시를 검증했다. RDS PITR과 S3 Versioning은 데이터 복구 경로를 시험하고, CloudWatch·SNS·Amazon Q·Slack은 운영 관찰과 알림 전달을 연결한다. Budgets와 Cost Explorer는 예산 조건과 실제 표시 비용을 대조하기 위해 사용했다. 이 선택 목적을 성능 개선·비용 절감 실측으로 바꾸지 않는다.
+
+[공용 아키텍처](../docs/architecture/README.md)와 [IP·통신 설계](../docs/architecture/ip-plan.md)를 재사용한다. CloudFront HTTPS와 ALB HTTPS, 현재 Slack 경로와 공용 SNS→SQS→메일 설계, 단일 노드 Redis와 고가용성 목표의 차이는 각 담당 기록과 Issue #11/#45에서 추적한다.
+
+| 환경·주체 | 확인한 값·범위 | 상세 기록 |
+| --- | --- | --- |
+| EKS·워커 | ap-northeast-2a/c, v1.37.1-eks-9adbfea, 노드2 Ready; Blue/Green각2/2, Pod4 Running·재시작0 | [기반·접근](infrastructure/1130-cloudfront-and-access.md) |
+| RDS | MariaDB10.11.19, db.t3.micro, gp3 20GiB, 암호화·private·SingleAZ. 복원 DB TLS_AES_256_GCM_SHA384 | [복구 순서](migration/1130-sync-cloudfront-recovery.md) |
+| Redis | OSS7.1.0, cache.t3.micro, primary1, TLS required·저장 암호화, MultiAZ/자동 failover 꺼짐 | [인프라·권한 인계](infrastructure/1130-cloudfront-and-access.md) |
+| 실행 위치·권한 | Terraform EC2의 ec2-user, SNS 시험은 CloudShell, Ansible 제한 권한 검사는 ansadmin의 인스턴스 역할 | 각 상세 문서의 주체·시각별 결과. 개인 IAM 권한과 혼합하지 않음 |
+| 도구 원문 | kubectl·AWS CLI·mariadb·curl·sha256sum·jq의 실제 화면 발췌 | 각 CLI 버전과 Terraform/YAML/JSON 원문 전문은 미확보. 실행 파일처럼 재구성하지 않음 |
+
+### 실제 순서와 확인 결과
+
+1. **업무 앱·기존 첨부 재검증:** Green health/version/notices200·DB/storage UP와 기존 첨부189525bytes·SHA 일치. 잘못 지정한 다운로드 ID의404 후 게시글17의 실제 다운로드 링크에서 file8을 찾아200을 확인했다. DAY2 이관을 당일 새 이관으로 중복 기록하지 않는다.
+2. **예약 동기화:** 첫32byte 시험 파일의 두 Pod 공유와 S3 반영을 확인하고, 별도 신규 파일에서24초 관측·해시 일치 및 두 예약 Job Complete1/1을 확인했다. 최종 CronJob은 suspend=True·active0다. [실제 명령·파일 해시](migration/1130-sync-cloudfront-recovery.md).
+3. **CloudFront/OAC:** 초기 InProgress 뒤 최신 Deployed, sigv4/always, S3 직접403·CF200·해시 일치, Miss→Hit→Hit. 서비스 ALB HTTPS와 FILE_BASE_URL 운영 적용은 별도다. [검증 과정](infrastructure/1130-cloudfront-and-access.md).
+4. **RDS·S3 복구:** PITR 시험 DB가 Available로 관측될 때까지12분35초, 초기 앱 계정 ERROR1045 뒤 관리 계정 TLS 접속, 복원 DB15/2/6·digest 확인. 두 DB 조회는 모두 복원 DB이며 운영 원본 전체 대조가 아니다. S3 시험 객체의 삭제 마커 제거·SHA/cmp PASS와 시험 버전 정리를 확인했다. [오류·조치·검증 범위](migration/1130-sync-cloudfront-recovery.md).
+5. **운영 관찰·알림:** 경보7개·대시보드11위젯·ASG Healthy2. 15:04 강제 ALARM/OK의 SNS action 성공과 팀원 Slack 실제 수신을 연결했다. ASG 빈 변수 오류와 최초 SNS 미연결 상태는 과거 경과로 남겼다. [운영 기록](operations/1130-monitoring-and-budget.md).
+6. **비용·권한 인계:** 월$20 예산3조건과 Cost Explorer11/25~30 표시$34.15를 확인했다. Budgets$0과 차이는 원인 미확인이다. Ansible 임시 exec 회수 후 제한된 권한 no를 확인했으며 개인 IAM 임시 정책·Terraform AdministratorAccess는 별도 후속이다.
+
+### 팀원 실적과 진행률
+
+강찬영의 [실제 JSP 전환·복귀](../cicd/verification/1130-jsp-live-rollback.md), [전체 자동 연쇄](../cicd/verification/1130-full-cicd-auto-release.md), [Redis 후보 검증](../cicd/verification/1130-redis-live-candidate.md)을 연결한다. Redis OFF/ON 각8/8, ON100/100 HIT, 격리 FALLBACK4/4·별도 정상 HIT4/4는 팀원 실행 결과다. Blue 운영 유지·Green ON 후보 상태이며 전체 Redis 장애·운영 전환·정식 OFF/ON 성능 개선율은 아니다. 이준호의 [SNS/Amazon Q·Slack 수신](../server/verification/1130-slack-alert-check.md)도 개인 실적으로 합치지 않는다.
+
+PR #48과 main 자동 집계에서 **AWS1=2/AWS2=1/AWS3=2/AWS4=1, 합계6/8(75%)**를 확인했다. 이 보완은 같은 점수를 유지하며 실제 이미지와 판정 근거를 연결한다. AWS4의 모니터링 부분 구현만 등록하고 워커 장애·교체 검증 점수는 등록하지 않는다. [진행률 감사](../docs/progress/1130-aws-evidence-audit.md).
+
+### 실제 원본 캡처9장과 증명 범위
+
+원본을 확인하고 계정·관리주소·리소스 식별자를 불투명하게 제거했다. 마스크 밖 픽셀 동일성과 부가 메타데이터 제거를 확인했다. 아래 시각은 **원본 업로드 시각(KST)**이며 캡처·실행 시각으로 대신 쓰지 않는다. 기존 AWS19장을 보존하여 AWS 증빙은 총28장이다.
+
+#### 1. 경보 7개 OK — 17:14:45 업로드
+
+![1. 경보 7개 OK](evidence/1130-cloudwatch-seven-alarms-masked.png)
+
+최신 저장된 경보 상태를 확인한다. 실제 장애 유발이나 모든 임계치 시험 완료를 증명하지 않는다. 원본: `image(20261130-081447).png`.
+
+#### 2. ASG 정상 용량 — 17:14:32 업로드
+
+![2. ASG 정상 용량](evidence/1130-asg-two-healthy-instances-masked.png)
+
+Min2/Max3/Desired2와 인스턴스2개 InService·Healthy를 보여 준다. 장애 뒤 교체 과정은 별도다. 원본: `image(20261130-081433).png`.
+
+#### 3. CloudWatch 대시보드 — 12:21:01 업로드
+
+![3. CloudWatch 대시보드](evidence/1130-cloudwatch-dashboard-masked.png)
+
+11위젯과 경보·용량·RDS 지표를 보여 준다. 5xx의 데이터 없음 표시를 0건으로 바꾸지 않는다. 원본: `image(20261130-032102).png`.
+
+#### 4. 비공개 S3와 CloudFront 배포 경로 — 11:01:38 업로드
+
+![4. 비공개 S3와 CloudFront 배포 경로](evidence/1130-cloudfront-s3-access-and-hash-masked.png)
+
+S3 직접403, CloudFront HTTPS200·189525bytes·해시 일치를 확인한다. ALB HTTPS 완료와 구분한다. 원본: `image(20261130-020139).png`.
+
+#### 5. 신규 파일 예약 동기화 — 10:32:29 업로드
+
+![5. 신규 파일 예약 동기화](evidence/1130-s3-scheduled-sync-masked.png)
+
+24초 관측·SHA 일치와 시험 뒤 CronJob 정지를 함께 보여 준다. 상시 운영 재개를 증명하지 않는다. 원본: `image(20261130-013230).png`.
+
+#### 6. 월 예산 알림 조건 — 16:13:11 업로드
+
+![6. 월 예산 알림 조건](evidence/1130-budget-alert-thresholds-masked.png)
+
+실제 >$16, 예상 >$20, 실제 >$20의 저장된 조건을 보여 준다. 비용 경보 실제 수신은 별도다. 원본: `image(20261130-071312).png`.
+
+#### 7. 실제 비용 보고서 — 16:33:28 업로드
+
+![7. 실제 비용 보고서](evidence/1130-cost-explorer-usage-masked.png)
+
+11/25~30 표시 총 $34.15·일평균 $5.69·16서비스를 확인한다. 적용 필터1개 종류·선택값과 최종 청구액은 미확인이다. 원본: `image(20261130-073328).png`.
+
+#### 8. RDS PITR Available 관측 — 13:39:25 업로드
+
+![8. RDS PITR Available 관측](evidence/1130-rds-restore-duration-masked.png)
+
+12:42:28~12:55:03 KST의 12분35초를 확인한다. 복원 요청 제출 시각 또는 전체 서비스 RTO와 구분한다. 원본: `image(20261130-043926).png`.
+
+#### 9. S3 버전 복구 무결성 — 13:57:27 업로드
+
+![9. S3 버전 복구 무결성](evidence/1130-s3-version-recovery-masked.png)
+
+삭제 마커 제거 뒤 SHA 일치·cmp 성공을 확인한다. 전체 버킷 복구나 복구 시간 시험은 아니다. 원본: `image(20261130-045728).png`.
+
+이미 존재하는 [Redis 구성 화면](../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png)과 [Slack ALARM·OK 수신 화면](../server/evidence/2026-11-30/1130-08-slack-cloudwatch-alarm-ok-masked.png)은 원격 원본을 확인한 뒤 연결하며 중복 저장하지 않았다.
+
+### 남은 문제·다음 작업
+
+- **이우빈·강찬영:** ALB 도메인/ACM/HTTPS, FILE_BASE_URL과 Redis 운영 전환 여부, 시험 데이터 정리·CronJob 재개를 합의한다. 현재 정지/후보 상태를 임의 변경하지 않는다.
+- **이우빈·강찬영:** 실제 워커 중단 중 요청 실패·회복과 ASG 대체 준비 시간, PDB 필요성을 같은 시험으로 확인한다.
+- **이우빈·이준호:** 비용 기준 불일치와 Budgets 실제 수신을 확인하고, Slack 통합과 공용 알림 설계 차이를 [Issue #45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)에 인계한다.
+- **이우빈:** 개인 IAM 임시 EKS Secret 정책 회수, Terraform 역할 AdministratorAccess 축소, 저장된 ASG 경보 세부 조건과 Blue 비교/평가 조건 후속 재조회를 확인한다. [Issue #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11).
+- **미확보 원문:** 실제 Terraform, CronJob/ServiceAccount·IAM/RBAC 설정 전문, dashboard.json·경보 변경 JSON, CI/CD 로컬 CSV. 이미 회수한 이미지·명령·해시는 다시 요청하지 않는다. PC·EC2에만 있는 원문을 수집했다고 주장하지 않는다.
 
 ---
- 
+
 ## 2026-11-28 — DAY 2 기록 재게시와 진행률 근거 보완
 
 오늘 수행한 작업은 **11/27 자료 회수·원본 대조·마스킹·문서화·GitHub 반영**이다. AWS·EC2·Kubernetes에서 새 구축이나 시험을 실행한 것이 아니다. 작업 날짜를 11/28의 새 AWS 실적으로 바꾸지 않았다.
@@ -524,3 +613,4 @@ kubectl get pods -A
 **후속 작업** — AWS Load Balancer Controller, ALB Blue/Green 대상 그룹 구성. 실제 앱 배포, RDS/EFS 인계, 트래픽 전환과 복구 검증은 별도.
 
 **증빙** — [담당자 보고 및 인계 현황](infrastructure/eks-handoff-2026-11-26.md). Terraform 원본 및 실제 화면·로그 추가 제출 필요. 민감값은 제외했으며 공식 진행률 등록은 원본 근거 확보 후 진행.
+
