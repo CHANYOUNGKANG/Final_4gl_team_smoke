@@ -18,3 +18,16 @@
 5. 장애 주입은 별도 시험 대상 Pod의 Redis endpoint 차단 또는 잘못된 host 설정으로 격리 시험. 전체 SG 변경/캐시 삭제는 다른 사용자 영향과 승인 확인 후 별도. HIT/MISS/FALLBACK·평균/P95·RDS 쿼리 수·본문 오류 확인. 기존 자동 배포 재개 전 두 슬롯 환경 일치와 운영 상태 확인.
 
 아직 운영 Deployment/ALB 변경 없음. 실제 배포 명령 및 운영 시험은 PR 검사와 담당 승인 후 다음 단계.
+
+## 11/30 오후 실제 검증 갱신
+- PR #42 병합, #43 후보 전용 도구 병합. Secret 기반 일회성 Pod TLS PONG 확인 및 삭제. AWS 담당자 보고: Redis TCP6379 실제 EKS Pod SG로 제한, 양 슬롯 4개 ENI 확인 및 임시 exec 회수. 개인 IAM SecretAdmin 회수 미확인.
+- Jenkins CI #28 (16:45:09~43) SCM, JUnit16/16, Maven9.110초, WAR, Docker H2, OCI/ECR digest 검증 성공. 자동 handoff skipped. Commit c47bb89.
+- Green baseline 신규 이미지 Ready/Healthy2, 기존 Blue 1bf8322 유지. CACHE DISABLED 8/8 HTTP200: 59.74,93.06,101.46,53.34,46.35,19.52,75.50,95.38ms. 기존 target draining 종료 확인. 소표본 smoke probe이며 성능 결론 아님.
+- Green enabled patch 성공 화면 확인; 최종 HIT 및 후보 PASS 아직 미확인. 운영 ALB 전환 없음. 
+
+## 후보 성능 측정
+동일 이미지·경로·요청 수로 OFF/ON/fallback 모드를 분리하여 순차 비교한다. 각 Pod 50건(기본), 최대 500건(총1000). 100ms 요청 간격, 동시 요청 없음. 운영 트래픽 전환/다른 배포 중 실행 금지. 기존 공유 lock 사용, active/candidate spec 및 ALB guard, 실제 모드/commit 확인, 오류 즉시 정지. CSV는 로컬 신규 파일에 기록한다.
+```bash
+python3 cicd/ansible/notice-redis-benchmark.py enabled --commit "$COMMIT" --per-pod 50 --output "$HOME/redis-enabled.csv"
+```
+baseline/fallback도 동일 명령에서 모드와 파일명만 변경. 실제 후보 mode가 일치하고 후보 검증이 완료된 후 실행. 재배포는 기존 후보 도구로 별도 시행; 최종 enabled 복원. Avg 및 nearest-rank P95, 상태별 표본/오류를 출력. 포트포워드 포함 클라이언트 왕복 시간이며 CloudWatch RDS 실측이나 ALB 최대 처리량이 아님. DB SQL 횟수는 별도 계측; HIT의 목록 조회 SQL 생략은 코드 경로상 추정. 기존 8개 baseline 표본과 다른 규모의 비교는 정식 성능 비교로 간주하지 않는다.

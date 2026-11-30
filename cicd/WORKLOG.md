@@ -2,6 +2,10 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · Redis 실제 후보 baseline 검증
+
+- [실측 및 측정 절차](redis/README.md): Secret 주입 TLS PONG, AWS 담당 SG/임시 exec 회수 확인, PR42·43 병합, CI #28 JUnit16/16·ECR 성공·자동 handoff skip. Green baseline Ready/Healthy2, HTTP200 DISABLED 8/8, Blue unchanged. enabled patch 이후 최종 결과 미확인. 성능 측정 도구 추가, 실제 표본 미수집. 개인 SecretAdmin 회수 및 운영 전환은 별도.
+
 ## 2026-11-30 · Redis 연결 및 fallback 추가 검토
 
 - [Redis 실측 및 제안](redis/README.md): Redis 단일 노드 Available, EKS TLS/AUTH PONG, SET/GET/TTL52/DEL1/GET nil, 테스트 Pod 삭제, 기존 Secret patch 확인. 실제 앱 인증과 SG source 검증 미완료. Cache-Aside 코드와 TLS 격리 시험은 draft 제안; 운영 변경/병합 없음.
