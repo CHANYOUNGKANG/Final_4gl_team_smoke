@@ -1,0 +1,81 @@
+# 2026-11-30 DAY3 — AWS 사용자 첨부 화면 공개용 발췌
+# 실제 화면에서 읽은 값의 선별 전사. 원본 CLI 전체, 신규 실행 또는 생성한 성공 로그가 아니다.
+# 파일명 시각은 UTC 기반 업로드 색인, KST는 +09:00. 실제 이벤트 시각은 화면 내부 기준.
+# 계정·주소·리소스 식별자·세션 정보·인증값은 제외. 해시는 비교 결과만 기재.
+
+[image(20261130-013213).png / image(20261130-013230).png, 10:32 KST 업로드]
+kubectl get cronjob smoke-s3-sync -n notice
+schedule=* * * * * ; timezone=Asia/Seoul ; suspend=False (시험 중)
+# Green Pod에서 신규 파일 생성, sha256sum, S3 list-objects-v2 5초 간격 조회
+S3 동기화 확인 성공
+측정 소요 시간 : 24초
+# aws s3 cp ... - | sha256sum : 생성 파일 SHA-256과 일치
+cronjob.batch/smoke-s3-sync patched
+suspend=True ; active=0
+# 두 예약 Job 각각 Complete 1/1, 14s
+[image(20261130-020122).png / image(20261130-020139).png / image(20261130-020155).png, 11:01 KST 업로드]
+Distribution Status=InProgress, Enabled=true (해당 조회 시점)
+OriginAccessControl: SigningProtocol=sigv4, SigningBehavior=always, OriginType=s3
+Bucket policy: CloudFront service principal, s3:GetObject, AWS:SourceArn 특정 distribution 한정
+S3 HTTP 403
+CloudFront HTTP 200 ; 189525 bytes ; SHA-256 기존 첨부와 일치
+REQUEST 1: HTTP/2 200, Miss from cloudfront
+REQUEST 2: HTTP/2 200, Hit from cloudfront, age: 2
+REQUEST 3: HTTP/2 200, Hit from cloudfront, age: 4
+[image(20261130-032102).png, 12:20 KST 업로드]
+CloudWatch smoke-monitoring 대시보드 7개 경보 녹색; ALB healthy hosts=2, ASG desired/in-service=2
+HTTP 5xx 그래프: 사용 가능한 데이터 없음 (0건 확정 아님)
+RDS CPU/FreeStorage/Connections, EC2 Worker CPU, Request Count, Target Response Time 관찰
+[image(20261130-032323).png / image(20261130-033217).png]
+RDS MariaDB 10.11.19, db.t3.micro, gp3 20 GiB, encrypted=true, public=false, MultiAZ=false
+BackupRetentionPeriod=1 ; BackupWindow=15:14-15:44 UTC ; DeletionProtection=True
+automated snapshots 11/27, 11/28, 11/29 available
+automated backup active ; restore window 11/29 03:25 UTC ~ 11/30 03:25 UTC
+[image(20261130-032635).png]
+Blue/Green target group health path=/health ; Blue 2 targets healthy port 8080
+[image(20261130-034355).png / image(20261130-043926).png]
+start-time 2026-11-30T03:42:28Z
+restore test status=creating ; endpoint=None
+wait db-instance-available -> 2026-11-30T03:55:03Z
+DB 복원 소요 시간 : 12분 35초
+[image(20261130-044351).png / image(20261130-044631).png / image(20261130-044645).png / image(20261130-045217).png]
+초기 앱 계정 접속 ERROR 1045 (28000): Access denied
+복원 DB 관리 계정으로 인증 성공, MariaDB 10.11.19
+Ssl_cipher=TLS_AES_256_GCM_SHA384
+앱 계정 Host 제한은 두 앱 서브넷 범위
+v_migration_check: notice_count=15, file_count=2, inquiry_count=6
+두 조회 화면의 content_digest, file_digest 동일
+기존 첨부 189525 bytes SHA-256 일치; 추가 파일 159 bytes
+[image(20261130-045258).png / image(20261130-050228).png]
+복원 시험 DB deleting -> 후속 DB 목록 운영 DB만 available
+복원 시험 SG를 참조하는 ENI 조회 []
+[image(20261130-045702).png / image(20261130-050154).png / image(20261130-050207).png]
+S3 Versioning Enabled; 별도 restore-tests/day3 시험 키로 23-byte 파일 AES256 업로드
+delete marker 생성 뒤 head-object 404
+시험 키 및 version ID 검증 후 delete marker만 삭제, 원본 재다운로드
+SHA-256 일치 및 cmp -s 성공: S3 RECOVERY PASS
+시험 객체 version 삭제 후 list-object-versions 해당 prefix에 Versions/DeleteMarkers 없음
+[image(20261130-055507).png]
+Ansible 주체: notice deployment patch yes, 지정 PVC get yes, secrets get no, kube-system pods list no, nodes delete no
+[image(20261130-060545).png / image(20261130-060608).png / image(20261130-060629).png]
+SNS topic confirmed subscription=1 ; pending=0
+기존 경보 설정 백업 후 7개 수정 완료 출력; 4개 표시된 재조회에서 Enabled=true / AlarmActions, OKActions 모두 SNS 지정
+[image(20261130-060647).png / image(20261130-060656).png]
+2026-11-30T06:04:32.417Z Alarm updated from OK to ALARM
+2026-11-30T06:04:32.460Z Successfully executed action [SNS_TOPIC_ARN]
+2026-11-30T06:04:47.056Z Alarm updated from ALARM to OK
+2026-11-30T06:04:47.090Z Successfully executed action [SNS_TOPIC_ARN]
+# set-alarm-state 합성 시험. 실제 ALB 5xx 장애 또는 Slack/SQS 수신 증빙 아님.
+[image(20261130-071224).png / image(20261130-071312).png / image(20261130-071759).png]
+Budget 월 $20, start=2026-11-01, 정상; actual>80% ($16), forecast>100% ($20), actual>100% ($20)
+세 임계값 초과되지 않음; 예산 자동 작업 없음; 콘솔 표시 MTD $0 (실제 총 사용료 0으로 확정하지 않음)
+SNS confirmed HTTPS subscription 1개 (Amazon Q/Chatbot); SQS 수신 별도
+[image(20261130-080357).png / image(20261130-080513).png]
+Redis OSS 7.1.0, cache.t3.micro, Available, primary 1, cluster mode off, MultiAZ off, auto failover off, at-rest encryption on, transit encryption required
+data subnet group 및 Redis SG 구성 관찰, 앱 운영 전환/성능 별도
+[image(20261130-081410).png / image(20261130-081433).png / image(20261130-081447).png, 17:14 KST 업로드]
+2 nodes Ready, Kubernetes v1.37.1-eks-9adbfea, ap-northeast-2a/c
+notice-blue 2/2 Ready, notice-green 2/2 Ready; 네 Pod 모두 1/1 Running restart 0, 각 슬롯 두 AZ 분산
+kubectl get pdb -n notice: No resources found in notice namespace.
+ASG Min=2 Max=3 Desired=2 ; 2 instances InService/Healthy
+CloudWatch 7 alarms OK: smoke-alb-5xx, smoke-asg-capacity-low, smoke-blue-healthy-low, smoke-green-healthy-low, smoke-rds-cpu-high, smoke-rds-storage-low, smoke-target-5xx

@@ -66,5 +66,11 @@
       "file": "cicd/verification/1130-jsp-live-rollback.md",
       "observed": "11/30 12:42~12:43 실제 JSP Jenkins ROLLBACK_TEST: Green 66d6544→Blue 3a5cb45 전환 확인 21.69초, 합성 실패 후 Green 자동 복귀 확인 23.93초, /health·/notices 262/262 PASS·실패0, 아티팩트/Slack 발송 및 SUCCESS. 실제 워커 장애는 별도. 추가 12:58 SCM→CI #25→JSP release 자동 호출·신규 Blue 1bf8322 배포·ALB 전환21.97초, HTTP148/148, Slack 및 SUCCESS 확인: cicd/verification/1130-full-cicd-auto-release.md. 전체 연쇄 확인 완료, 워커 장애 별도."
     }
+  },
+  "AWS4": {
+    "implementation": {
+      "file": "aws/operations/1130-monitoring-and-budget.md",
+      "observed": "부분 구현: 11/30 사용자 실제 화면에서 CloudWatch 대시보드·경보 7개, ASG min2/max3/desired2·2 InService Healthy 및 15:04 SNS 합성 ALARM/OK action 성공 확인. 공개용 전사 aws/verification/1130-observed-results.log. 워커 중단·대체 시간과 연속 요청 실측 미확보로 verification 미등록."
+    }
   }
 }
