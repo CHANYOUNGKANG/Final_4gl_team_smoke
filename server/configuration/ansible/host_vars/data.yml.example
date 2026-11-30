@@ -1,3 +1,5 @@
-# 실제 파일: mgmt ~/ansible/group_vars/data.yml (저장소에 올리지 않음). 예시 inventory 처럼 그룹 이름이 다르면 host_vars/data.yml 로 둔다.
-mail_relay_host: MAIL_RELAY_HOST     # web 메일 서버(Postfix) 사내 주소
-backup_mail_to: smoke@smoke.local    # 운영 알림 메일함
+# 11/30 부터 백업 결과는 슬랙으로 보내므로 아래 메일 변수는 쓰지 않는다 (11/27 메일 방식 기록용).
+# 슬랙 웹훅은 변수로도 두지 않고 data 서버 /root/.slack_webhook (root 600) 에만 보관한다.
+# 실제 파일: mgmt ~/ansible/group_vars/data.yml (저장소에 올리지 않음)
+# mail_relay_host: MAIL_RELAY_HOST     # (11/27) web 메일 서버(Postfix) 사내 주소
+# backup_mail_to: smoke@smoke.local    # (11/27) 운영 알림 메일함 → 11/30 부터 문의 전용

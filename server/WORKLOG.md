@@ -2,14 +2,40 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값(관리 주소·MAC·키)을 가린 사본만 [evidence/](evidence/)에 둔다. 🎤 표시는 발표 후보.
 
-## 이정표 현황 (11/27 기준)
+## 이정표 현황 (11/30 기준)
 
 | 이정표 | 내용 | 구현 | 실행 확인 | 근거 |
 | --- | --- | :---: | :---: | --- |
 | SRV1 | SSH·로그 관리 | ✅ sshd 정책 · rsyslog 중앙 수집 ([ssh/](configuration/ssh/) · [rsyslog/](configuration/rsyslog/)) | ✅ 3대 `sshd -T`, root 접속 차단, mgmt 중앙 로그 | [확인 기록 §2·§3](verification/1127-ops-check.md#2-ssh-정책-srv1) |
 | SRV2 | DB·파일 백업과 원본 목록 | ✅ [backup.yml](configuration/ansible/backup.yml) | ✅ 덤프·해시 목록·mgmt 사본·복구 시험 | [확인 기록 §6](verification/1127-ops-check.md#6-백업복구-srv2) |
 | SRV3 | 공지 앱 빌드·실행 정보 | ✅ app/ (팀 표준 앱, PR #21) | ✅ 11/26 온프레미스 Tomcat 실행 (팀 표준 앱 `/health` 재확인 필요) | [검증 기록 §6](verification/1126-onprem-service-check.md#6-공지-앱-tomcat--mariadb-동작) |
-| SRV4 | 운영 알림 메일 | ✅ Postfix·Dovecot·Roundcube ([mail/](configuration/mail/)) | 🟡 문의·백업 알림 수신. 장애·배포·AWS 알림은 미확인이라 실행 근거 미등록 | [확인 기록 §7·§8](verification/1127-ops-check.md#7-사내-메일-srv4) |
+| SRV4 | 운영 알림 메일 | ✅ Postfix·Dovecot·Roundcube ([mail/](configuration/mail/)) · 11/30 슬랙 알림 ([slack/](configuration/slack/)) | 🟡 문의 메일 ✅, 백업·서버 장애·배포·AWS 알림은 **슬랙**으로 수신 ✅. 인수 문구가 “메일 수신”이고 Snort 는 범위 밖이 되어, 요구사항 합의 전까지 실행 근거 미등록 | [11/27 §7·§8](verification/1127-ops-check.md#7-사내-메일-srv4) · [11/30 확인 기록](verification/1130-slack-alert-check.md) |
+
+---
+
+## 2026-11-30 (월) · 운영 알림을 슬랙 한 채널로 통합 (백업 · Grafana 장애·부하 · AWS 경보)
+
+**작업 목적** — 알림을 이준호 메일함이 아니라 팀 3명이 같이 보는 슬랙 `#smoke-alerts` 로 모은다. 메일 서버는 홈페이지 문의 전용. 순서·명령은 [구축 가이드](docs/1130-slack-alerts-guide.md), 설정은 [slack/](configuration/slack/README.md) · [Grafana 규칙](configuration/monitoring/grafana-alert-rules.md).
+
+**실제로 확인한 결과** (온프레미스 운영 환경 + AWS 콘솔 · 상세 [확인 기록](verification/1130-slack-alert-check.md) · 출력 [logs](logs/1130-terminal-transcript.md) · 캡처 8장 [evidence/2026-11-30](evidence/2026-11-30/))
+- 슬랙: 워크스페이스 `smoke-team`, 채널 `#smoke-alerts`, 앱 `smoke-alerts-bot` 웹훅 시험 수신. 웹훅은 mgmt·data `/root/.slack_webhook` (root 600)
+- 백업: 래퍼를 메일 → 슬랙으로 교체해 Ansible 배포, 10:52 `[백업] data 성공` 수신, 11:17 `rc=0`·`journalctl -t smoke-backup` 기록·cron 02:00 확인
+- Grafana 규칙 4개(서버 다운·디스크·CPU·메모리): web CPU 11:45 FIRING → 11:50 RESOLVED, data 수집기 중지 12:06 FIRING → 12:21 RESOLVED, web 메모리 12:31 FIRING(91.88%) → 12:36 RESOLVED
+- AWS: SNS `smoke-alerts`(서울) + Amazon Q Developer 채널 구성, 14:56 테스트 메시지 수신. 이우빈이 경보 7개 연결 후 `smoke-alb-5xx` 강제 ALARM(15:04:32) → OK(15:04:47) 수신
+- 배포: 강찬영 Jenkins 알림(#1~#4)이 같은 채널로 오는 것 관찰 (CI/CD 파트 증빙)
+
+**구분** — 운영 환경 실행: 위 항목 모두. AWS 경보는 실제 장애가 아닌 강제 상태 변경 시험. 미실행: 백업 실패 알림, 02:00 자동 실행분의 슬랙 전송, 디스크 80% 규칙(등록만), AWS Budgets 알림 수신. `grafana-alert-rules.md` 는 화면 설정을 옮긴 `[재구성본]`.
+
+**막힌 부분과 해결** — [가이드 §5](docs/1130-slack-alerts-guide.md#5-오류와-해결) 10건. 대표: 붙여 넣은 `\r` 로 `curl: (3) URL rejected`(→ `tr -d`), 수집기를 바로 켜서 알림 없음(→ 2~3분 유지), 코딩용 Amazon Q 콘솔로 들어가 “Region Unsupported”(→ `console.aws.amazon.com/chatbot/`), SNS 정책 Resource 에 꺾쇠 잔존(→ 삭제)
+
+**결정** — 운영 알림 = 슬랙 `#smoke-alerts`, 메일 = 문의 전용. 웹훅은 출처별로 분리(온프레미스·Jenkins), AWS 는 웹훅 없이 SNS → Amazon Q. 11/27 SNS → SQS → 메일 설계는 대체(이슈 #29 갱신 필요). Jenkins 전용 CloudWatch 경보는 만들지 않음(배포 결과는 Jenkins 가 직접 알림).
+
+**다음 작업**
+- 이준호: 백업 실패 알림 시험 → 12/1 02:00 수신 확인 → Grafana 미사용 연락처 정리·디스크 규칙 분류 → 요구사항·구성도 문구 변경 PR (팀 합의 후)
+- 이우빈: Budgets 비용 알림 수신 확인, 12월 예산 기준 협의
+- 강찬영: (변경 없음) Jenkins 슬랙 알림 증빙 PR #41
+
+**증빙** — [evidence/2026-11-30](evidence/2026-11-30/) · [확인 기록](verification/1130-slack-alert-check.md) · [출력 사본](logs/1130-terminal-transcript.md) · 이슈 #29 · CI/CD PR #41
 
 ---
 
