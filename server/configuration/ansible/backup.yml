@@ -1,13 +1,14 @@
 # 백업 자동화 (mgmt ~/ansible/backup.yml 와 같은 내용)
 # - data : 매일 02:00 DB 덤프 + 이관 기준값 + 첨부 해시 목록 + 첨부 압축, 7일 보관
-#          결과는 래퍼(smoke-backup-notify.sh)가 운영 메일함으로 통보
+#          결과는 래퍼(smoke-backup-notify.sh)가 슬랙 #smoke-alerts 로 통보 (11/30, 메일 → 슬랙)
+#          웹훅 주소는 data 의 /root/.slack_webhook 에만 둔다 (저장소·플레이북에 쓰지 않음)
 # - mgmt : 매일 03:00 data 백업을 복제해 따로 보관
-# 실제 주소·받는 주소는 host_vars/data.yml (예시: host_vars/data.yml.example)
+# 11/27 메일 방식에서 쓰던 host_vars/data.yml 의 메일 변수는 11/30 부터 쓰지 않는다
 - name: 백업 스크립트 (data)
   hosts: data
   become: true
   tasks:
-    - dnf: { name: [rsync, s-nail], state: present }
+    - dnf: { name: [rsync, jq], state: present }   # jq: 슬랙 JSON 만들기 (11/30, s-nail 대신)
     - name: 백업 스크립트
       copy:
         dest: /usr/local/bin/smoke-backup.sh
@@ -26,7 +27,7 @@
           (cd "$DEST" && sha256sum *.gz *.txt > SHA256SUMS)
           find "$ROOT" -mindepth 1 -maxdepth 1 -type d -mtime +$KEEP_DAYS -exec rm -rf {} +
           logger -t smoke-backup "backup ok $DEST size=$(du -sh "$DEST" | cut -f1)"
-    - name: 백업 + 메일 알림 래퍼
+    - name: 백업 + 슬랙 알림 래퍼
       template:
         src: templates/smoke-backup-notify.sh.j2
         dest: /usr/local/bin/smoke-backup-notify.sh
