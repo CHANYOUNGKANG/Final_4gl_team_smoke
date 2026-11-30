@@ -1,0 +1,18 @@
+# 2026-11-30 KST — smoke-notice-ci #18
+# 사용자 첨부 Jenkins 콘솔 원본 (붙여넣은 마크다운 20261130-012951)에서 비민감 결과만 발췌. 새 실행 아님.
+Started by an SCM change
+07:09:09  Checking out Revision 3a5cb453e9b5c06a6aa802d15b90afb4d0441116 (refs/remotes/origin/main)
+07:09:09  NOTICE CI MODE: scm=true autoPublish=true docker=true ecr=true
+07:09:12  [INFO] Building SMOKE site and notice board 1.1.0
+07:09:17  [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+07:09:18  [INFO] BUILD SUCCESS
+07:09:18  [INFO] Total time:  5.918 s
+07:09:25  image=sha256:b0b39750a87bdf90eadd33309f27f8f3eb59a8f05923ca3983591da4974b86ed platform=linux/amd64 user=1500:1500
+07:09:32  NOTICE DOCKER H2 HEALTH VERIFIED: notice-ci:3a5cb453e9b5c06a6aa802d15b90afb4d0441116-18
+07:09:37  commit=3a5cb453e9b5c06a6aa802d15b90afb4d0441116
+07:09:37  tag=notice-3a5cb453e9b5c06a6aa802d15b90afb4d0441116-18
+07:09:37  digest=sha256:b0b39750a87bdf90eadd33309f27f8f3eb59a8f05923ca3983591da4974b86ed
+07:09:37  NOTICE ECR PUSH VERIFIED
+07:09:37  NOTICE CI OK: build=18 commit=3a5cb453e9b5c06a6aa802d15b90afb4d0441116
+Finished: SUCCESS
+# 자동 CI/ECR 성공. 이 이미지의 EKS 배포 및 자동 CD/Release 호출은 이 로그에 없다.

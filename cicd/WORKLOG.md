@@ -8,13 +8,21 @@
 - [PR #34](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/34)에 CD DEPLOY 및 Release SWITCH/ROLLBACK_TEST 성공·실패 알림 추가. 메시지 형식 두 건은 모의 응답으로 검증.
 - 다음 승인된 배포에서 해당 Jenkins 잡의 SCM 브랜치 적용 및 최종 결과 알림 수신 확인.
 
+## 2026-11-30 · 실제 JSP CI/ECR 및 Green 기능 검증
+
+- [CI #18](verification/1130-notice-ci-build-18-auto.log): main SCM 자동 시작, JSP 1.1.0, JUnit 8/8, Maven 5.918초, WAR, Docker/H2, ECR digest 검증 성공. 기존 #8 수동과 구별.
+- [Green 검증](verification/1130-green-functional-check.md): 실제 JSP 66d6544, 두 Pod health200·DB/storage UP, 공지14건, 기존 첨부 SHA 일치, 교차 Pod CRUD 201/200/204/404 성공 회수 기록. 마지막 Blue100/Green0, 양쪽 TG Healthy2. 원본 콘솔 미확보 범위 표시.
+- AWS DAY3 인계: 예약 동기화 24초 및 CloudFront/OAC 보고, CronJob 현재 정지, 도메인/ACM/ALB HTTPS 대기. FILE_BASE_URL 적용 보류.
+- Slack #4 연결 성공 및 #34 병합 완료. 실제 배포 메시지 검증만 남음.
+- 다음: 신규 첨부, 승인된 첫 실제 Green 전환→Blue 업무 앱 교체, 동적 CD/Release, 실제 업무 전환/복귀/연속 요청 실측. [DAY3](../docs/daily/1130.md).
+
 ## 이정표 현황
 
 | 이정표 | 내용 | 구현 | 실행 | 근거 |
 | --- | --- | :---: | :---: | --- |
-| CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 레퍼런스 앱 SCM 자동 실행 및 최종 JSP 격리 호환 성공 | [CI #6](verification/1127-notice-ci-build-6-auto.log) · [최종 앱](verification/1127-pr21-final-compatibility.log) |
-| CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 레퍼런스 앱 ECR 자동 등록 성공, 최종 JSP ECR 자동 실행 증빙 대기 | [CI #6](verification/1127-notice-ci-build-6-auto.log) |
-| CICD3 | Ansible 후보 배포 · 상태 검사 | 정적 앱 완료, 실제 앱 준비 | 정적 Green 갱신/양쪽 상태 확인, 실제 JSP RDS/EFS 대기 | [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
+| CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 실제 JSP main SCM 자동 CI #18 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) · [CI #6](verification/1127-notice-ci-build-6-auto.log) |
+| CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 실제 JSP #18 자동 ECR 등록 및 digest 검증 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) |
+| CICD3 | Ansible 후보 배포 · 상태 검사 | 후보 배포 구현 및 실제 Green 기능 확인 | 실제 Green health·TG·RDS/EFS·교차 Pod CRUD 확인 | [Green](verification/1130-green-functional-check.md) · [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
 | CICD4 | 검증 후 전환 · 자동 롤백 | 정적 앱 완료, 실제 앱 통합 대기 | 정적 앱 자동 전환·복귀 및 341/341 관측 | [Release #5](verification/1127-notice-release-build-5-rollback.log) · [연속 요청](verification/1127-alb-continuity-summary.md) |
 
 ---

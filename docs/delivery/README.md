@@ -49,3 +49,9 @@
 | 워커 장애 | 사용자 요청 실패·회복 시각과 ASG 대체 워커 준비 시각 | 측정 전 |
 | 접근 통제·운영 알림 | 허용·차단 로그, Snort·백업·장애·배포 메일 수신 시각 | 온프레미스 root 차단·중앙 로그, 문의 12:50·백업 성공 16:20 수신. Snort/CloudWatch/Jenkins 및 최종 방화벽 통합 대기. [서버 검증](../../server/verification/1127-ops-check.md) |
 | 비용 | 예산 대비 실제 비용, Blue·Green 중복 시간과 워커 용량 | 측정 전 |
+
+## 11/30 DAY3 오전 추가 결과 (위 DAY2 기록 보존)
+
+- 실제 JSP 자동 CI #18 및 ECR 성공, Green 후보 실제 RDS/EFS/교차 Pod CRUD 성공 기록. [CI 원본 발췌](../../cicd/verification/1130-notice-ci-build-18-auto.log) · [Green 결과](../../cicd/verification/1130-green-functional-check.md). 정상 업무 전환/복귀 및 신규 첨부는 미확인.
+- AWS 인계: 예약 동기화 24초 및 CloudFront/OAC 성공 보고, CronJob 현재 정지, 서비스 HTTPS 대기. Slack 연결/코드 병합 완료, 실제 배포 수신 미확인.
+- [DAY3 일일 기록](../daily/1130.md). 기존 정적 341/341·20.23/21.56초 결과를 실제 JSP 실측으로 변경하지 않는다.
