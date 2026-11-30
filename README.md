@@ -28,16 +28,17 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`4b4aaa8`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/4b4aaa89225d92f6046bb8c6456c37491c0a3d59) Merge pull request #42 from CHANYOUNGKANG/server/redis-cache-fallback-… | CHANYOUNGKANG | 11/30 16:44 |
+| [`e5a0ed2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/e5a0ed2adbf3548afe6539ad610fd60d0000923a) Merge latest main into Redis cache review branch; retain candidate too… | CHANYOUNGKANG | 11/30 16:29 |
 | [`753667d`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/753667dff5096b3933a503c5c077c4179596b9db) Merge pull request #43 from CHANYOUNGKANG/cicd/redis-candidate-only | CHANYOUNGKANG | 11/30 16:27 |
 | [`51a37b9`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/51a37b9ac07a1f55a3c2a477af399f981031c47f) cicd: add guarded Redis candidate-only verification | CHANYOUNGKANG | 11/30 16:27 |
-| [`4b26306`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/4b263063568221b5477d21e210033381daf021d1) Merge pull request #40 from CHANYOUNGKANG/docs/day3-full-cicd-success | CHANYOUNGKANG | 11/30 13:41 |
-| [`4d7ae26`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/4d7ae26a3cca75c34c3196e9845c85170acb2301) docs: record successful SCM-to-production JSP automatic release | CHANYOUNGKANG | 11/30 13:41 |
+| [`6c4ff0e`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/6c4ff0e1f1d64d6bd316b54d531e5afc660e08fa) proposal: optional Redis first-page cache, invalidation and DB fallback | CHANYOUNGKANG | 11/30 16:12 |
 
 **열린 이슈·PR**　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
 **작업 브랜치 40개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
 
-<sub>11/30 16:27 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>11/30 16:44 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
