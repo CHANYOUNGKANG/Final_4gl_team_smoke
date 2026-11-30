@@ -62,6 +62,8 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 ## 프로젝트 관리 · 검증 및 다음 작업
 
 <!-- smoke-management:start -->
+**DAY3 12:43 실측 업데이트** — [실제 JSP 자동 전환·복귀](cicd/verification/1130-jsp-live-rollback.md) · [DAY3 일지](docs/daily/1130.md). 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인. 아래는 앞선 시점의 기록.
+
 **DAY3 오전 업데이트 · 2026-11-30** — [일일 기록](docs/daily/1130.md) · [실제 JSP CI #18](cicd/verification/1130-notice-ci-build-18-auto.log) · [Green 기능 검증/AWS 인계](cicd/verification/1130-green-functional-check.md). 실제 JSP SCM 자동 빌드/ECR, Green 2 Pod health·TG·RDS/EFS·교차 Pod CRUD 및 기존 첨부 확인 기록, Slack #34 병합 완료. AWS 예약 동기화 24초·CloudFront/OAC 성공 인계, CronJob 정지. 실제 양쪽 JSP 전환·복귀/신규 첨부/자동 CD 연쇄·도메인 HTTPS 미확인. DAY2 아래 기록은 당시 상태로 보존한다.
 
 **DAY2 실적 · 2026-11-28 사후 검수 기준** — 11/27 작업에 대한 증빙 보완이며 11/28 신규 구축으로 중복 계산하지 않는다. 공식 점수 및 D-day는 위 자동 갱신 패널을 기준으로 한다.

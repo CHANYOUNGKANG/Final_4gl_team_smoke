@@ -2,6 +2,11 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · 실제 JSP 자동 전환·복귀 실측 성공
+
+- [실제 Jenkins 로그 및 샘플 집계](verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.
+- 12:39 빈 Candidate 변수 오류는 PR #37 해결, 실패 Slack 발송 성공. 재실행 12:42~12:43 SUCCESS.
+
 ## 2026-11-30 · 실제 첨부파일·최초 전환·Blue 배포/AZ 분산
 
 - [실측 화면 정제 기록](verification/1130-jsp-attachment-and-first-switch.md): 신규 ZIP 교차 Pod SHA PASS, Green 최초 ALB 전환 성공(직후 404 1회), Blue CI #18 실제 JSP rollout 성공, 새 Blue/Green 각각 두 워커 분산 확인. AWS 담당자 /health 양쪽 적용 및 CloudWatch 7개 보고.
@@ -28,7 +33,7 @@
 | CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 실제 JSP main SCM 자동 CI #18 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) · [CI #6](verification/1127-notice-ci-build-6-auto.log) |
 | CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 실제 JSP #18 자동 ECR 등록 및 digest 검증 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) |
 | CICD3 | Ansible 후보 배포 · 상태 검사 | 후보 배포 구현 및 실제 Green 기능 확인 | 실제 Green health·TG·RDS/EFS·교차 Pod CRUD 확인 | [Green](verification/1130-green-functional-check.md) · [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
-| CICD4 | 검증 후 전환 · 자동 롤백 | 정적 앱 완료, 실제 앱 통합 대기 | 정적 앱 자동 전환·복귀 및 341/341 관측 | [Release #5](verification/1127-notice-release-build-5-rollback.log) · [연속 요청](verification/1127-alb-continuity-summary.md) |
+| CICD4 | 검증 후 전환 · 자동 롤백 | 실제 JSP 통합 구현 | 실제 JSP 자동 전환·복귀 및 262/262 관측 | [실제 JSP 실측](verification/1130-jsp-live-rollback.md) · [기존 정적 실측](verification/1127-alb-continuity-summary.md) |
 
 ---
 
