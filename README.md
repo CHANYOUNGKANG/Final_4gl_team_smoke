@@ -28,30 +28,29 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`7da5206`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/7da520648875e5ecedc63255e7cfadd2d968195c) Merge pull request #48 from CHANYOUNGKANG/aws/woobin-day1-jenkins-ec2 | woobin6318-dot | 11/30 17:27 |
+| [`e697891`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/e6978911e83c417030a95c979615099672e8b73b) aws: document DAY3 recovery, monitoring and budget evidence | woobin6318-dot | 11/30 17:26 |
 | [`297386e`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/297386ec2806eb4dbd8fb8494cfd04212202376d) Merge pull request #46 from CHANYOUNGKANG/cicd/redis-live-verification | CHANYOUNGKANG | 11/30 17:25 |
 | [`ba57a4d`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/ba57a4d2a53c56f3b5bfd926ded4280b84c8c1e8) docs: attach nine redacted Redis validation screenshots | CHANYOUNGKANG | 11/30 17:23 |
-| [`de0fd0f`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/de0fd0fe84fae04ed129704234e485a187a955c0) Merge pull request #47 from CHANYOUNGKANG/server/1130-slack-alerts | leejunho97 | 11/30 17:20 |
-| [`895dba7`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/895dba71b31b3e49be17444e0b5bd9577dbe8082) docs: record actual Redis HIT benchmark and isolated RDS fallback | CHANYOUNGKANG | 11/30 17:18 |
-| [`859f5b2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/859f5b23ac37fb1cd0263da4e22a6ec604b385d7) server: 11/30 운영 알림 슬랙 통합 (백업·Grafana 장애/부하·AWS 경보) | claude | 11/30 17:18 |
 
 **열린 이슈·PR**　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
 **작업 브랜치 44개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
 
-<sub>11/30 17:25 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>11/30 17:28 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
 <summary><b>점수표 텍스트로 보기</b> · 산정 기준과 근거 파일</summary>
 
 <!-- smoke-progress:start -->
-**전체 구축 진행률 65.6%**　·　21/32점
+**전체 구축 진행률 68.8%**　·　22/32점
 
 | 파트 | 점수 | 진행률 |
 | --- | ---: | ---: |
 | 강민서 · 네트워크 | 1/8 | 12.5% |
 | 이준호 · 서버 | 7/8 | 87.5% |
-| 이우빈 · AWS | 5/8 | 62.5% |
+| 이우빈 · AWS | 6/8 | 75.0% |
 | 강찬영 · CI/CD | 8/8 | 100.0% |
 <!-- smoke-progress:end -->
 
