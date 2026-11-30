@@ -2,6 +2,10 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · Slack 실제 채널 수신 확인
+
+- 사용자 Slack 화면: #smoke-alerts에서 Release #1/#2 실패, #3 ROLLBACK_TEST / ROLLBACK VERIFIED 성공, #4 DEPLOY_SWITCH 성공(12:58) 수신 확인. Grafana 서버 경보 복구 메시지도 동일 채널에 표시됨. [자동 release 증빙](verification/1130-full-cicd-auto-release.md) 및 [롤백 증빙](verification/1130-jsp-live-rollback.md)에 빌드 번호와 수신 결과 추가. 관리 정보 포함 원본 화면은 공개 저장소에 미업로드.
+
 ## 2026-11-30 · 실제 CI/CD 전체 자동 연쇄 실측 성공
 
 - [자동 SCM→CI #25→실제 JSP release 로그](verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
