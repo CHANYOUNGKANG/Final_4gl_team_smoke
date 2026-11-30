@@ -5,3 +5,7 @@
 - auto handoff: 첫 수동 Jenkins 시험 통과 및 팀 승인 후에만 Jenkins CI Job 환경 NOTICE_AUTO_DEPLOY=true 설정. main SCM 자동 publish, 이전 성공 커밋과 app/ 또는 cicd/docker/ 변경이 존재할 때만 큐잉. 문서/README 봇 변경만으로 배포하지 않음. CI executor 교착 방지를 위해 wait:false; 하위 빌드 결과 별도. 하위 잡 SCM main, 후보가 현재 소스와 일치해야 함. 설정 전 자동 전환 없음.
 - HTTPS 리스너 추가 시 현재 HTTP 80 전용 실행기는 안전 차단. ACM/ALB 인계 후 권한·실제 서비스 URL 수정 필요.
 - CI/CD 검증은 이 PR의 오프라인 테스트와 실제 Jenkins 실행을 구분. 실제 JSP 자동 전환/롤백 성공 전 CICD4 실행점수 등록하지 않음.
+
+## 12:39 첫 Jenkins 실행 오류 및 수정
+
+사용자 콘솔: checkout 성공, release Python 단위 테스트 8/8 통과, 실제 release stage에서 CANDIDATE_COMMIT unbound variable로 SSH 호출 전 중단. Slack 실패 알림 발송 성공. 빈 문자열 파라미터가 환경에 없을 수 있으므로 Bash 기본값으로 초기화, 승인 누락은 false 유지. 실제 전환/롤백 미실행. 재실행은 ROLLBACK_TEST 및 명시 승인, 나머지 공란. 모의 SSH 회귀 테스트 추가.
