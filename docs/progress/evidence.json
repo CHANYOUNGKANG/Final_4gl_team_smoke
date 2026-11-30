@@ -60,5 +60,11 @@
       "file": "cicd/verification/1130-green-functional-check.md",
       "observed": "11/27 후보 patch 및 11/30 실제 Green 두 Pod health200·DB/storage UP·TG Healthy2, 실제 RDS 공지14건·기존 첨부 SHA 일치·교차 Pod CRUD 201/200/204/404 성공 기록. 대화 결과 회수 및 AWS 인계 대조, 콘솔 원본 미확보. 실제 전환·자동 연쇄는 별도."
     }
+  },
+  "CICD4": {
+    "verification": {
+      "file": "cicd/verification/1130-jsp-live-rollback.md",
+      "observed": "11/30 12:42~12:43 실제 JSP Jenkins ROLLBACK_TEST: Green 66d6544→Blue 3a5cb45 전환 확인 21.69초, 합성 실패 후 Green 자동 복귀 확인 23.93초, /health·/notices 262/262 PASS·실패0, 아티팩트/Slack 발송 및 SUCCESS. 전체 SCM 자동 연쇄와 실제 워커 장애는 별도."
+    }
   }
 }

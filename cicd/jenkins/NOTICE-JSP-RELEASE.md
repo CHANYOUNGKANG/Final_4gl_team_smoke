@@ -9,3 +9,7 @@
 ## 12:39 첫 Jenkins 실행 오류 및 수정
 
 사용자 콘솔: checkout 성공, release Python 단위 테스트 8/8 통과, 실제 release stage에서 CANDIDATE_COMMIT unbound variable로 SSH 호출 전 중단. Slack 실패 알림 발송 성공. 빈 문자열 파라미터가 환경에 없을 수 있으므로 Bash 기본값으로 초기화, 승인 누락은 false 유지. 실제 전환/롤백 미실행. 재실행은 ROLLBACK_TEST 및 명시 승인, 나머지 공란. 모의 SSH 회귀 테스트 추가.
+
+## 12:43 실제 ROLLBACK_TEST 성공
+
+[실행 결과](../verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.

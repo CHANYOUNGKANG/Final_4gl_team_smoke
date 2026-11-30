@@ -55,3 +55,7 @@
 - 실제 JSP 자동 CI #18 및 ECR 성공, Green 후보 실제 RDS/EFS/교차 Pod CRUD 성공 기록. [CI 원본 발췌](../../cicd/verification/1130-notice-ci-build-18-auto.log) · [Green 결과](../../cicd/verification/1130-green-functional-check.md). 정상 업무 전환/복귀 및 신규 첨부는 미확인.
 - AWS 인계: 예약 동기화 24초 및 CloudFront/OAC 성공 보고, CronJob 현재 정지, 서비스 HTTPS 대기. Slack 연결/코드 병합 완료, 실제 배포 수신 미확인.
 - [DAY3 일일 기록](../daily/1130.md). 기존 정적 341/341·20.23/21.56초 결과를 실제 JSP 실측으로 변경하지 않는다.
+
+## 11/30 12:43 실제 업무 앱 전환 및 복귀 실측
+
+[검증 근거](../../cicd/verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.

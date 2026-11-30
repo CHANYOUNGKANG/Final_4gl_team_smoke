@@ -45,3 +45,7 @@
 ## DAY3 실제 업무 전환 (12:30)
 
 [실제 첨부·최초 Green 전환·Blue 배포/AZ 분산](verification/1130-jsp-attachment-and-first-switch.md) · [신규 JSP release 잡 안내](jenkins/NOTICE-JSP-RELEASE.md). 기존 정적 CD/Release 실행 금지. 실제 Green100, Blue 후보 준비. 실제 자동 롤백/연속 요청·Slack 수신은 신규 잡에서 검증. 전체 CI 자동 연쇄는 첫 시험 후 승인 시에만 활성화.
+
+## DAY3 12:43 실측 완료
+
+[실제 JSP Jenkins 결과](verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.

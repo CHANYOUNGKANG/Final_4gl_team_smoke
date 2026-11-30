@@ -70,3 +70,5 @@
 
 - [실제 JSP CI #18](../../cicd/verification/1130-notice-ci-build-18-auto.log): SCM 자동 감지, 테스트 8/8, Maven·Docker·ECR 검증 화면/로그의 근거.
 - [Green 업무 앱 기능·AWS 인계](../../cicd/verification/1130-green-functional-check.md): 실제 RDS/EFS 연동, 교차 Pod CRUD 및 기존 첨부 무결성, Slack 연결. 대화 요약/인계와 원본 발췌의 증거 수준 구별. 원본 캡처 추가 확보 전 화면 생성하지 않음.
+
+- [DAY3 실제 JSP 무중단 관측 및 자동 롤백](../../cicd/verification/1130-jsp-live-rollback.md): 발표용 KPI 전환 21.69초/복귀 23.93초/262건 실패0. 합성 실패 시험으로 범위 표기, Jenkins 원본 CSV 아티팩트 별도.
