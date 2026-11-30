@@ -28,31 +28,30 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`5d6121e`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/5d6121e4e7e81ab8778f8c7978bb6fabbd58c94c) Merge pull request #38 from CHANYOUNGKANG/cicd/day3-jsp-live-evidence | CHANYOUNGKANG | 11/30 12:46 |
+| [`e1401bc`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/e1401bc25df68fc4da20348adb2a8d4c32c356ee) docs: register actual JSP rollback and 262 successful HTTP samples | CHANYOUNGKANG | 11/30 12:45 |
 | [`3180597`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/31805976aec747febbc6046ed09bd8f8f480e2b3) Merge pull request #37 from CHANYOUNGKANG/fix/jsp-release-empty-parame… | CHANYOUNGKANG | 11/30 12:41 |
 | [`eec1672`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/eec1672dc983bb1363598d39ede2c67d6b0f1923) fix: normalize omitted JSP release parameters and test approval guard | CHANYOUNGKANG | 11/30 12:40 |
-| [`2c6a004`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/2c6a00416949d76ab7a16e5f273ad08faaa82149) Merge pull request #36 from CHANYOUNGKANG/cicd/jsp-release-integration | CHANYOUNGKANG | 11/30 12:36 |
-| [`23e9769`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/23e976958f51bd1a75ac6ff768587d73d9d8618b) test: exercise actual JSP restoration and stop late sample failures | CHANYOUNGKANG | 11/30 12:36 |
-| [`ec4185f`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/ec4185f5ccfaf88b95c8f1890c2a02b9ac4e879f) cicd: stage guarded actual JSP release, continuity samples and opt-in … | CHANYOUNGKANG | 11/30 12:35 |
 
 **열린 이슈·PR**　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
-**작업 브랜치 34개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)　[`cicd/notice-ci-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-ci-integration)　[`cicd/notice-prod-candidate`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-prod-candidate)
+**작업 브랜치 35개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)　[`cicd/notice-ci-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-ci-integration)
 
-<sub>11/30 12:41 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>11/30 12:46 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
 <summary><b>점수표 텍스트로 보기</b> · 산정 기준과 근거 파일</summary>
 
 <!-- smoke-progress:start -->
-**전체 구축 진행률 62.5%**　·　20/32점
+**전체 구축 진행률 65.6%**　·　21/32점
 
 | 파트 | 점수 | 진행률 |
 | --- | ---: | ---: |
 | 강민서 · 네트워크 | 1/8 | 12.5% |
 | 이준호 · 서버 | 7/8 | 87.5% |
 | 이우빈 · AWS | 5/8 | 62.5% |
-| 강찬영 · CI/CD | 7/8 | 87.5% |
+| 강찬영 · CI/CD | 8/8 | 100.0% |
 <!-- smoke-progress:end -->
 
 파트마다 이정표 4개, 이정표별로 **구현 근거 1점 + 실행 근거 1점**. 업무 브랜치를 push하면 Actions 실행 요약에 그 브랜치 점수가 나오고, main 점수는 위 패널과 [이슈 #1](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)에 모인다. [산정 기준](docs/progress/README.md) · [브랜치별 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/actions/workflows/project-progress.yml)
