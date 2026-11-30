@@ -19,6 +19,7 @@ jobs:
           python3 cicd/ansible/test-notice-app-check.py
           python3 -m py_compile cicd/ansible/alb-release-verify.py
           python3 cicd/ansible/test-notice-jsp-release.py
+          python3 cicd/jenkins/test-jsp-release-parameters.py
       - name: Shell syntax checks
         run: |
           bash -n cicd/ansible/run-notice-cd.sh

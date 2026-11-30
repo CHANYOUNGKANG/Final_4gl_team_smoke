@@ -22,7 +22,12 @@ pipeline {
         sh '''#!/bin/bash
           set +x
           set -euo pipefail
-          test "$CONFIRM_TEST_TRAFFIC_CHANGE" = true
+          test "${CONFIRM_TEST_TRAFFIC_CHANGE:-false}" = true
+          # Jenkins may omit empty string parameters from the environment.
+          CANDIDATE_COMMIT="${CANDIDATE_COMMIT:-}"
+          CANDIDATE_TAG="${CANDIDATE_TAG:-}"
+          CANDIDATE_DIGEST="${CANDIDATE_DIGEST:-}"
+          RELEASE_MODE="${RELEASE_MODE:-}"
           : "${SMOKE_ANSIBLE_HOST:?Missing control host}"
           [[ "$SMOKE_ANSIBLE_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
           args="$RELEASE_MODE"
