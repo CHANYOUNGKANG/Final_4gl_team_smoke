@@ -72,3 +72,7 @@
 - [Green 업무 앱 기능·AWS 인계](../../cicd/verification/1130-green-functional-check.md): 실제 RDS/EFS 연동, 교차 Pod CRUD 및 기존 첨부 무결성, Slack 연결. 대화 요약/인계와 원본 발췌의 증거 수준 구별. 원본 캡처 추가 확보 전 화면 생성하지 않음.
 
 - [DAY3 실제 JSP 무중단 관측 및 자동 롤백](../../cicd/verification/1130-jsp-live-rollback.md): 발표용 KPI 전환 21.69초/복귀 23.93초/262건 실패0. 합성 실패 시험으로 범위 표기, Jenkins 원본 CSV 아티팩트 별도.
+
+## 11/30 12:58 전체 자동 연쇄 성공
+
+[실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
