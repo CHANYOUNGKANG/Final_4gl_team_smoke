@@ -4,6 +4,7 @@
 FROM tomcat:10.1-jre17-temurin
 
 ARG GIT_COMMIT=unknown
+LABEL org.opencontainers.image.revision="${GIT_COMMIT}"
 ENV GIT_COMMIT=${GIT_COMMIT} \
     APP_STORAGE_DIR=/var/smoke/attach \
     SPRING_PROFILES_ACTIVE=prod \
