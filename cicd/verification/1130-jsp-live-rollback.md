@@ -51,3 +51,7 @@ Finished: SUCCESS
 
 ## 판정 및 남은 범위
 CICD4 실제 업무 앱 ALB 전환·자동 복귀 및 연속 요청 인수 근거 충족. 실제 Pod/노드 장애가 아니라 합성 검증 실패이며, 무중단은 해당 관측 표본의 결과이지 모든 장애/트래픽 보장이 아니다. 두 빌드는 같은 표시 버전 1.1.0, 커밋·digest가 다름. 이번 잡은 사전 배포된 후보를 이용한 ROLLBACK_TEST. Git app 변경 → 자동 CI/ECR → 실제 DEPLOY_SWITCH 호출·후보 rollout·전환의 전체 연쇄 및 기능 변경 버전 시험은 별도. NOTICE_AUTO_DEPLOY 활성화 여부 미확인; 임의 활성화하지 않는다. 워커 장애 복구, HTTPS, 테스트 게시글/첨부 정리도 별도.
+
+## Slack 수신 추가 확인
+
+사용자 제공 #smoke-alerts 화면에서 `[배포] 성공 | smoke-notice-jsp-release #3 | ROLLBACK_TEST / ROLLBACK VERIFIED` 및 #1/#2 실패 알림 수신 확인. 롤백 시험의 하위 빌드 번호 #3 확정. 원본 화면은 관리 정보가 포함되어 공개 저장소에 복제하지 않음.
