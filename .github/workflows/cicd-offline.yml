@@ -20,6 +20,7 @@ jobs:
           python3 -m py_compile cicd/ansible/alb-release-verify.py
           python3 cicd/ansible/test-notice-jsp-release.py
           python3 cicd/ansible/test-notice-redis-candidate.py
+          python3 cicd/ansible/test-notice-redis-benchmark.py
           python3 cicd/jenkins/test-jsp-release-parameters.py
       - name: Shell syntax checks
         run: |
