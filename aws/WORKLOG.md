@@ -8,6 +8,24 @@
 
 ---
 
+## 2026-11-30 — DAY 3 AWS 실제 작업 및 근거 회수
+
+### 확인한 성과
+- EKS: 17:14 두 AZ 노드 2 Ready, 각 슬롯 2/2 Ready 및 분산, ASG 2/3/2(min/max/desired) 및 2 Healthy. 워커 교체 실측은 별도.
+- 예약 S3 동기화 24초·SHA 일치, 시험 뒤 CronJob 정지. CloudFront OAC sigv4/always, S3 직접 403 / CloudFront HTTPS 200·189525 bytes·SHA 일치, cache Miss→Hit→Hit.
+- RDS PITR 별도 시험 DB available까지 12분35초, TLS 연결·15/2/6·digest 대조, 시험 DB 삭제 후 운영 DB 유지. S3 버전 복구 PASS 및 시험 객체 정리.
+- CloudWatch 경보 7개·대시보드, SNS 연결 완료 출력, 15:04 ALARM→OK 두 action 성공. Slack/SQS/메일 실제 수신은 별도. 월 $20 예산, 실제 >$16, 예상 >$20, 실제 >$20.
+- Redis OSS 7.1.0 단일 노드 Available 및 TLS required. 후보 앱/운영 성능 시험은 CI/CD와 협업.
+- AWS4는 모니터링/ASG 실제 핵심 구성 근거 1점 등록, 워커 교체 검증 전 2점 미등록. AWS2는 ALB HTTPS 미확인으로 1점 유지. 브랜치 등록 기준 AWS 6/8(75%); main 공식 반영은 병합 및 자동 집계 후 확인.
+
+실제 사용자 첨부 화면(업로드 시각은 UTC 파일명과 Library 메타데이터 기준)에서 확인한 값만 [전사 기록](verification/1130-observed-results.log)에 선별했다. 프로젝트 대화 「20261130 3일차」 09:39:52 KST USER EKS/Green 상태, 「IAM 사용자 생성 요청」 09:46:43 KST USER 위임 요청, 「CloudWatch 경보 테스트」 14:32:57 KST USER 최초 경보 상태와 15:07~15:09 이전 답변을 찾아 실제 화면과 대조했다. 17:14 KST까지의 후속 화면을 포함했다. 모든 메시지 전체 및 EC2 로컬 원본 코드는 확보하지 못했다. 첨부 픽셀 열람은 가능했지만 raw-byte 반출 권한 제한으로 마스킹 PNG 생성·업로드는 하지 않았다. 기존 19장 유지, 새 캡처 0장. 화면의 계정·주소·인증·리소스 식별자는 옮기지 않았다.
+
+### 팀 연동 및 남은 작업
+팀원 CI/CD 최신 main 근거: Green Redis ON 100/100 HIT(평균 15.61ms, P95 51.46ms), 격리 연결 오류 FALLBACK 4/4 HTTP200 및 별도 정상 HIT 4/4. Blue 운영 유지, Green ON 후보 유지. 정식 OFF/ON 비교·실제 Redis 전체 장애·운영 전환은 별도. [팀원 실측](../cicd/verification/1130-redis-live-candidate.md).
+실제 업무 앱 전환/복귀 및 자동 연쇄는 강찬영의 [12:43 시험](../cicd/verification/1130-jsp-live-rollback.md), [12:58 연쇄](../cicd/verification/1130-full-cicd-auto-release.md)를 참조한다. AWS 개인 실적으로 중복 계산하지 않는다. 도메인/ACM/ALB HTTPS, 워커 교체 실측, PDB 합의, 알림 실제 수신, 비용 비교, Redis 정식 OFF/ON 성능 비교 및 임시 권한 회수 확인, 시험 데이터/CronJob 운영 여부 확인이 남았다. 실제 인프라 변경은 이번 게시 작업에서 실행하지 않았다.
+
+---
+ 
 ## 2026-11-28 — DAY 2 기록 재게시와 진행률 근거 보완
 
 오늘 수행한 작업은 **11/27 자료 회수·원본 대조·마스킹·문서화·GitHub 반영**이다. AWS·EC2·Kubernetes에서 새 구축이나 시험을 실행한 것이 아니다. 작업 날짜를 11/28의 새 AWS 실적으로 바꾸지 않았다.

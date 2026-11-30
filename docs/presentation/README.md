@@ -90,3 +90,11 @@
 - [1130-07-benchmark-masked.png](../../cicd/evidence/2026-11-30/redis/1130-07-benchmark-masked.png) — 100/100 HIT 평균15.61ms P95 51.46ms.
 - [1130-08-fallback-recovery-masked.png](../../cicd/evidence/2026-11-30/redis/1130-08-fallback-recovery-masked.png) — 격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지.
 - [1130-09-target-draining-masked.png](../../cicd/evidence/2026-11-30/redis/1130-09-target-draining-masked.png) — ALB 기존 Target draining 2개, 신규 healthy 2개.
+
+## 11/30 DAY3 AWS 발표 후보 (화면 전사; 원본 이미지 반출 제한)
+
+| 후보 | 근거 | 증명 범위 |
+| --- | --- | --- |
+| 예약 동기화 / CDN | [검증](../../aws/migration/1130-sync-cloudfront-recovery.md) | 24초 표본·SHA 일치·S3 직접403/CloudFront200·Miss→Hit→Hit, 이후 CronJob 정지 |
+| 데이터 복구 | [검증](../../aws/migration/1130-sync-cloudfront-recovery.md) | RDS 별도 복원 available 12분35초(서비스 RTO 아님), TLS·15/2/6·digest, S3 marker 복구 PASS |
+| 운영 관찰 / 비용 | [검증](../../aws/operations/1130-monitoring-and-budget.md) | 7개 경보, SNS 합성 action 2회 성공, ASG 정상 상태, 월 $20 예산 3개 임계값. 워커 교체·수신·실제 비용은 별도 |

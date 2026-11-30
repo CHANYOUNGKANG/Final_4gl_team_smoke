@@ -12,7 +12,18 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
-## 최신 현황 — 2026-11-27 DAY 2 / 11-28 재조회 보완
+## 최신 현황 — 2026-11-30 DAY 3
+
+[DAY3 상세 작업일지](WORKLOG.md) · [운영·비용·권한](operations/1130-monitoring-and-budget.md) · [동기화·CloudFront·복구](migration/1130-sync-cloudfront-recovery.md) · [사용자 화면 공개용 전사](verification/1130-observed-results.log)
+
+- EKS: 17:14 두 AZ 노드 2 Ready, 각 슬롯 2/2 Ready 및 분산, ASG 2/3/2(min/max/desired) 및 2 Healthy. 워커 교체 실측은 별도.
+- 예약 S3 동기화 24초·SHA 일치, 시험 뒤 CronJob 정지. CloudFront OAC sigv4/always, S3 직접 403 / CloudFront HTTPS 200·189525 bytes·SHA 일치, cache Miss→Hit→Hit.
+- RDS PITR 별도 시험 DB available까지 12분35초, TLS 연결·15/2/6·digest 대조, 시험 DB 삭제 후 운영 DB 유지. S3 버전 복구 PASS 및 시험 객체 정리.
+- CloudWatch 경보 7개·대시보드, SNS 연결 완료 출력, 15:04 ALARM→OK 두 action 성공. Slack/SQS/메일 실제 수신은 별도. 월 $20 예산, 실제 >$16, 예상 >$20, 실제 >$20.
+- Redis OSS 7.1.0 단일 노드 Available 및 TLS required. 팀원 후보 ON 100/100 HIT·격리 FALLBACK 4/4; Blue 운영 유지. [팀원 실측](../cicd/verification/1130-redis-live-candidate.md). 정식 성능 비교 및 운영 전환 별도.
+- AWS4는 모니터링/ASG 실제 핵심 구성 근거 1점 등록, 워커 교체 검증 전 2점 미등록. AWS2는 ALB HTTPS 미확인으로 1점 유지. 브랜치 등록 기준 AWS 6/8(75%); main 공식 반영은 병합 및 자동 집계 후 확인.
+
+## 이전 현황 — 2026-11-27 DAY 2 / 11-28 재조회 보완
 
 [상세 작업일지](WORKLOG.md) · [EKS·접근·Controller](infrastructure/1127-eks-access-and-controller.md) · [콘솔 구성](infrastructure/1127-console-configuration.md) · [RDS·EFS·S3 대조](migration/1127-source-and-target-evidence.md) · [운영 인계](operations/1127-sync-and-handoff.md) · [사용자 실행 발췌](verification/1127-recovered-user-results.log) · [인계 Issue #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)
 
