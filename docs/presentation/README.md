@@ -79,3 +79,14 @@
 
 ## Redis 장애 대응 발표 근거 (11/30)
 - [정제 실행 결과](../../cicd/verification/1130-redis-live-candidate.md) · [실측 요약 도식](../../cicd/evidence/1130-redis-results-summary.svg): 실제 EKS 후보 100건 HIT/실패0, 격리 연결 오류에도 RDS Fallback HTTP200 4/4, 별도 정상 설정 HIT 4/4. 기존 운영 슬롯/ALB 유지. 실제 Redis 전체 장애 또는 동일 프로세스 복구로 표현하지 않으며 정식 성능 개선율은 추후 동등 조건 실측으로 제시.
+
+### Redis 실제 마스킹 캡처
+- [1130-01-elasticache-masked.png](../../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png) — ElastiCache 7.1.0 단일 노드 Available, TLS 및 저장 암호화.
+- [1130-02-redis-commands-masked.png](../../cicd/evidence/2026-11-30/redis/1130-02-redis-commands-masked.png) — TLS/AUTH PONG, SET·GET·TTL52·DEL1·GET nil 및 임시 Pod 삭제.
+- [1130-03-secret-patch-masked.png](../../cicd/evidence/2026-11-30/redis/1130-03-secret-patch-masked.png) — Kubernetes Redis Secret patch 성공.
+- [1130-04-secret-pong-masked.png](../../cicd/evidence/2026-11-30/redis/1130-04-secret-pong-masked.png) — Secret 주입 Pod PONG 및 삭제.
+- [1130-05-baseline-masked.png](../../cicd/evidence/2026-11-30/redis/1130-05-baseline-masked.png) — Redis OFF 후보 8/8 HTTP200 및 Blue unchanged.
+- [1130-06-redis-hit-masked.png](../../cicd/evidence/2026-11-30/redis/1130-06-redis-hit-masked.png) — 실제 Green ON 8/8 HIT 및 Blue unchanged.
+- [1130-07-benchmark-masked.png](../../cicd/evidence/2026-11-30/redis/1130-07-benchmark-masked.png) — 100/100 HIT 평균15.61ms P95 51.46ms.
+- [1130-08-fallback-recovery-masked.png](../../cicd/evidence/2026-11-30/redis/1130-08-fallback-recovery-masked.png) — 격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지.
+- [1130-09-target-draining-masked.png](../../cicd/evidence/2026-11-30/redis/1130-09-target-draining-masked.png) — ALB 기존 Target draining 2개, 신규 healthy 2개.

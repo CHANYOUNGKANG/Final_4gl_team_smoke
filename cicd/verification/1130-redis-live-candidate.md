@@ -76,3 +76,33 @@ OFF smoke probe: 59.74,93.06,101.46,53.34,46.35,19.52,75.50,95.38 ms. ON smoke p
 ![실측 결과 요약 — 원본 화면에서 확인한 수치로 재구성한 도식](../evidence/1130-redis-results-summary.svg)
 
 ![논리 구성도](../evidence/1130-redis-architecture.svg)
+
+## 실제 마스킹 캡처
+원본에서 결과 부분을 잘라내고 계정/내부 연결 식별자와 토큰 입력란을 불투명하게 삭제한 PNG 9장이다. 재구성 도식과 실제 캡처를 구분한다. 파일 Git blob SHA를 로컬 마스킹 파일과 대조했다.
+
+### ElastiCache 7.1.0 단일 노드 Available, TLS 및 저장 암호화
+![ElastiCache 7.1.0 단일 노드 Available, TLS 및 저장 암호화](../evidence/2026-11-30/redis/1130-01-elasticache-masked.png)
+
+### TLS/AUTH PONG, SET·GET·TTL52·DEL1·GET nil 및 임시 Pod 삭제
+![TLS/AUTH PONG, SET·GET·TTL52·DEL1·GET nil 및 임시 Pod 삭제](../evidence/2026-11-30/redis/1130-02-redis-commands-masked.png)
+
+### Kubernetes Redis Secret patch 성공
+![Kubernetes Redis Secret patch 성공](../evidence/2026-11-30/redis/1130-03-secret-patch-masked.png)
+
+### Secret 주입 Pod PONG 및 삭제
+![Secret 주입 Pod PONG 및 삭제](../evidence/2026-11-30/redis/1130-04-secret-pong-masked.png)
+
+### Redis OFF 후보 8/8 HTTP200 및 Blue unchanged
+![Redis OFF 후보 8/8 HTTP200 및 Blue unchanged](../evidence/2026-11-30/redis/1130-05-baseline-masked.png)
+
+### 실제 Green ON 8/8 HIT 및 Blue unchanged
+![실제 Green ON 8/8 HIT 및 Blue unchanged](../evidence/2026-11-30/redis/1130-06-redis-hit-masked.png)
+
+### 100/100 HIT 평균15.61ms P95 51.46ms
+![100/100 HIT 평균15.61ms P95 51.46ms](../evidence/2026-11-30/redis/1130-07-benchmark-masked.png)
+
+### 격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지
+![격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지](../evidence/2026-11-30/redis/1130-08-fallback-recovery-masked.png)
+
+### ALB 기존 Target draining 2개, 신규 healthy 2개
+![ALB 기존 Target draining 2개, 신규 healthy 2개](../evidence/2026-11-30/redis/1130-09-target-draining-masked.png)
