@@ -30,6 +30,15 @@ pipeline {
               error('Auto-publish is restricted to the trusted notice CI job and branches')
             }
           }
+          env.NOTICE_APP_CHANGE = 'false'
+          def prev = gitInfo.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: env.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: ''
+          def branchName = (gitInfo.GIT_BRANCH ?: env.GIT_BRANCH ?: '').replaceFirst('^refs/remotes/', '').replaceFirst('^origin/', '')
+          if (fromScm && autoPublish && branchName == 'main' && env.JOB_NAME == 'smoke-notice-ci' && prev ==~ /[a-f0-9]{40}/) {
+            withEnv(["PREVIOUS_SHA="+prev]) {
+              def changed = sh(script: 'git diff --name-only "$PREVIOUS_SHA" HEAD -- app/ cicd/docker/', returnStdout: true).trim()
+              env.NOTICE_APP_CHANGE = changed ? 'true' : 'false'
+            }
+          }
           env.NOTICE_RUN_DOCKER = (params.NOTICE_DOCKER_CHECK || autoPublish) ? 'true' : 'false'
           env.NOTICE_RUN_ECR = (params.NOTICE_ECR_PUSH || autoPublish) ? 'true' : 'false'
           echo "NOTICE CI MODE: scm=${fromScm} autoPublish=${autoPublish} docker=${env.NOTICE_RUN_DOCKER} ecr=${env.NOTICE_RUN_ECR}"
@@ -75,6 +84,27 @@ pipeline {
       steps {
         sh 'bash cicd/docker/push-notice-ci.sh'
         archiveArtifacts artifacts: 'app/target/notice-ecr-image.txt', fingerprint: true
+      }
+    }
+    stage('Approved actual JSP handoff') {
+      when { expression { env.NOTICE_AUTO_DEPLOY == 'true' && env.NOTICE_RUN_ECR == 'true' && env.NOTICE_APP_CHANGE == 'true' } }
+      steps {
+        script {
+          def values = [:]
+          readFile('app/target/notice-ecr-image.txt').readLines().each { line ->
+            def pair = line.split('=', 2)
+            if (pair.size() == 2) { values[pair[0]] = pair[1] }
+          }
+          if (values.commit != env.BUILD_COMMIT || !(values.tag ==~ /notice-[a-f0-9]{40}-[0-9]+/) || !(values.digest ==~ /sha256:[a-f0-9]{64}/)) { error('Invalid CI artifact') }
+          build job: 'smoke-notice-jsp-release', wait: false, parameters: [
+            string(name: 'RELEASE_MODE', value: 'DEPLOY_SWITCH'),
+            booleanParam(name: 'CONFIRM_TEST_TRAFFIC_CHANGE', value: true),
+            string(name: 'CANDIDATE_COMMIT', value: values.commit),
+            string(name: 'CANDIDATE_TAG', value: values.tag),
+            string(name: 'CANDIDATE_DIGEST', value: values.digest)
+          ]
+          echo 'ACTUAL JSP HANDOFF QUEUED; downstream result is separate'
+        }
       }
     }
   }

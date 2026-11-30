@@ -43,6 +43,11 @@ class RendererTests(unittest.TestCase):
         self.assertEqual(c["volumeMounts"][0]["mountPath"], "/var/smoke/attach")
         self.assertEqual(pod["volumes"][0]["persistentVolumeClaim"]["claimName"], "smoke-attachments-pvc")
         self.assertEqual(spec["strategy"]["rollingUpdate"]["maxUnavailable"], 0)
+        spread = pod["topologySpreadConstraints"][0]
+        self.assertEqual(spread["topologyKey"], "topology.kubernetes.io/zone")
+        self.assertEqual(spread["whenUnsatisfiable"], "DoNotSchedule")
+        self.assertEqual(spread["minDomains"], 1)
+        self.assertEqual(spread["nodeTaintsPolicy"], "Honor")
 
     def test_blue_selector(self):
         c = self.config()

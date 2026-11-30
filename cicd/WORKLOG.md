@@ -2,6 +2,11 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · 실제 첨부파일·최초 전환·Blue 배포/AZ 분산
+
+- [실측 화면 정제 기록](verification/1130-jsp-attachment-and-first-switch.md): 신규 ZIP 교차 Pod SHA PASS, Green 최초 ALB 전환 성공(직후 404 1회), Blue CI #18 실제 JSP rollout 성공, 새 Blue/Green 각각 두 워커 분산 확인. AWS 담당자 /health 양쪽 적용 및 CloudWatch 7개 보고.
+- 실제 JSP 통합 release 잡/CI handoff 코드 추가. 실행 전 승인 필요, 자동 handoff 기본 비활성. 자동 롤백 및 연속 요청 실제 Jenkins 검증 대기. Green 배치 정책은 비활성일 때 적용. 테스트 게시글 정리 별도.
+
 ## 2026-11-30 · Slack 배포 알림
 
 - Jenkins 연결 테스트 smoke-slack-test #4 성공, 10:47 KST #smoke-alerts에서 같은 빌드 번호의 메시지 수신 확인.
