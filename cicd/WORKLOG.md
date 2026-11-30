@@ -2,6 +2,12 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · Slack 배포 알림
+
+- Jenkins 연결 테스트 smoke-slack-test #4 성공, 10:47 KST #smoke-alerts에서 같은 빌드 번호의 메시지 수신 확인.
+- [PR #34](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/34)에 CD DEPLOY 및 Release SWITCH/ROLLBACK_TEST 성공·실패 알림 추가. 메시지 형식 두 건은 모의 응답으로 검증.
+- 다음 승인된 배포에서 해당 Jenkins 잡의 SCM 브랜치 적용 및 최종 결과 알림 수신 확인.
+
 ## 이정표 현황
 
 | 이정표 | 내용 | 구현 | 실행 | 근거 |
