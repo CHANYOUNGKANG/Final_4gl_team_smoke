@@ -2,6 +2,11 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-11-30 · 실제 CI/CD 전체 자동 연쇄 실측 성공
+
+- [자동 SCM→CI #25→실제 JSP release 로그](verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+- README 자동 집계 CI/CD 8/8 (100%), 팀 21/32 (65.6%) 확인. 신규 시험은 이정표 추가 점수가 아니라 완료 근거 강화.
+
 ## 2026-11-30 · 실제 JSP 자동 전환·복귀 실측 성공
 
 - [실제 Jenkins 로그 및 샘플 집계](verification/1130-jsp-live-rollback.md): 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인.
@@ -33,7 +38,7 @@
 | CICD1 | Jenkins 테스트·WAR 빌드 | 구현 완료 | 실제 JSP main SCM 자동 CI #18 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) · [CI #6](verification/1127-notice-ci-build-6-auto.log) |
 | CICD2 | Docker 이미지 · ECR 등록 | 구현 완료 | 실제 JSP #18 자동 ECR 등록 및 digest 검증 성공 | [CI #18](verification/1130-notice-ci-build-18-auto.log) |
 | CICD3 | Ansible 후보 배포 · 상태 검사 | 후보 배포 구현 및 실제 Green 기능 확인 | 실제 Green health·TG·RDS/EFS·교차 Pod CRUD 확인 | [Green](verification/1130-green-functional-check.md) · [CD #4](verification/1127-notice-cd-build-4-deploy.log) |
-| CICD4 | 검증 후 전환 · 자동 롤백 | 실제 JSP 통합 구현 | 실제 JSP 자동 전환·복귀 및 262/262 관측 | [실제 JSP 실측](verification/1130-jsp-live-rollback.md) · [기존 정적 실측](verification/1127-alb-continuity-summary.md) |
+| CICD4 | 검증 후 전환 · 자동 롤백 | 실제 JSP 통합 구현 | 실제 JSP 자동 전환·복귀 262/262 및 전체 자동 연쇄 148/148 | [전체 자동 연쇄](verification/1130-full-cicd-auto-release.md) · [실제 JSP 실측](verification/1130-jsp-live-rollback.md) · [기존 정적 실측](verification/1127-alb-continuity-summary.md) |
 
 ---
 
