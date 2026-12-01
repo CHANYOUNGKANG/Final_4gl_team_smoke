@@ -2,6 +2,14 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-12-01 · HTTPS CI/CD 인계 및 실제 Jenkins VERIFY 성공
+
+- [DAY4 상세 실측·재현·운영 인계](verification/1201-https-handoff.md): Cloudflare → Route 53 notice 서브도메인, ACM, ALB 80→443 301 및 실제 HTTPS 200, DB/Storage UP. 루트 도메인 오검증 해결. 두 워커 Blue/Green 각 1개 분산 확인.
+- [PR #52](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/52) 6개 파일 HTTPS 대응, Python 12/12, GitHub Actions 3개 success, main squash 2e5db77. Ansible 실제 VERIFY 성공(양쪽 Ready2/Healthy2). Jenkins 관리 접속은 SSH local forwarding으로 복구(내부 8080 정상, 외부 실패 원인 미확정).
+- 15:42:36~58 Jenkins 실제 VERIFY SUCCESS, 약 22초, Blue 1bf8322 / Green c47bb89, 로그·fingerprint·Slack 성공. 라우팅 변경 없음. NOTICE_AUTO_DEPLOY=false / NOTICE_AUTO_PUBLISH=true 유지.
+- AWS 담당 보고: ASG Ready 38초·기존 노드 제거 95초·HTTPS 294/294, Descheduler 0.37.0/PDB 및 신규 배포 없는 재분산 성공. 담당자 보고와 직접 검증 구분. RBAC 재확인에서 kube-system CronJob/Job 및 notice PDB 조회 제한, 이름 한정 권한·정확한 namespace 미확인.
+- 남은 작업: Descheduler 최소 권한 인계/중지·복원 연동, 실제 HTTPS 전환·롤백, Redis 동일조건 OFF/ON 및 무효화·운영 적용, CloudFront FILE_BASE_URL, 개인 SecretAdmin 회수 확인, 자동 handoff 재개. GNS3 VPN 완료 증빙 미확인. 기존 이정표 근거 보강, 별도 점수 임의 추가 없음.
+
 ## 2026-11-30 · Redis 실제 AWS 연동 및 격리 Fallback 검증 성공
 
 - [실측 발췌 및 한계](verification/1130-redis-live-candidate.md): Green ON HIT 8/8, 100건 benchmark 전부 HIT, 평균 15.61ms P95 51.46ms, 실패0. 격리 잘못된 endpoint FALLBACK 4/4, 별도 정상 설정 HIT 4/4. 두 임시 Pod 삭제 요청 성공, Blue/Green spec 및 ALB unchanged. 실제 캐시 서비스 중단/동일 JVM 복구 미시험. 12/1 동일 조건 OFF 비교·RDS 부하·실제 무효화·양 슬롯 정합성·운영 전환 승인 별도.
