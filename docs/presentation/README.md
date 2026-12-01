@@ -111,4 +111,4 @@
 
 ## DAY4 AWS 발표 후보 (12/01)
 
-[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 38/95초는 보고값; 새 캡처 파일 게시 전 원본 화면의 대체 생성은 하지 않는다.
+[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 후속 화면 시작 마커 12:38:32를 노드 로그와 대조하여 신규 Ready 38초/기존 제거 95초 확인. 실제 이미지 원본 반출 권한 제한으로 새 캡처 파일 게시 불가, 대체 생성하지 않는다.

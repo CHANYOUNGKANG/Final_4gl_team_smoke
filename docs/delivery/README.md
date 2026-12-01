@@ -82,3 +82,5 @@
 ## 12/01 DAY4 AWS 검증 보완
 
 [실제 워커 교체·HTTPS·Descheduler](../../aws/operations/1201-https-worker-descheduler.md): 계획 drain 후 ASG 교체 유도, 신규 Ready 12:39:10·기존 제거 관측12:40:07, 294/294 HTTPS200(12:37:20~12:39:57), 최종 ASG Healthy2. [팀 HTTPS VERIFY](../../cicd/verification/1201-https-handoff.md)는 443 읽기 전용 검증 성공이며 신규 전환/복귀는 미실행.
+
+후속 화면 대조: 시작 마커 12:38:32 기준 신규 Ready 38초, 기존 제거 95초. HTTPS 연속 표본은 12:39:57 종료이며 최종 12:47 정상 확인은 별도.

@@ -1,0 +1,23 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: notice-blue-pdb
+  namespace: notice
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: notice
+      slot: blue
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: notice-green-pdb
+  namespace: notice
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: notice
+      slot: green
