@@ -84,7 +84,7 @@ def main():
         if a.mode=="fallback":require(env["REDIS_HOST"]["value"]=="smoke-cache-test.invalid","fallback injection not configured")
         pods=release.ready_pods(release.kube("get","pods","-l","app=notice,slot="+e.candidate)["items"])
         require(len(pods)==2,"candidate count mismatch")
-        release.check_http(e.host,80,active_expected)
+        release.check_http(e.host,release.PUBLIC_PORT,active_expected)
         def guard():
             e.guard()
             require(e.deployment(e.active)["spec"]==active["spec"],"active changed")
@@ -94,7 +94,7 @@ def main():
             try:
                 for i,pod in enumerate(sorted(pods,key=lambda x:x["metadata"]["name"]),1):
                     probe(pod["metadata"]["name"],i,expected,a.per_pod,a.mode,rows,guard)
-                guard();release.check_http(e.host,80,active_expected)
+                guard();release.check_http(e.host,release.PUBLIC_PORT,active_expected)
                 require(a.mode!="enabled" or all(any(r[0]==i and r[2]=="HIT" for r in rows) for i in (1,2)),"HIT missing")
                 print("BENCHMARK PASS mode="+a.mode+" active="+e.active+" unchanged")
             finally:

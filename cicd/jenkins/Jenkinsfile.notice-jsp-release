@@ -3,7 +3,7 @@ pipeline {
   agent any
   options { timestamps(); disableConcurrentBuilds(); skipDefaultCheckout(); timeout(time: 35, unit: 'MINUTES') }
   parameters {
-    choice(name: 'RELEASE_MODE', choices: ['ROLLBACK_TEST', 'SWITCH', 'DEPLOY_SWITCH'], description: 'Existing candidate test restores current active; SWITCH leaves candidate active; DEPLOY_SWITCH uses CI artifact')
+    choice(name: 'RELEASE_MODE', choices: ['VERIFY', 'ROLLBACK_TEST', 'SWITCH', 'DEPLOY_SWITCH'], description: 'VERIFY is read-only; ROLLBACK_TEST restores active; SWITCH leaves candidate active; DEPLOY_SWITCH uses CI artifact')
     booleanParam(name: 'CONFIRM_TEST_TRAFFIC_CHANGE', defaultValue: false, description: 'Owner approved mutation; no concurrent console change')
     string(name: 'CANDIDATE_COMMIT', defaultValue: '')
     string(name: 'CANDIDATE_TAG', defaultValue: '')
@@ -22,7 +22,9 @@ pipeline {
         sh '''#!/bin/bash
           set +x
           set -euo pipefail
-          test "${CONFIRM_TEST_TRAFFIC_CHANGE:-false}" = true
+          if [[ "${RELEASE_MODE:-}" != VERIFY ]]; then
+            test "${CONFIRM_TEST_TRAFFIC_CHANGE:-false}" = true
+          fi
           # Jenkins may omit empty string parameters from the environment.
           CANDIDATE_COMMIT="${CANDIDATE_COMMIT:-}"
           CANDIDATE_TAG="${CANDIDATE_TAG:-}"
@@ -32,7 +34,7 @@ pipeline {
           [[ "$SMOKE_ANSIBLE_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
           args="$RELEASE_MODE"
           case "$RELEASE_MODE" in
-            SWITCH|ROLLBACK_TEST)
+            VERIFY|SWITCH|ROLLBACK_TEST)
               test -z "$CANDIDATE_COMMIT$CANDIDATE_TAG$CANDIDATE_DIGEST" ;;
             DEPLOY_SWITCH)
               [[ "$CANDIDATE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
