@@ -28,28 +28,29 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`245b72c`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/245b72cf7ef6d3fc41a10b99c0d92d49607d192a) Merge pull request #53 from CHANYOUNGKANG/aws/woobin-day1-jenkins-ec2 | woobin6318-dot | 12/1 17:19 |
+| [`b889ae2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/b889ae29c7cbf20b9b1a318119d51c6b5c80090a) docs(aws): 2026-12-01 DAY4 HTTPS, worker recovery and descheduler evid… | woobin6318-dot | 12/1 17:18 |
 | [`a5c76cc`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/a5c76cc81082c2aff4f394ed7907d8d8b9b1bee2) docs(cicd): add December 1 worklog and handoff evidence | CHANYOUNGKANG | 12/1 16:01 |
 | [`b76a363`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/b76a3636cc8b64e933f3f66e5502e125dfd2f868) docs(cicd): record DAY4 HTTPS handoff and verified Jenkins results | CHANYOUNGKANG | 12/1 16:01 |
-| [`2e5db77`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/2e5db77102323d832a47928c39f0cd2aa88f6b2e) CI/CD: HTTPS 443 인계 및 읽기 전용 검증 모드 (#52) | CHANYOUNGKANG | 12/1 15:38 |
 
 **열린 이슈·PR**　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
 **작업 브랜치 47개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
 
-<sub>12/1 16:01 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>12/1 17:19 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
 <summary><b>점수표 텍스트로 보기</b> · 산정 기준과 근거 파일</summary>
 
 <!-- smoke-progress:start -->
-**전체 구축 진행률 68.8%**　·　22/32점
+**전체 구축 진행률 71.9%**　·　23/32점
 
 | 파트 | 점수 | 진행률 |
 | --- | ---: | ---: |
 | 강민서 · 네트워크 | 1/8 | 12.5% |
 | 이준호 · 서버 | 7/8 | 87.5% |
-| 이우빈 · AWS | 6/8 | 75.0% |
+| 이우빈 · AWS | 7/8 | 87.5% |
 | 강찬영 · CI/CD | 8/8 | 100.0% |
 <!-- smoke-progress:end -->
 
