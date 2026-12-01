@@ -1,0 +1,313 @@
+# 2026-12-01 오전 상태·이력 조사 — 실제 사용자 원문 발췌
+# 이 문서화 작업에서 새로 실행하지 않았다. 과거 build/이미지 이력은 당일 신규 배포 성공을 뜻하지 않는다.
+# SOURCE (6): ECR 표가 pager에서 반복되므로 첫 화면만 보존, 반복 화면은 생략했다.
+# SOURCE (7): 실제 sudo python3 조사 코드·출력을 원래 순서로 보존했다.
+
+# SOURCE: 붙여넣은 텍스트(1)(6).txt — 첫 pager 반복 전
+[ec2-user@CONTROL_HOST ~]$ kubectl get deployment notice-green -n notice \
+  -o jsonpath='{range .spec.template.spec.containers[*].env[*]}{.name}{"\n"}{end}'
+SPRING_PROFILES_ACTIVE
+DB_HOST
+DB_PORT
+DB_NAME
+DB_USER
+DB_DDL
+APP_SEED
+APP_STORAGE_DIR
+UPLOAD_DIR
+APP_PORT
+DEPLOY_COLOR
+GIT_COMMIT
+JAVA_OPTS
+DB_PASSWORD
+CHECK_TOKEN
+ADMIN_KEY
+REDIS_ENABLED
+REDIS_HOST
+REDIS_PORT
+REDIS_PASSWORD
+[ec2-user@CONTROL_HOST ~]$ kubectl rollout history deployment/notice-green -n notice
+deployment.apps/notice-green
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+4         <none>
+5         <none>
+
+[ec2-user@CONTROL_HOST ~]$ aws ecr describe-images \
+  --region ap-northeast-2 \
+  --repository-name smoke-notice \
+  --query 'reverse(sort_by(imageDetails,&imagePushedAt))[:10].{Tags:imageTags,Pushed:imagePushedAt,Digest:imageDigest}' \
+  --output table
+---------------------------------------------------------------------------------------
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:26b894846e3cda3dd96c878edfddfdc4599a0e19142d751743264c110af7f5fd   |
+|  Pushed|  2026-11-30T15:09:39.289000+00:00                                          |
+|  Tags  |  ['notice-907f97499e8188e502ec1844b8600f620830e5c9-35']                    |
++--------+----------------------------------------------------------------------------+
+||                                       Tags                                        ||
+|+-----------------------------------------------------------------------------------+|
+||  notice-907f97499e8188e502ec1844b8600f620830e5c9-35                               ||
+|+-----------------------------------------------------------------------------------+|
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:b10b97bee4513ffcfbf06308f6265783f42ea88d124f02d4bc7de34af2a53a81   |
+|  Pushed|  2026-11-30T15:09:39.076000+00:00                                          |
+|  Tags  |  None                                                                      |
++--------+----------------------------------------------------------------------------+
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:44039125129c5a5fce9851b98ee2f8e975e7a9cdcb1fb2ac44448d98d396a851   |
+|  Pushed|  2026-11-30T15:09:39.074000+00:00                                          |
+|  Tags  |  None                                                                      |
++--------+----------------------------------------------------------------------------+
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:c2771ac36f73b9c1a98ffbae23372e87916f4a5db5248dc11034e935c6ecd48a   |
+|  Pushed|  2026-11-30T08:55:39.129000+00:00                                          |
+|  Tags  |  ['notice-5a11ce81d33918fccd96460ffdbd2a37ffef1bd7-34']                    |
++--------+----------------------------------------------------------------------------+
+||                                       Tags                                        ||
+|+-----------------------------------------------------------------------------------+|
+||  notice-5a11ce81d33918fccd96460ffdbd2a37ffef1bd7-34                               ||
+|+-----------------------------------------------------------------------------------+|
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:2ea7b7af15980e00809c2ac62f3d12aac345566d242340e903eddea20570877f   |
+|  Pushed|  2026-11-30T08:55:38.924000+00:00                                          |
+|  Tags  |  None                                                                      |
++--------+----------------------------------------------------------------------------+
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:f5f44e29e58dbace91db1887e0b2103e7496544921a6a7bbc452ae48225d8f07   |
+|  Pushed|  2026-11-30T08:55:38.921000+00:00                                          |
+|  Tags  |  None                                                                      |
++--------+----------------------------------------------------------------------------+
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:7ac68e91afb598f1922bf944625711672c87ec69c20c8376d62945bd2dd0ee47   |
+|  Pushed|  2026-11-30T08:29:37.019000+00:00                                          |
+|  Tags  |  ['notice-32f57666c4a6613a7f249bb57bee3ef14835e5cd-33']                    |
++--------+----------------------------------------------------------------------------+
+||                                       Tags                                        ||
+|+-----------------------------------------------------------------------------------+|
+||  notice-32f57666c4a6613a7f249bb57bee3ef14835e5cd-33                               ||
+|+-----------------------------------------------------------------------------------+|
+|                                   DescribeImages                                    |
++--------+----------------------------------------------------------------------------+
+|  Digest|  sha256:4b46f3804cc2a9e296ac501dbcc846fdf625b0329cec33ea32c2513a64ed3bd8   |
+|  Pushed|  2026-11-30T08:29:36.812000+00:00                                          |
+
+# SOURCE: 붙여넣은 텍스트(1)(7).txt — 전체 조사 명령·결과
+ubuntu@JENKINS_HOST:~$ sudo python3 - <<'PY'
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+jobs = [
+    "smoke-notice-green-check",
+    "smoke-notice-jsp-release",
+    "smoke-notice-release",
+    "smoke-notice-ci",
+    "smoke-notice-cd",
+    "smoke-notice-plan"
+]
+
+for job in jobs:
+    print(f"\n===== {job} =====")
+    root = ET.parse(
+        f"/var/lib/jenkins/jobs/{job}/config.xml"
+    ).getroot()
+
+    definition = root.find("definition")
+
+    if definition is not None:
+        print("Definition:", definition.get("class"))
+        print("ScriptPath:", definition.findtext("scriptPath", "-"))
+
+    print("Parameters:")
+    for group in root.findall(".//parameterDefinitions"):
+        for param in group:
+            print(" -", param.findtext("name", "-"))
+
+    print("Recent Builds:")
+    path = Path(f"/var/lib/jenkins/jobs/{job}/builds")
+    builds = sorted(
+        [p for p in path.iterdir() if p.name.isdigit()],
+        key=lambda p: int(p.name),
+        reverse=True
+    )
+
+    for build in builds[:5]:
+        if (build / "build.xml").exists():
+            info = ET.parse(build / "build.xml").getroot()
+            print(f" #{build.name}: {info.findtext('result', 'UNKNOWN')}")
+PY
+
+===== smoke-notice-green-check =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition
+ScriptPath: -
+Parameters:
+Recent Builds:
+ #1: SUCCESS
+
+===== smoke-notice-jsp-release =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
+ScriptPath: cicd/jenkins/Jenkinsfile.notice-jsp-release
+Parameters:
+ - RELEASE_MODE
+ - CONFIRM_TEST_TRAFFIC_CHANGE
+ - CANDIDATE_COMMIT
+ - CANDIDATE_TAG
+ - CANDIDATE_DIGEST
+Recent Builds:
+ #4: SUCCESS
+ #3: SUCCESS
+ #2: FAILURE
+ #1: FAILURE
+
+===== smoke-notice-release =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
+ScriptPath: cicd/jenkins/Jenkinsfile.notice-release
+Parameters:
+ - RELEASE_MODE
+ - CONFIRM_TEST_TRAFFIC_CHANGE
+Recent Builds:
+ #5: SUCCESS
+ #4: SUCCESS
+ #3: SUCCESS
+ #2: FAILURE
+ #1: SUCCESS
+
+===== smoke-notice-ci =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
+ScriptPath: cicd/jenkins/Jenkinsfile.notice-ci
+Parameters:
+ - NOTICE_DOCKER_CHECK
+ - NOTICE_ECR_PUSH
+Recent Builds:
+ #35: SUCCESS
+ #34: SUCCESS
+ #33: SUCCESS
+ #32: SUCCESS
+ #31: SUCCESS
+
+===== smoke-notice-cd =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
+ScriptPath: cicd/jenkins/Jenkinsfile.notice-cd
+Parameters:
+ - CD_MODE
+ - CANDIDATE_TAG
+ - CONFIRM_GREEN_OFFLINE
+Recent Builds:
+ #4: SUCCESS
+ #3: SUCCESS
+ #2: FAILURE
+ #1: SUCCESS
+
+===== smoke-notice-plan =====
+Definition: org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
+ScriptPath: cicd/jenkins/Jenkinsfile.notice-plan
+Parameters:
+ - RUN_ISOLATED_APP_CHECK
+ - CANDIDATE_COMMIT
+ - CANDIDATE_TAG
+ - CANDIDATE_DIGEST
+Recent Builds:
+ #6: SUCCESS
+ #5: SUCCESS
+ #4: SUCCESS
+ #3: SUCCESS
+ #2: SUCCESS
+ubuntu@JENKINS_HOST:~$ sudo find /var/lib/jenkins/workspace \
+  -maxdepth 5 \
+  -type f \
+  \( -iname '*jenkinsfile*' \
+  -o -iname '*.groovy' \
+  -o -iname '*check*.sh' \
+  -o -iname '*smoke*.sh' \
+  -o -iname '*deploy*.sh' \
+  -o -iname '*rollback*.sh' \
+  -o -iname '*release*.sh' \) \
+  | sort
+/var/lib/jenkins/workspace/smoke-cicd/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-cicd/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-cicd/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-cicd/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-cicd/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-cicd/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/jenkins/Jenkinsfile.notice-cd
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-cd/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-cd/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/docker/check-notice-local.sh
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-cd
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-handoff-test
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-jsp-release
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-plan
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.notice-release
+/var/lib/jenkins/workspace/smoke-notice-ci/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-ci/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/docker/check-notice-local.sh
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.notice-cd
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.notice-handoff-test
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.notice-plan
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.notice-release
+/var/lib/jenkins/workspace/smoke-notice-green-check/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-green-check/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/jenkins/Jenkinsfile.notice-handoff-test
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/jenkins/Jenkinsfile.notice-plan
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-handoff-test/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/docker/check-notice-local.sh
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-cd
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-handoff-test
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-jsp-release
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-plan
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.notice-release
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-jsp-release/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/docker/check-notice-local.sh
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.notice-cd
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.notice-handoff-test
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.notice-plan
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.notice-release
+/var/lib/jenkins/workspace/smoke-notice-plan/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-plan/docs/templates/cicd/Jenkinsfile.example
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/ansible/check-remote.sh
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/docker/build-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/docker/push-smoke-test.sh
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/jenkins/Jenkinsfile
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/jenkins/Jenkinsfile.notice-ci
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/jenkins/Jenkinsfile.notice-release
+/var/lib/jenkins/workspace/smoke-notice-release/cicd/jenkins/Jenkinsfile.smoke-test
+/var/lib/jenkins/workspace/smoke-notice-release/docs/templates/cicd/Jenkinsfile.example

@@ -130,3 +130,86 @@ NAME                            READY   STATUS    RESTARTS   AGE    IP          
 NAME           READY   UP-TO-DATE   AVAILABLE   AGE
 notice-blue    2/2     2            2           4d2h
 notice-green   2/2     2            2           4d2h
+
+# 추가 회수: 기존 시계열은 위에 그대로 보존. 아래는 측정 전 대상 상태·명령과 끝난 뒤 Pod 배치다.
+# 2026-12-01 AWS 워커 교체 관측 원문 발췌
+# 사용자가 제공한 텍스트 원본에서 순서대로 추출했다. 이번 GitHub 게시 중 새로 실행한 로그가 아니다.
+# 실제 관리 호스트·워커·Pod·IP를 일관된 자리표시자로 치환했다.
+# <WORKER_A>=기존 정상2a; <OLD_WORKER_C>=교체대상2c; <NEW_WORKER_C>=신규2c.
+# UTC 타임스탬프를 유지한다. 한국 시각은 +09:00이다.
+# HTTP 표본 03:37:20~03:39:57 UTC, 294/294 HTTP200. 기존노드 최초 목록제외03:40:07보다10초 일찍 끝난다.
+# 첫조회에서 대상은 이미SchedulingDisabled이며 앱Pod 없이DaemonSet만 있다. 활성앱노드돌발장애시험으로 확대하지 않는다.
+
+# SOURCE: 붙여넣은 텍스트(2).txt — 원문1~29행(실제 수집 명령·대상 상태)
+[ec2-user@CONTROL_HOST ~]$ kubectl get pods -A \
+  --field-selector spec.nodeName=<OLD_WORKER_C> \
+  -o custom-columns='NAMESPACE:.metadata.namespace,NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind,STATUS:.status.phase'
+NAMESPACE     NAME                           OWNER       STATUS
+kube-system   aws-node-POD                 DaemonSet   Running
+kube-system   efs-csi-node-POD             DaemonSet   Running
+kube-system   eks-pod-identity-agent-POD   DaemonSet   Running
+kube-system   kube-proxy-POD               DaemonSet   Running
+[ec2-user@CONTROL_HOST ~]$ LOG="$HOME/worker-https-$(date +%Y%m%d-%H%M%S).csv"
+
+echo "timestamp,path,http_code" | tee "$LOG"
+
+while true
+do
+  for PATH_URI in /health /notices
+  do
+    CODE=$(curl -s \
+      --connect-timeout 3 \
+      --max-time 5 \
+      -o /dev/null \
+      -w '%{http_code}' \
+      "https://notice.smokess.men${PATH_URI}") || CODE=000
+
+    echo "$(date -u +%FT%TZ),${PATH_URI},${CODE}"
+  done
+
+  sleep 1
+done | tee -a "$LOG"
+timestamp,path,http_code
+
+# CSV 원문294행은 같은 디렉터리의1201-worker-https.csv에 보존
+# SOURCE: 붙여넣은 텍스트(2).txt — 원문 집계 명령 및 출력
+[ec2-user@CONTROL_HOST ~]$ awk -F, '
+NR>1 {
+  total++
+  if ($3=="200") success++
+  else fail++
+}
+END {
+  printf "TOTAL=%d SUCCESS=%d FAILURE=%d\n", total, success, fail
+}' "$LOG"
+TOTAL=294 SUCCESS=294 FAILURE=0
+[ec2-user@CONTROL_HOST ~]$
+
+# SOURCE: 붙여넣은 텍스트(1)(8).txt — 전체 노드 관측 명령·시계열·후속상태(관리값 치환)
+[ec2-user@CONTROL_HOST ~]$ NODE_LOG="$HOME/worker-recovery-$(date +%Y%m%d-%H%M%S).log"
+
+while true
+do
+  echo "===== $(date -u +%FT%TZ) EPOCH=$(date +%s) ====="
+
+  kubectl get nodes -L topology.kubernetes.io/zone
+
+  sleep 5
+done | tee "$NODE_LOG"
+
+# SOURCE (8): 관측 종료 후 실제 조회
+[ec2-user@CONTROL_HOST ~]$ kubectl get nodes -L topology.kubernetes.io/zone
+kubectl get pods -n notice -o wide
+kubectl get deployments -n notice
+NAME                                               STATUS   ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready    <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<NEW_WORKER_C>   Ready    <none>   84s     v1.37.1-eks-9adbfea   ap-northeast-2c
+NAME                            READY   STATUS    RESTARTS   AGE    IP              NODE                                               NOMINATED NODE   READINESS GATES
+NOTICE_BLUE_POD_A    1/1     Running   0          99m    [IP_02]   <WORKER_A>   <none>           <none>
+NOTICE_BLUE_POD_OLD    1/1     Running   0          23h    [IP_03]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_A   1/1     Running   0          136m   [IP_01]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_OLD   1/1     Running   0          99m    [IP_04]   <WORKER_A>   <none>           <none>
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+notice-blue    2/2     2            2           4d2h
+notice-green   2/2     2            2           4d2h
+[ec2-user@CONTROL_HOST ~]$

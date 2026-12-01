@@ -42,7 +42,7 @@
   "AWS2": {
     "implementation": {
       "file": "aws/operations/1201-https-worker-descheduler.md",
-      "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 Cloudflare/Route 53 위임·서울 ACM ISSUED, HTTP80→443 301, TLS HTTPS200 및 Ansible/Jenkins VERIFY 성공을 팀 직접 로그와 대조. 현재 443 신규 전환·자동 롤백은 미실행이므로 verification 미등록."
+      "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 ACM 발급 실제캡처, HTTP301→HTTPS200·OpenSSL hostname/certificate Verify return code0, 팀 Ansible/Jenkins VERIFY와 직접 listener조회 확인. 상세 aws/infrastructure/1201-https-and-rbac.md 및 실제캡처 aws/evidence/1201-alb-https-redirect-tls-masked.png. 현재 HTTPS443 전환·자동복귀와 실제역할 ModifyListener는 미검증으로 verification 미등록."
     }
   },
   "AWS3": {
@@ -70,11 +70,11 @@
   "AWS4": {
     "implementation": {
       "file": "aws/operations/1130-monitoring-and-budget.md",
-      "observed": "부분 구현: 11/30 실제 캡처·화면 전사에서 CloudWatch 경보7개·대시보드11위젯, ASG min2/max3/desired2·2 InService Healthy 확인. 15:04 강제 ALARM/OK SNS action과 팀원 Slack 수신을 대조. 근거 색인 aws/verification/1130-day3-evidence.md. 워커 중단·대체 시간과 연속 요청 실측은 미확보하여 verification 미등록. PR #48의1점 유지."
+      "observed": "부분 구현: 11/30 실제 캡처·화면 전사에서 CloudWatch 경보7개·대시보드11위젯, ASG min2/max3/desired2·2 InService Healthy 확인. 15:04 강제 ALARM/OK SNS action과 팀원 Slack 수신을 대조. 근거 색인 aws/verification/1130-day3-evidence.md. 워커 중단·대체 시간과 연속 요청 실측은 미확보하여 verification 미등록. PR #48의1점 유지. 위 미확보·1점 설명은 11/30 당시 이력이며, 12/1의 실제 교체 원문·캡처는 아래 verification으로 추가 확인했다."
     },
     "verification": {
-      "file": "aws/operations/1201-https-worker-descheduler.md",
-      "observed": "12/1 계획 drain 후 ASG Unhealthy 지정 교체 시험. 실제 화면 START_TIME 12:38:32 KST 및 요청 수락, 직접 첨부 노드 로그 신규 Ready 12:39:10(38초), 기존 제거 12:40:07(95초); HTTPS CSV 294/294 HTTP200(12:37:20~12:39:57), 최종 두 AZ Ready, ASG Desired2/InService Healthy2 및 양 TG Healthy2. 시작 마커 기준 관측값, 전체 제거 후까지 연속 표본 아님. 기존 CloudWatch 구현 유지."
+      "file": "aws/operations/1201-worker-and-descheduler.md",
+      "observed": "12/1 사전drain·앱Pod없는대상에 ASG Unhealthy지정 교체. 실제화면 START_TIME12:38:32 KST와 노드원문에서 신규Ready12:39:10(38초)·기존목록제외12:40:07(95초) 관측. 원문CSV294/294HTTP200(12:37:20~12:39:57), 기존대상NotReady12:39:44 이후26건도200. CSV는목록제외10초전종료; 비예고활성앱노드손실·전체구간무중단·서비스RTO 아님. 후속2AZReady·ASGHealthy2와 실제캡처를 aws/verification/1201-source-index.md에 연결. 기존CloudWatch구현유지."
     }
   }
 }
