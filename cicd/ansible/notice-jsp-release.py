@@ -6,6 +6,7 @@ import json
 import os
 import re
 import signal
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ from pathlib import Path
 
 REGION = "ap-northeast-2"
 SLOTS = ("blue", "green")
+PUBLIC_HOST = "notice.smokess.men"
+PUBLIC_PORT = 443
 
 def require(ok, message):
     if not ok:
@@ -73,8 +76,26 @@ def health_identity(data, expected):
             all(data.get(k) == "UP" for k in ("status","db","storage")) and
             (data.get("color"),data.get("commit")) == expected)
 
+def select_https_listener(listeners):
+    require(len(listeners)==2, "expected HTTP redirect and HTTPS listeners")
+    http=[l for l in listeners if l["Port"]==80 and l["Protocol"]=="HTTP"]
+    https=[l for l in listeners if l["Port"]==443 and l["Protocol"]=="HTTPS"]
+    require(len(http)==1 and len(https)==1, "listener protocol/port mismatch")
+    actions=http[0]["DefaultActions"]
+    require(len(actions)==1 and actions[0]["Type"]=="redirect", "HTTP must redirect")
+    cfg=actions[0]["RedirectConfig"]
+    require(cfg.get("Protocol")=="HTTPS" and cfg.get("Port")=="443" and
+            cfg.get("StatusCode")=="HTTP_301" and cfg.get("Host")=="#{host}" and
+            cfg.get("Path")=="/#{path}" and cfg.get("Query")=="#{query}", "HTTP redirect mismatch")
+    return https[0]
+
 def request(host, port, path):
-    c = http.client.HTTPConnection(host, port, timeout=5)
+    if port == PUBLIC_PORT:
+        require(host == PUBLIC_HOST, "public HTTPS hostname mismatch")
+        c = http.client.HTTPSConnection(host, port, timeout=5, context=ssl.create_default_context())
+    else:
+        require(host == "127.0.0.1", "plaintext only allowed for local pod probe")
+        c = http.client.HTTPConnection(host, port, timeout=5)
     try:
         c.request("GET", path, headers={"Connection":"close"})
         res = c.getresponse()
@@ -116,11 +137,11 @@ class Environment:
         lbs=aws("elbv2","describe-load-balancers","--names","smoke-alb")["LoadBalancers"]
         require(len(lbs)==1 and lbs[0]["Type"]=="application" and lbs[0]["State"]["Code"]=="active","ALB mismatch")
         lb=lbs[0]
-        self.host=lb["DNSName"]
-        require(re.fullmatch(r"smoke-alb-[a-zA-Z0-9.-]+\.elb\.amazonaws\.com",self.host),"ALB DNS mismatch")
+        require(re.fullmatch(r"smoke-alb-[a-zA-Z0-9.-]+\.elb\.amazonaws\.com",lb["DNSName"]),"ALB DNS mismatch")
+        self.host=PUBLIC_HOST
         ls=aws("elbv2","describe-listeners","--load-balancer-arn",lb["LoadBalancerArn"])["Listeners"]
-        require(len(ls)==1 and ls[0]["Port"]==80 and ls[0]["Protocol"]=="HTTP","listener changed; HTTPS handoff required")
-        self.arn=ls[0]["ListenerArn"]
+        self.arn=select_https_listener(ls)["ListenerArn"]
+        print("PUBLIC HTTPS endpoint="+self.host,flush=True)
         self.groups={}
         for s in SLOTS:
             ts=aws("elbv2","describe-target-groups","--names","smoke-"+s+"-tg")["TargetGroups"]
@@ -133,7 +154,7 @@ class Environment:
 
     def actions(self):
         ls=aws("elbv2","describe-listeners","--listener-arns",self.arn)["Listeners"]
-        require(len(ls)==1 and ls[0]["Port"]==80 and ls[0]["Protocol"]=="HTTP","listener mismatch")
+        require(len(ls)==1 and ls[0]["Port"]==PUBLIC_PORT and ls[0]["Protocol"]=="HTTPS","listener mismatch")
         rules=aws("elbv2","describe-rules","--listener-arn",self.arn)["Rules"]
         require(len(rules)==1 and rules[0]["IsDefault"],"unexpected listener rules")
         return ls[0]["DefaultActions"]
@@ -223,7 +244,7 @@ class Environment:
         while time.monotonic()<deadline:
             try:
                 require(canonical(self.actions())==canonical(actions),"route not confirmed")
-                check_http(self.host,80,expected)
+                check_http(self.host,PUBLIC_PORT,expected)
                 streak+=1
             except (ValueError,KeyError,OSError,http.client.HTTPException):
                 streak=0
@@ -253,7 +274,7 @@ class Samples:
                 if self.stop.is_set(): break
                 status=0; slot=""; commit=""; ok=False
                 try:
-                    status,body=request(self.host,80,path)
+                    status,body=request(self.host,PUBLIC_PORT,path)
                     if path=="/health":
                         d=json.loads(body); slot=d.get("color",""); commit=d.get("commit","")
                         ok=status==200 and any(health_identity(d,x) for x in self.expected)
@@ -326,15 +347,18 @@ def release(e,mode,active,candidate):
 def main():
     require(len(sys.argv) in (2,5),"mode or artifact missing")
     mode=sys.argv[1]
-    require(mode in ("ROLLBACK_TEST","SWITCH","DEPLOY_SWITCH"),"invalid mode")
+    require(mode in ("VERIFY","ROLLBACK_TEST","SWITCH","DEPLOY_SWITCH"),"invalid mode")
     require((mode=="DEPLOY_SWITCH")== (len(sys.argv)==5),"artifact/mode mismatch")
     os.umask(0o077)
     e=Environment()
     if mode=="DEPLOY_SWITCH" and not e.update_candidate(*sys.argv[2:]): return
     _,active=e.slot(e.active,True)
     _,candidate=e.slot(e.candidate,True)
+    e.guard(); check_http(e.host,PUBLIC_PORT,active)
+    if mode=="VERIFY":
+        print("HTTPS VERIFY SUCCESS: no deployment or routing mutation",flush=True)
+        return
     require(active[1]!=candidate[1],"distinct build commits required")
-    e.guard(); check_http(e.host,80,active)
     release(e,mode,active,candidate)
 
 def interrupt(signum,frame):
