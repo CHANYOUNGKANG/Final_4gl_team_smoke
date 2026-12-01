@@ -112,7 +112,7 @@ def main():
         t=template(old,e.candidate,e.repo+"@"+a.digest,a.commit,a.mode,host)
         e.guard()
         require(e.deployment(e.active)["spec"]==active["spec"],"active changed")
-        release.check_http(e.host,80,active_expected)
+        release.check_http(e.host,release.PUBLIC_PORT,active_expected)
         if not a.apply:
             print("PLAN ONLY: no deployment or ALB change"); return
         if t!=old["spec"]["template"]:
@@ -140,7 +140,7 @@ def main():
             probe(pod["metadata"]["name"],expected,a.mode)
         e.guard()
         require(e.deployment(e.active)["spec"]==active["spec"],"active changed")
-        release.check_http(e.host,80,active_expected)
+        release.check_http(e.host,release.PUBLIC_PORT,active_expected)
         print("CANDIDATE ONLY PASS mode="+a.mode+" active="+e.active+" unchanged",flush=True)
 
 if __name__=="__main__":
