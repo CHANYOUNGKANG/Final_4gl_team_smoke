@@ -8,6 +8,16 @@
 
 ---
 
+## 2026-12-01 — DAY 4 AWS HTTPS·워커 교체·Descheduler
+
+[상세 수행 및 근거](operations/1201-https-worker-descheduler.md) · [HTTPS 294건 원문 행](verification/1201-worker-https.csv) · [노드 관측](verification/1201-worker-nodes.log) · [Descheduler 실제 발췌](verification/1201-descheduler-excerpts.log)
+
+Cloudflare 부모 DNS·Route 53 하위 위임 및 ACM/ALB HTTPS 연결, HTTP 301/HTTPS 200을 팀원의 직접 검증과 대조했다. 계획된 drain 후 ASG Unhealthy 지정으로 교체를 유도했다. 신규 워커 Ready(12:39:10), 기존 노드 제거 관측(12:40:07), 두 AZ Ready 및 최종 ASG Healthy2, 업무 앱 2/2를 확인했다. 첨부 CSV 294/294 HTTP200, 실패0(12:37:20~12:39:57 KST). 팀 인계의 38초/95초는 시작시각 미확보 보고값으로 구분한다. Descheduler chart 0.37.0 Green/Blue 각각 1개 실제 퇴거 후 최신 회수 결과 두 AZ 균등 분산, PDB 각 허용 중단1 및 5분 CronJob. 17:00 권한 검사는 가상 RBAC 주체와 IAM simulator 결과이며 실 역할 확인이 별도다. [팀 Jenkins HTTPS VERIFY](../cicd/verification/1201-https-handoff.md)는 신규 배포/전환이 아니다.
+
+AWS4 실행 근거를 등록하며 AWS2 HTTPS 실제 전환/복귀는 대기한다. 기존 AWS1·3 유지. 이번 문서화에서 AWS 인프라 변경 없음. 원본 캡처 파일 게시, 교체 시작시각, 전체 정책 YAML과 실 역할 검증은 추가 보완 대상이다.
+
+---
+
 ## 2026-11-30 — DAY 3 AWS 실제 작업 및 근거 보완
 
 ### 이번 기록과 실제 AWS 작업의 구분

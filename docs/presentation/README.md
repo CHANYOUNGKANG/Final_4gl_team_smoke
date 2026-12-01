@@ -108,3 +108,7 @@
 | 9 | [S3 버전 복구 무결성](../../aws/evidence/1130-s3-version-recovery-masked.png) | 삭제 마커 제거 뒤 SHA 일치·cmp 성공을 확인한다. 전체 버킷 복구나 복구 시간 시험은 아니다. |
 
 기존 [Slack ALARM·OK](../../server/evidence/2026-11-30/1130-08-slack-cloudwatch-alarm-ok-masked.png)와 [Redis 구성](../../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png)은 중복 저장하지 않고 연결한다. 강찬영의 Redis·배포 시험, 이준호의 SNS/Amazon Q 구성·수신 결과는 팀 공동 연동 성과로 구분한다. 실제 워커 장애 복구, ALB HTTPS, 비용 경보 수신과 Redis 운영 전환은 완료 성과로 제시하지 않는다.
+
+## DAY4 AWS 발표 후보 (12/01)
+
+[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 38/95초는 보고값; 새 캡처 파일 게시 전 원본 화면의 대체 생성은 하지 않는다.

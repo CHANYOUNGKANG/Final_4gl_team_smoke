@@ -71,6 +71,10 @@
     "implementation": {
       "file": "aws/operations/1130-monitoring-and-budget.md",
       "observed": "부분 구현: 11/30 실제 캡처·화면 전사에서 CloudWatch 경보7개·대시보드11위젯, ASG min2/max3/desired2·2 InService Healthy 확인. 15:04 강제 ALARM/OK SNS action과 팀원 Slack 수신을 대조. 근거 색인 aws/verification/1130-day3-evidence.md. 워커 중단·대체 시간과 연속 요청 실측은 미확보하여 verification 미등록. PR #48의1점 유지."
+    },
+    "verification": {
+      "file": "aws/operations/1201-https-worker-descheduler.md",
+      "observed": "12/1 drain 후 ASG Unhealthy 지정 교체 시험: 직접 첨부 CSV 294/294 HTTP200(12:37:20~12:39:57), 노드 로그 신규 Ready 12:39:10·기존 제거 관측 12:40:07, 두 AZ Ready 및 최종 ASG Desired2/InService Healthy2 화면 확인. 38초/95초는 팀 보고값으로 구분. 기존 CloudWatch 구현 근거 유지."
     }
   }
 }

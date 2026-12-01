@@ -78,3 +78,7 @@
 | 가용성·권한 | 두AZ Ready, ASG Healthy2, Ansible 임시exec회수 결과 | 워커중단·대체준비시간, PDB 및 개인IAM임시정책/AdministratorAccess 정리 [#11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11) |
 
 새 캡처9장과 상세 명령·출처를 추가했으며, 팀원 Redis·CI/CD·Slack 결과는 기존 문서에 연결한다. 원문 없는 설정·스크립트를 복원해 실행 코드로 게시하지 않았다.
+
+## 12/01 DAY4 AWS 검증 보완
+
+[실제 워커 교체·HTTPS·Descheduler](../../aws/operations/1201-https-worker-descheduler.md): 계획 drain 후 ASG 교체 유도, 신규 Ready 12:39:10·기존 제거 관측12:40:07, 294/294 HTTPS200(12:37:20~12:39:57), 최종 ASG Healthy2. [팀 HTTPS VERIFY](../../cicd/verification/1201-https-handoff.md)는 443 읽기 전용 검증 성공이며 신규 전환/복귀는 미실행.
