@@ -28,17 +28,16 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`69afd8e`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/69afd8e76999b55842e1a719fa8aade7aa384408) docs: sync DAY4 verified project management status | CHANYOUNGKANG | 12/2 00:09 |
 | [`82f5342`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/82f53428d7240a4a3caaf016e1c9eb6e8a2aa2b0) Merge pull request #55 from CHANYOUNGKANG/aws/woobin-day1-jenkins-ec2 | woobin6318-dot | 12/1 17:41 |
 | [`02b7764`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/02b77649ce6f5298d7e055811877c4870ed5ca72) docs(aws): 2026-12-01 DAY4 실제 캡처 14장·원문 로그·검증 범위 보완 | woobin6318-dot | 12/1 17:39 |
 | [`52afc68`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/52afc68f00a583a71fe994a27596f0d23b6d368c) Merge pull request #54 from CHANYOUNGKANG/aws/woobin-day1-jenkins-ec2 | woobin6318-dot | 12/1 17:22 |
-| [`1188f66`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/1188f66deabbf4af5d6a6246f88c7f2b56ef888f) fix(aws): distinguish Helm values from Kubernetes manifests | woobin6318-dot | 12/1 17:21 |
-| [`01d43a8`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/01d43a8c773173a8c58d3a63055768a76eb56c33) docs(aws): verify DAY4 recovery timings and preserve PDB/green test va… | woobin6318-dot | 12/1 17:20 |
 
 **열린 이슈·PR**　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
 **작업 브랜치 47개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
 
-<sub>12/1 17:41 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>12/2 00:09 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
