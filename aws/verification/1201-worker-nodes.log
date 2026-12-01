@@ -1,0 +1,132 @@
+# 실제 첨부 붙여넣은 텍스트(1)(8).txt 발췌. 노드명은 역할별 치환. UTC.
+===== 2026-12-01T03:37:41Z EPOCH=1796096261 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:37:47Z EPOCH=1796096267 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:37:52Z EPOCH=1796096272 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:37:58Z EPOCH=1796096278 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:03Z EPOCH=1796096283 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:09Z EPOCH=1796096289 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:14Z EPOCH=1796096294 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:20Z EPOCH=1796096300 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:26Z EPOCH=1796096306 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:31Z EPOCH=1796096311 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:37Z EPOCH=1796096317 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:42Z EPOCH=1796096322 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:48Z EPOCH=1796096328 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:54Z EPOCH=1796096334 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:38:59Z EPOCH=1796096339 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   NotReady                   <none>   4s      v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:05Z EPOCH=1796096345 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   NotReady                   <none>   9s      v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:10Z EPOCH=1796096350 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   15s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:16Z EPOCH=1796096356 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   21s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:22Z EPOCH=1796096362 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   26s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:27Z EPOCH=1796096367 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   32s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:33Z EPOCH=1796096373 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   37s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:38Z EPOCH=1796096378 =====
+NAME                                               STATUS                     ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                      <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   Ready,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                      <none>   43s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:44Z EPOCH=1796096384 =====
+NAME                                               STATUS                        ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                         <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   NotReady,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                         <none>   49s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:50Z EPOCH=1796096390 =====
+NAME                                               STATUS                        ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                         <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   NotReady,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                         <none>   54s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:39:55Z EPOCH=1796096395 =====
+NAME                                               STATUS                        ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                         <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   NotReady,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                         <none>   60s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:40:01Z EPOCH=1796096401 =====
+NAME                                               STATUS                        ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready                         <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<OLD_WORKER_C>   NotReady,SchedulingDisabled   <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2c
+<NEW_WORKER_C>   Ready                         <none>   66s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:40:07Z EPOCH=1796096407 =====
+NAME                                               STATUS   ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready    <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<NEW_WORKER_C>   Ready    <none>   71s     v1.37.1-eks-9adbfea   ap-northeast-2c
+===== 2026-12-01T03:40:13Z EPOCH=1796096413 =====
+NAME                                               STATUS   ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready    <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<NEW_WORKER_C>   Ready    <none>   77s     v1.37.1-eks-9adbfea   ap-northeast-2c
+NAME                                               STATUS   ROLES    AGE     VERSION               ZONE
+<WORKER_A>   Ready    <none>   4d19h   v1.37.1-eks-9adbfea   ap-northeast-2a
+<NEW_WORKER_C>   Ready    <none>   84s     v1.37.1-eks-9adbfea   ap-northeast-2c
+NAME                            READY   STATUS    RESTARTS   AGE    IP              NODE                                               NOMINATED NODE   READINESS GATES
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+notice-blue    2/2     2            2           4d2h
+notice-green   2/2     2            2           4d2h

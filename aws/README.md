@@ -12,7 +12,20 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
-## 최신 현황 — 2026-11-30 DAY 3
+## 최신 현황 — 2026-12-01 DAY 4
+
+[작업일지](WORKLOG.md) · [HTTPS·워커·Descheduler 상세](operations/1201-https-worker-descheduler.md) · [294건 요청 원문](verification/1201-worker-https.csv)
+
+| 항목 | 확인 결과 | 남은 검증 |
+| --- | --- | --- |
+| HTTPS | Cloudflare/Route 53 위임, ACM ISSUED, 80→443 301, HTTPS200, 팀 Jenkins VERIFY 성공 | HTTPS 실제 신규 전환/자동 복귀 |
+| 워커 | drain 후 ASG 교체 유도, 신규 Ready·기존 제거, 2AZ/Healthy2, 294/294 HTTP200 | 교체 요청 시작 원문 및 비예고 장애와 구분 |
+| Descheduler/PDB | chart 0.37.0, Green/Blue 각각 1개 퇴거, 최신 2/2·2AZ, 5분 예약 | CI/CD lock·suspend 복원 자동화 |
+| 권한 | 가상 RBAC 허용7/7 차단3/3, IAM 443 allowed/80 implicitDeny(지역 context 누락) | 실제 역할·지역 context 재검증, 임시 IAM 회수 |
+
+AWS4 실행 증빙 등록; AWS2의 현재 HTTPS 전환·복귀 추가 검증 전까지 기존 점수 유지. 공식 진행률은 [Issue #1](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1) 기준. 과거 DAY3의 보류 항목은 당일 기록으로 보존한다.
+
+## 이전 현황 — 2026-11-30 DAY 3
 
 [DAY3 상세 작업일지](WORKLOG.md) · [CloudFront·접근·권한](infrastructure/1130-cloudfront-and-access.md) · [동기화·복구](migration/1130-sync-cloudfront-recovery.md) · [모니터링·비용](operations/1130-monitoring-and-budget.md) · [원본·시각·근거 색인](verification/1130-day3-evidence.md) · [화면 공개용 발췌](verification/1130-observed-results.log)
 
