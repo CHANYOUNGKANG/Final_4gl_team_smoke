@@ -26,3 +26,786 @@ deployment.apps/notice-green   2/2     2            2           4d4h
 LAST DEPLOYED: Tue Dec  1 05:46:09 2026
 STATUS: deployed
 REVISION: 7
+
+# 추가 회수: 위 기존 발췌를 보존하고 아래에 원래 명령·초기 dry-run·경고·복원 맥락을 추가한다.
+# 2026-12-01 Descheduler 실제 사용자 텍스트 발췌
+# 원문별 선택구간을 원래 순서대로 유지했다. 생략구간은 일반 client-go 조회/종료 디버그 로그 등이며 별도 표시한다.
+# Pod·노드·IP·UUID와 관리 식별자는 자리표시자로 치환했다. 생성한 성공 로그가 아니다.
+# 처음 values 작성 화면은 중복·혼합된 글자가 있어 실행가능원본으로 재구성하지 않는다.
+# green/blue-test의 cat 출력 전문은 infrastructure/의 1201-descheduler-*-test-values.yaml.example에 원래 순서로 별도 보존한다.
+
+# SOURCE: 붙여넣은 텍스트(1)(9).txt — 원문 63~134행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm template smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml \
+  > descheduler-rendered.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ grep -nE 'dry-run|suspend:|schedule:|maxNoOfPodsToEvict|PodsWithoutPDB|PodsWithPVC|RemovePodsViolating|LowNodeUtilization|RemoveDuplicates|image:' \
+  descheduler-rendered.yaml
+31:    maxNoOfPodsToEvictPerNamespace: 1
+32:    maxNoOfPodsToEvictPerNode: 1
+33:    maxNoOfPodsToEvictTotal: 1
+43:            - PodsWithoutPDB
+61:        name: RemovePodsViolatingTopologySpreadConstraint
+65:          - RemovePodsViolatingTopologySpreadConstraint
+138:  schedule: "*/5 * * * *"
+139:  suspend: true
+159:              image: "registry.k8s.io/descheduler/descheduler:v0.37.0"
+165:                - --dry-run=true
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl apply --dry-run=server \
+  -f descheduler-rendered.yaml
+serviceaccount/smoke-descheduler created (server dry run)
+configmap/smoke-descheduler created (server dry run)
+clusterrole.rbac.authorization.k8s.io/smoke-descheduler created (server dry run)
+clusterrolebinding.rbac.authorization.k8s.io/smoke-descheduler created (server dry run)
+cronjob.batch/smoke-descheduler created (server dry run)
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade --install smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml
+Release "smoke-descheduler" does not exist. Installing it now.
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:24:47 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm list -n kube-system
+
+kubectl get cronjob smoke-descheduler \
+  -n kube-system
+NAME                            NAMESPACE       REVISION        UPDATED                                 STATUS  CHART                                   APP VERSION
+aws-load-balancer-controller    kube-system     1               2026-11-27 02:03:39.588989208 +0000 UTC deployedaws-load-balancer-controller-3.6.2      v3.6.2
+smoke-descheduler               kube-system     1               2026-12-01 05:24:47.522981654 +0000 UTC deployeddescheduler-0.37.0                      0.37.0
+
+NAME                SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+smoke-descheduler   */5 * * * *   <none>     True      0        <none>          6s
+[ec2-user@CONTROL_HOST smoke-descheduler]$
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl create job \
+  smoke-descheduler-dryrun \
+  --from=cronjob/smoke-descheduler \
+  -n kube-system
+job.batch/smoke-descheduler-dryrun created
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get jobs,pods -n kube-system \
+  | grep smoke-descheduler
+job.batch/smoke-descheduler-dryrun   Running   0/1           6s         6s
+pod/smoke-descheduler-dryrun-POD                 0/1     Completed   0          6s
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl logs -n kube-system \
+  job/smoke-descheduler-dryrun -f
+I1201 05:25:07.991884       1 feature_gate.go:477] "Updated" featureGates={}
+I1201 05:25:08.340568       1 secure_serving.go:57] Forcing use of http/1.1 only
+
+# SOURCE: 붙여넣은 텍스트(1)(9).txt — 원문 198~202행
+I1201 05:25:08.488006       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:25:08.488075       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:25:08.488164       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=0 evictionRequests=0
+I1201 05:25:08.488221       1 descheduler.go:244] Restoring evicted pods from cache
+I1201 05:25:08.488247       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=0 evictionRequests=0
+
+# SOURCE: 붙여넣은 텍스트(1)(9).txt — 원문 222~233행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get pods -n notice -o wide
+
+kubectl get pdb -n notice
+NAME                            READY   STATUS    RESTARTS   AGE     IP              NODE                                               NOMINATED NODE   READINESS GATES
+NOTICE_BLUE_POD_A    1/1     Running   0          3h24m   [IP_02]   <WORKER_A>   <none>           <none>
+NOTICE_BLUE_POD_OLD    1/1     Running   0          25h     [IP_03]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_A   1/1     Running   0          4h1m    [IP_01]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_OLD   1/1     Running   0          3h24m   [IP_04]   <WORKER_A>   <none>           <none>
+NAME               MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+notice-blue-pdb    1               N/A               1                     5m7s
+notice-green-pdb   1               N/A               1                     5m7s
+[ec2-user@CONTROL_HOST smoke-descheduler]$
+
+# SOURCE: 붙여넣은 텍스트(1)(10).txt — 원문 1~140행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get configmap smoke-descheduler \
+  -n kube-system -o yaml
+apiVersion: v1
+data:
+  policy.yaml: |
+    apiVersion: "descheduler/v1alpha2"
+    kind: "DeschedulerPolicy"
+    maxNoOfPodsToEvictPerNamespace: 1
+    maxNoOfPodsToEvictPerNode: 1
+    maxNoOfPodsToEvictTotal: 1
+    profiles:
+    - name: smoke-notice-rebalance
+      pluginConfig:
+      - args:
+          minReplicas: 2
+          nodeFit: true
+          podProtections:
+            defaultDisabled: []
+            extraEnabled:
+            - PodsWithoutPDB
+        name: DefaultEvictor
+      - args:
+          constraints:
+          - DoNotSchedule
+          labelSelector:
+            matchExpressions:
+            - key: slot
+              operator: In
+              values:
+              - blue
+              - green
+            matchLabels:
+              app: notice
+          namespaces:
+            include:
+            - notice
+          topologyBalanceNodeFit: true
+        name: RemovePodsViolatingTopologySpreadConstraint
+      plugins:
+        balance:
+          enabled:
+          - RemovePodsViolatingTopologySpreadConstraint
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: smoke-descheduler
+    meta.helm.sh/release-namespace: kube-system
+  creationTimestamp: "2026-12-01T05:24:47Z"
+  labels:
+    app.kubernetes.io/instance: smoke-descheduler
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: descheduler
+    app.kubernetes.io/version: 0.37.0
+    helm.sh/chart: descheduler-0.37.0
+  name: smoke-descheduler
+  namespace: kube-system
+  resourceVersion: "1493954"
+  uid: [UUID]
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get cronjob smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.spec.jobTemplate.spec.template.spec.containers[0].args}{"\n"}'
+["--policy-config-file=/policy-dir/policy.yaml","--dry-run=true","--v=4"]
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get cronjob smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.spec.jobTemplate.spec.template.spec.containers[0].args}{"\n"}'
+["--policy-config-file=/policy-dir/policy.yaml","--dry-run=true","--v=4"]
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get pods -n notice -l app=notice \
+  -o custom-columns='NAME:.metadata.name,NODE:.spec.nodeName,TOPOLOGY:.spec.topologySpreadConstraints,VOLUMES:.spec.volumes'
+NAME                            NODE                                               TOPOLOGY                                                                                                                                                                                                                                                                                                                           VOLUMES
+NOTICE_BLUE_POD_A    <WORKER_A>   [map[labelSelector:map[matchExpressions:[map[key:pod-template-hash operator:In values:[865776fc76]]] matchLabels:map[app:notice slot:blue]] matchLabelKeys:[pod-template-hash] maxSkew:1 minDomains:1 nodeAffinityPolicy:Honor nodeTaintsPolicy:Honor topologyKey:topology.kubernetes.io/zone whenUnsatisfiable:DoNotSchedule]]    [map[name:attachments persistentVolumeClaim:map[claimName:smoke-attachments-pvc]]]
+NOTICE_BLUE_POD_OLD    <WORKER_A>   [map[labelSelector:map[matchExpressions:[map[key:pod-template-hash operator:In values:[865776fc76]]] matchLabels:map[app:notice slot:blue]] matchLabelKeys:[pod-template-hash] maxSkew:1 minDomains:1 nodeAffinityPolicy:Honor nodeTaintsPolicy:Honor topologyKey:topology.kubernetes.io/zone whenUnsatisfiable:DoNotSchedule]]    [map[name:attachments persistentVolumeClaim:map[claimName:smoke-attachments-pvc]]]
+NOTICE_GREEN_POD_A   <WORKER_A>   [map[labelSelector:map[matchExpressions:[map[key:pod-template-hash operator:In values:[5cf8b5b467]]] matchLabels:map[app:notice slot:green]] matchLabelKeys:[pod-template-hash] maxSkew:1 minDomains:1 nodeAffinityPolicy:Honor nodeTaintsPolicy:Honor topologyKey:topology.kubernetes.io/zone whenUnsatisfiable:DoNotSchedule]]   [map[name:attachments persistentVolumeClaim:map[claimName:smoke-attachments-pvc]]]
+NOTICE_GREEN_POD_OLD   <WORKER_A>   [map[labelSelector:map[matchExpressions:[map[key:pod-template-hash operator:In values:[5cf8b5b467]]] matchLabels:map[app:notice slot:green]] matchLabelKeys:[pod-template-hash] maxSkew:1 minDomains:1 nodeAffinityPolicy:Honor nodeTaintsPolicy:Honor topologyKey:topology.kubernetes.io/zone whenUnsatisfiable:DoNotSchedule]]   [map[name:attachments persistentVolumeClaim:map[claimName:smoke-attachments-pvc]]]
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get nodes \
+  -o custom-columns='NAME:.metadata.name,ZONE:.metadata.labels.topology\.kubernetes\.io/zone,TAINTS:.spec.taints,UNSCHEDULABLE:.spec.unschedulable'
+NAME                                               ZONE              TAINTS   UNSCHEDULABLE
+<WORKER_A>   ap-northeast-2a   <none>   <none>
+<NEW_WORKER_C>   ap-northeast-2c   <none>   <none>
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get rs,pdb -n notice
+NAME                                      DESIRED   CURRENT   READY   AGE
+replicaset.apps/NOTICE_BLUE_REPLICASET    0         0         0       26h
+replicaset.apps/NOTICE_BLUE_REPLICASET    2         2         2       25h
+replicaset.apps/NOTICE_BLUE_REPLICASET     0         0         0       25h
+replicaset.apps/NOTICE_GREEN_REPLICASET   2         2         2       21h
+replicaset.apps/NOTICE_GREEN_REPLICASET   0         0         0       3d21h
+replicaset.apps/NOTICE_GREEN_REPLICASET   0         0         0       4d2h
+replicaset.apps/NOTICE_GREEN_REPLICASET    0         0         0       21h
+
+NAME                                          MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/notice-blue-pdb    1               N/A               1                     8m19s
+poddisruptionbudget.policy/notice-green-pdb   1               N/A               1                     8m19s
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cd ~/smoke-descheduler
+
+helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml \
+  --set cmdOptions.v=6 \
+  --set cmdOptions.dry-run=true \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:28:41 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get cronjob smoke-descheduler \
+  -n kube-system
+
+kubectl get cronjob smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.spec.jobTemplate.spec.template.spec.containers[0].args}{"\n"}'
+NAME                SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+smoke-descheduler   */5 * * * *   <none>     True      0        <none>          4m
+["--policy-config-file=/policy-dir/policy.yaml","--dry-run=true","--v=6"]
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl create job smoke-descheduler-dryrun2 \
+  --from=cronjob/smoke-descheduler \
+  -n kube-system
+job.batch/smoke-descheduler-dryrun2 created
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl wait --for=condition=complete \
+  job/smoke-descheduler-dryrun2 \
+  -n kube-system --timeout=120s
+job.batch/smoke-descheduler-dryrun2 condition met
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl logs -n kube-system \
+  job/smoke-descheduler-dryrun2 \
+  | tee ~/smoke-descheduler/dryrun2.log
+I1201 05:28:53.111503       1 feature_gate.go:477] "Updated" featureGates={}
+
+# SOURCE: 붙여넣은 텍스트(1)(10).txt — 원문 216~220행
+I1201 05:28:53.486081       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:28:53.486197       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:28:53.486386       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=0 evictionRequests=0
+I1201 05:28:53.486506       1 descheduler.go:244] Restoring evicted pods from cache
+I1201 05:28:53.486611       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=0 evictionRequests=0
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053407).txt — 원문 1~90행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cd ~/smoke-descheduler
+
+cp descheduler-values.yaml descheduler-values-backup.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ vi descheduler-values.yaml
+
+[1]+  Stopped                 vim descheduler-values.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ vi descheduler-values.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ sudo vi descheduler-values.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml \
+  --set cmdOptions.v=6 \
+  --set cmdOptions.dry-run=true \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:32:55 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 3
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get configmap smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.data.policy\.yaml}'
+
+echo
+apiVersion: "descheduler/v1alpha2"
+kind: "DeschedulerPolicy"
+maxNoOfPodsToEvictPerNamespace: 1
+maxNoOfPodsToEvictPerNode: 1
+maxNoOfPodsToEvictTotal: 1
+profiles:
+- name: smoke-notice-rebalance
+  pluginConfig:
+  - args:
+      minReplicas: 2
+      nodeFit: true
+      podProtections:
+        defaultDisabled: []
+        extraEnabled: []
+    name: DefaultEvictor
+  - args:
+      constraints:
+      - DoNotSchedule
+      labelSelector:
+        matchExpressions:
+        - key: slot
+          operator: In
+          values:
+          - blue
+          - green
+        matchLabels:
+          app: notice
+      namespaces:
+        include:
+        - notice
+      topologyBalanceNodeFit: true
+    name: RemovePodsViolatingTopologySpreadConstraint
+  plugins:
+    balance:
+      enabled:
+      - RemovePodsViolatingTopologySpreadConstraint
+
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl create job smoke-descheduler-dryrun3 \
+  --from=cronjob/smoke-descheduler \
+  -n kube-system
+job.batch/smoke-descheduler-dryrun3 created
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl wait --for=condition=complete \
+  job/smoke-descheduler-dryrun3 \
+  -n kube-system --timeout=120s
+job.batch/smoke-descheduler-dryrun3 condition met
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl logs -n kube-system \
+  job/smoke-descheduler-dryrun3 \
+  | tee ~/smoke-descheduler/dryrun3.log
+I1201 05:33:06.444127       1 feature_gate.go:477] "Updated" featureGates={}
+I1201 05:33:06.629603       1 healthz.go:208] Installing health checkers for (/healthz): "Descheduler"
+I1201 05:33:06.629938       1 secure_serving.go:57] Forcing use of http/1.1 only
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053407).txt — 원문 164~168행
+I1201 05:33:06.727720       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:33:06.727812       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:33:06.727905       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=0 evictionRequests=0
+I1201 05:33:06.727948       1 descheduler.go:244] Restoring evicted pods from cache
+I1201 05:33:06.727961       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=0 evictionRequests=0
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053407).txt — 원문 189~195행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ grep -Ei 'notice|evict|filter|constraint|skew|fit|protect|replica|error' \
+  ~/smoke-descheduler/dryrun3.log
+I1201 05:33:06.727720       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:33:06.727812       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:33:06.727905       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=0 evictionRequests=0
+I1201 05:33:06.727948       1 descheduler.go:244] Restoring evicted pods from cache
+I1201 05:33:06.727961       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=0 evictionRequests=0
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053824).txt — 원문 1~142행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cd ~/smoke-descheduler
+
+sed '/^[[:space:]]*-[[:space:]]*blue[[:space:]]*$/d' \
+  descheduler-values.yaml \
+  > descheduler-green-test.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cat descheduler-green-test.yaml
+kind: CronJob
+
+fullnameOverride: smoke-descheduler
+
+schedule: "*/5 * * * *"
+
+suspend: true
+
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+
+cmdOptions:
+  v: 4
+  dry-run: true
+
+deschedulerPolicy:
+  maxNoOfPodsToEvictTotal: 1
+  maxNoOfPodsToEvictPerNode: 1
+  maxNoOfPodsToEvictPerNamespace: 1
+
+  profiles:
+    - name: smoke-notice-rebalance
+
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            nodeFit: true
+            minReplicas: 2
+            podProtections:
+              defaultDisabled: []
+              extraEnabled: []
+
+        - name: RemovePodsViolatingTopologySpreadConstraint
+          args:
+            namespaces:
+              include:
+                - notice
+            labelSelector:
+              matchLabels:
+                app: notice
+              matchExpressions:
+                - key: slot
+                  operator: In
+                  values:
+                    - green
+            constraints:
+              - DoNotSchedule
+            topologyBalanceNodeFit: true
+
+      plugins:
+        balance:
+          enabled:
+            - RemovePodsViolatingTopologySpreadConstraint
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-green-test.yaml \
+  --set cmdOptions.v=6 \
+  --set cmdOptions.dry-run=false \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:37:02 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 4
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get cronjob smoke-descheduler \
+  -n kube-system
+NAME                SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+smoke-descheduler   */5 * * * *   <none>     True      0        <none>          12m
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get configmap smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.data.policy\.yaml}'
+
+echo
+apiVersion: "descheduler/v1alpha2"
+kind: "DeschedulerPolicy"
+maxNoOfPodsToEvictPerNamespace: 1
+maxNoOfPodsToEvictPerNode: 1
+maxNoOfPodsToEvictTotal: 1
+profiles:
+- name: smoke-notice-rebalance
+  pluginConfig:
+  - args:
+      minReplicas: 2
+      nodeFit: true
+      podProtections:
+        defaultDisabled: []
+        extraEnabled: []
+    name: DefaultEvictor
+  - args:
+      constraints:
+      - DoNotSchedule
+      labelSelector:
+        matchExpressions:
+        - key: slot
+          operator: In
+          values:
+          - green
+        matchLabels:
+          app: notice
+      namespaces:
+        include:
+        - notice
+      topologyBalanceNodeFit: true
+    name: RemovePodsViolatingTopologySpreadConstraint
+  plugins:
+    balance:
+      enabled:
+      - RemovePodsViolatingTopologySpreadConstraint
+
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl create job smoke-descheduler-green-test \
+  --from=cronjob/smoke-descheduler \
+  -n kube-system
+job.batch/smoke-descheduler-green-test created
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl wait --for=condition=complete \
+  job/smoke-descheduler-green-test \
+  -n kube-system --timeout=120s
+job.batch/smoke-descheduler-green-test condition met
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl logs -n kube-system \
+  job/smoke-descheduler-green-test \
+  | tee ~/smoke-descheduler/green-test.log
+I1201 05:37:31.769113       1 feature_gate.go:477] "Updated" featureGates={}
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053824).txt — 원문 179~194행
+I1201 05:37:32.133530       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:37:32.133579       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:37:32.133636       1 topologyspreadconstraint.go:151] "Processing namespace for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance" namespace="notice"
+I1201 05:37:32.134051       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_GREEN_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:37:32.134221       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_GREEN_POD_A" node="<NEW_WORKER_C>"
+I1201 05:37:32.134374       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_GREEN_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:37:32.134593       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_GREEN_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:37:32.161716       1 round_trippers.go:632] "Response" verb="POST" url="https://[IP_07]:443/api/v1/namespaces/notice/pods/NOTICE_GREEN_POD_OLD/eviction" status="201 Created" milliseconds=26
+I1201 05:37:32.161845       1 evictions.go:603] "Evicted pod" pod="notice/NOTICE_GREEN_POD_OLD" reason="" strategy="RemovePodsViolatingTopologySpreadConstraint" node="<WORKER_A>" profile="smoke-notice-rebalance"
+I1201 05:37:32.162091       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=1 evictionRequests=0
+I1201 05:37:32.162166       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+I1201 05:37:32.162335       1 reflector.go:434] "Stopping reflector" type="*v1.Pod" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+I1201 05:37:32.162368       1 reflector.go:434] "Stopping reflector" type="*v1.Node" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+E1201 05:37:32.162372       1 event_broadcaster.go:279] "Unable to write event (may retry after sleeping)" err="context canceled"
+I1201 05:37:32.162505       1 reflector.go:434] "Stopping reflector" type="*v1.PersistentVolumeClaim" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+I1201 05:37:32.162715       1 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-053824).txt — 원문 209~248행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get pods -n notice -o wide
+kubectl get deployments,pdb -n notice
+NAME                            READY   STATUS    RESTARTS   AGE     IP              NODE                                               NOMINATED NODE   READINESS GATES
+NOTICE_BLUE_POD_A    1/1     Running   0          3h36m   [IP_02]   <WORKER_A>   <none>           <none>
+NOTICE_BLUE_POD_OLD    1/1     Running   0          25h     [IP_03]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_A   1/1     Running   0          4h14m   [IP_01]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_NEW   0/1     Running   0          20s     [IP_05]   <NEW_WORKER_C>   <none>           <none>
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notice-blue    2/2     2            2           4d4h
+deployment.apps/notice-green   1/2     2            1           4d4h
+
+NAME                                          MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/notice-blue-pdb    1               N/A               1                     17m
+poddisruptionbudget.policy/notice-green-pdb   1               N/A               0                     17m
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml \
+  --set cmdOptions.dry-run=true \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:38:01 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 5
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-054631).txt — 원문 1~158행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl wait --for=condition=Ready \
+  pod/NOTICE_GREEN_POD_NEW \
+  -n notice --timeout=300s
+pod/NOTICE_GREEN_POD_NEW condition met
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get pods -n notice -o wide
+kubectl get deployments,pdb -n notice
+NAME                            READY   STATUS    RESTARTS   AGE     IP              NODE                                               NOMINATED NODE   READINESS GATES
+NOTICE_BLUE_POD_A    1/1     Running   0          3h43m   [IP_02]   <WORKER_A>   <none>           <none>
+NOTICE_BLUE_POD_OLD    1/1     Running   0          25h     [IP_03]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_A   1/1     Running   0          4h20m   [IP_01]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_NEW   1/1     Running   0          6m36s   [IP_05]   <NEW_WORKER_C>   <none>           <none>
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notice-blue    2/2     2            2           4d4h
+deployment.apps/notice-green   2/2     2            2           4d4h
+
+NAME                                          MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/notice-blue-pdb    1               N/A               1                     23m
+poddisruptionbudget.policy/notice-green-pdb   1               N/A               1                     23m
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cd ~/smoke-descheduler
+
+sed '/^[[:space:]]*-[[:space:]]*green[[:space:]]*$/d' \
+  descheduler-values.yaml \
+  > descheduler-blue-test.yaml
+[ec2-user@CONTROL_HOST smoke-descheduler]$ cat descheduler-blue-test.yaml
+kind: CronJob
+
+fullnameOverride: smoke-descheduler
+
+schedule: "*/5 * * * *"
+
+suspend: true
+
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+
+cmdOptions:
+  v: 4
+  dry-run: true
+
+deschedulerPolicy:
+  maxNoOfPodsToEvictTotal: 1
+  maxNoOfPodsToEvictPerNode: 1
+  maxNoOfPodsToEvictPerNamespace: 1
+
+  profiles:
+    - name: smoke-notice-rebalance
+
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            nodeFit: true
+            minReplicas: 2
+            podProtections:
+              defaultDisabled: []
+              extraEnabled: []
+
+        - name: RemovePodsViolatingTopologySpreadConstraint
+          args:
+            namespaces:
+              include:
+                - notice
+            labelSelector:
+              matchLabels:
+                app: notice
+              matchExpressions:
+                - key: slot
+                  operator: In
+                  values:
+                    - blue
+            constraints:
+              - DoNotSchedule
+            topologyBalanceNodeFit: true
+
+      plugins:
+        balance:
+          enabled:
+            - RemovePodsViolatingTopologySpreadConstraint
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-blue-test.yaml \
+  --set cmdOptions.v=6 \
+  --set cmdOptions.dry-run=false \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:45:05 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 6
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get configmap smoke-descheduler \
+  -n kube-system \
+  -o jsonpath='{.data.policy\.yaml}'
+
+echo
+apiVersion: "descheduler/v1alpha2"
+kind: "DeschedulerPolicy"
+maxNoOfPodsToEvictPerNamespace: 1
+maxNoOfPodsToEvictPerNode: 1
+maxNoOfPodsToEvictTotal: 1
+profiles:
+- name: smoke-notice-rebalance
+  pluginConfig:
+  - args:
+      minReplicas: 2
+      nodeFit: true
+      podProtections:
+        defaultDisabled: []
+        extraEnabled: []
+    name: DefaultEvictor
+  - args:
+      constraints:
+      - DoNotSchedule
+      labelSelector:
+        matchExpressions:
+        - key: slot
+          operator: In
+          values:
+          - blue
+        matchLabels:
+          app: notice
+      namespaces:
+        include:
+        - notice
+      topologyBalanceNodeFit: true
+    name: RemovePodsViolatingTopologySpreadConstraint
+  plugins:
+    balance:
+      enabled:
+      - RemovePodsViolatingTopologySpreadConstraint
+
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl create job smoke-descheduler-blue-test \
+  --from=cronjob/smoke-descheduler \
+  -n kube-system
+job.batch/smoke-descheduler-blue-test created
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl wait --for=condition=complete \
+  job/smoke-descheduler-blue-test \
+  -n kube-system --timeout=120s
+job.batch/smoke-descheduler-blue-test condition met
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl logs -n kube-system \
+  job/smoke-descheduler-blue-test \
+  | tee ~/smoke-descheduler/blue-test.log
+I1201 05:45:45.061886       1 feature_gate.go:477] "Updated" featureGates={}
+I1201 05:45:45.617808       1 healthz.go:208] Installing health checkers for (/healthz): "Descheduler"
+I1201 05:45:45.618148       1 secure_serving.go:57] Forcing use of http/1.1 only
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-054631).txt — 원문 193~209행
+I1201 05:45:45.658898       1 descheduler.go:235] Resetting pod evictor counters
+I1201 05:45:45.658968       1 topologyspreadconstraint.go:135] "Processing namespaces for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance"
+I1201 05:45:45.659052       1 topologyspreadconstraint.go:151] "Processing namespace for topology spread constraints" plugin="RemovePodsViolatingTopologySpreadConstraint" ExtensionPoint="Balance" namespace="notice"
+I1201 05:45:45.659264       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_BLUE_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:45:45.659472       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_BLUE_POD_A" node="<NEW_WORKER_C>"
+I1201 05:45:45.659704       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_BLUE_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:45:45.659966       1 node.go:197] "Pod fits on node" pod="notice/NOTICE_BLUE_POD_OLD" node="<NEW_WORKER_C>"
+I1201 05:45:45.695698       1 round_trippers.go:632] "Response" verb="POST" url="https://[IP_07]:443/api/v1/namespaces/notice/pods/NOTICE_BLUE_POD_OLD/eviction" status="201 Created" milliseconds=35
+I1201 05:45:45.695996       1 evictions.go:603] "Evicted pod" pod="notice/NOTICE_BLUE_POD_OLD" reason="" strategy="RemovePodsViolatingTopologySpreadConstraint" node="<WORKER_A>" profile="smoke-notice-rebalance"
+I1201 05:45:45.696123       1 profile.go:417] "Total number of evictions/requests" extension point="Balance" evictedPods=1 evictionRequests=0
+I1201 05:45:45.696156       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+E1201 05:45:45.696349       1 event_broadcaster.go:279] "Unable to write event (may retry after sleeping)" err="context canceled"
+I1201 05:45:45.696391       1 reflector.go:434] "Stopping reflector" type="*v1.Pod" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+I1201 05:45:45.696575       1 reflector.go:434] "Stopping reflector" type="*v1.PersistentVolumeClaim" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+I1201 05:45:45.696709       1 tlsconfig.go:258] "Shutting down DynamicServingCertificateController"
+I1201 05:45:45.696792       1 reflector.go:434] "Stopping reflector" type="*v1.Node" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:178"
+I1201 05:45:45.696653       1 secure_serving.go:262] Stopped listening on [::]:10258
+
+# SOURCE: 붙여넣은 텍스트(1)(20261201-054631).txt — 원문 219~257행
+[ec2-user@CONTROL_HOST smoke-descheduler]$ kubectl get pods -n notice -o wide
+kubectl get deployments,pdb -n notice
+NAME                            READY   STATUS    RESTARTS   AGE     IP              NODE                                               NOMINATED NODE   READINESS GATES
+NOTICE_BLUE_POD_A    1/1     Running   0          3h45m   [IP_02]   <WORKER_A>   <none>           <none>
+NOTICE_BLUE_POD_NEW    0/1     Running   0          18s     [IP_06]     <NEW_WORKER_C>   <none>           <none>
+NOTICE_GREEN_POD_A   1/1     Running   0          4h22m   [IP_01]   <WORKER_A>   <none>           <none>
+NOTICE_GREEN_POD_NEW   1/1     Running   0          8m31s   [IP_05]   <NEW_WORKER_C>   <none>           <none>
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notice-blue    1/2     2            1           4d4h
+deployment.apps/notice-green   2/2     2            2           4d4h
+
+NAME                                          MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/notice-blue-pdb    1               N/A               0                     25m
+poddisruptionbudget.policy/notice-green-pdb   1               N/A               1                     25m
+[ec2-user@CONTROL_HOST smoke-descheduler]$ helm upgrade smoke-descheduler \
+  descheduler/descheduler \
+  --namespace kube-system \
+  --version 0.37.0 \
+  -f descheduler-values.yaml \
+  --set cmdOptions.dry-run=true \
+  --set suspend=true
+Release "smoke-descheduler" has been upgraded. Happy Helming!
+NAME: smoke-descheduler
+LAST DEPLOYED: Tue Dec  1 05:46:09 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 7
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Descheduler installed as a CronJob.
+A DeschedulerPolicy has been applied for you. You can view the policy with:
+
+kubectl get configmap -n kube-system smoke-descheduler -o yaml
+
+If you wish to define your own policies out of band from this chart, you may define a configmap named smoke-descheduler.
+To avoid a conflict between helm and your out of band method to deploy the configmap, please set deschedulerPolicy in values.yaml to an empty object as below.
+
+deschedulerPolicy: {}

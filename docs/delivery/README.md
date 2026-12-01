@@ -84,3 +84,9 @@
 [실제 워커 교체·HTTPS·Descheduler](../../aws/operations/1201-https-worker-descheduler.md): 계획 drain 후 ASG 교체 유도, 신규 Ready 12:39:10·기존 제거 관측12:40:07, 294/294 HTTPS200(12:37:20~12:39:57), 최종 ASG Healthy2. [팀 HTTPS VERIFY](../../cicd/verification/1201-https-handoff.md)는 443 읽기 전용 검증 성공이며 신규 전환/복귀는 미실행.
 
 후속 화면 대조: 시작 마커 12:38:32 기준 신규 Ready 38초, 기존 제거 95초. HTTPS 연속 표본은 12:39:57 종료이며 최종 12:47 정상 확인은 별도.
+
+### 12/01 AWS 실제 원본·캡처 보완
+
+[출처·시각 색인](../../aws/verification/1201-source-index.md) · [HTTPS·권한](../../aws/infrastructure/1201-https-and-rbac.md) · [워커·Descheduler 상세](../../aws/operations/1201-worker-and-descheduler.md). 기존 CSV·Green/PDB를 재사용하고 실제 캡처 14장·Blue 시험 values·초기 dry-run/오전 오류를 보완했다. 최종 각 슬롯 2/2·2AZ·PDB 각 1, Forbid/5분/AsiaSeoul/suspend False/dry-run False, 조회된 성공 Job 06:00·06:05·06:15 UTC 각 0 eviction 확인. 워커 교체부터 예약 재분산까지 한 번의 전체 연쇄 시험은 아니다.
+
+HTTPS 현재 경로의 실제 전환/롤백, 실제 Ansible 주체 권한, CI/CD 공유 lock·suspend 복원은 [인계 #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)에서 이어간다. 공식 AWS 7/8(87.5%) 유지, 타 파트 점수·기준 변경 없음.

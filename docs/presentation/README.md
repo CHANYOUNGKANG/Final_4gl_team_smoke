@@ -111,4 +111,26 @@
 
 ## DAY4 AWS 발표 후보 (12/01)
 
-[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 후속 화면 시작 마커 12:38:32를 노드 로그와 대조하여 신규 Ready 38초/기존 제거 95초 확인. 실제 이미지 원본 반출 권한 제한으로 새 캡처 파일 게시 불가, 대체 생성하지 않는다.
+[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 후속 화면 시작 마커 12:38:32를 노드 로그와 대조하여 신규 Ready 38초/기존 제거 95초 확인. 초기 PR53/54 당시 이미지 미게시였으나, 아래 후속 보완에서 실제 원본14장을 확보·마스킹해 연결했다. 실제 화면을 대체 생성하지 않았다.
+
+
+### 12/01 DAY4 AWS 실제 캡처 14장 — 이우빈
+
+[WORKLOG](../../aws/WORKLOG.md) · [원본 이름·업로드 시각·수집 한계](../../aws/verification/1201-source-index.md). TLS 구성, 통제된 워커 교체, PDB/Descheduler 재분산은 각각 관찰 범위에 맞춰 발표한다. 38초는 신규 Ready 관측, 95초는 기존 노드 목록 제외 관측이며 서비스 RTO가 아니다. HTTPS 전환/롤백과 실제 Ansible 주체 권한은 후속 검증 대상이다.
+
+| 번호 | 실제 화면 | 확인점·증명 범위 |
+| --- | --- | --- |
+| 1 | [ACM 인증서 발급됨, RSA 2048](../../aws/evidence/1201-acm-issued-masked.png) | 갱신 화면 2026-12-01 11:55:13 KST. 당시 사용 중 아니요. 이 화면만으로 ALB 연결은 입증하지 않음. |
+| 2 | [HTTP 301 → HTTPS 200, OpenSSL 호스트명 및 인증서 검증 성공](../../aws/evidence/1201-alb-https-redirect-tls-masked.png) | 2026-12-01 03:15:54–03:16:07 UTC HTTP 헤더. Verify return code: 0 (ok). 단일 시점 결과. |
+| 3 | [ASG Unhealthy 교체 요청 수락](../../aws/evidence/1201-asg-replacement-request-masked.png) | START_TIME 2026-12-01T03:38:32Z. 사전 cordon 후 Unhealthy를 지정한 통제 실험이며 자연 장애가 아님. |
+| 4 | [교체 신규 노드 NotReady → Ready 시각](../../aws/evidence/1201-worker-new-node-ready-masked.png) | 03:38:59/03:39:05 NotReady, 03:39:10Z Ready. 명령 직전 START_TIME 03:38:32Z와 비교하면 38초. 기존 노드 행도 보존. |
+| 5 | [교체 후 노드 2 Ready, Blue/Green 2/2, HTTPS 엔드포인트 200](../../aws/evidence/1201-worker-final-ready-https-masked.png) | 03:47:04Z 두 경로 헤더. 쿠키와 실제 관리 주소를 제거. |
+| 6 | [ASG Desired 2, 2a/2c 각각 InService/Healthy](../../aws/evidence/1201-asg-two-healthy-masked.png) | 화면 내 자체 시각이 없어 95초 계산의 단독 근거로 사용하지 않음. |
+| 7 | [PDB 두 개 원문 YAML, server dry-run, 실제 생성 및 조회](../../aws/evidence/1201-pdb-created-masked.png) | 각 슬롯 minAvailable 1, allowedDisruptions 1. Descheduler 설치 증거는 이 화면에 없음. |
+| 8 | [성공 예약 Job 세 개에서 totalEvicted=0/evictionRequests=0](../../aws/evidence/1201-descheduler-three-runs-masked.png) | 06:00, 06:05, 06:15 UTC 로그. 연속 세 번 5분 간격 실행으로 표현하지 않음. |
+| 9 | [슬롯별 두 AZ 분산, Blue/Green 각 2/2, PDB와 HTTPS 200](../../aws/evidence/1201-final-topology-pdb-https-masked.png) | 각 슬롯 두 Pod의 ZONE/READY, PDB minAvailable 1/allowedDisruptions 1. 운영 전체 기간 무중단 의미는 아님. |
+| 10 | [Descheduler CronJob 운영 설정 조회](../../aws/evidence/1201-descheduler-schedule-masked.png) | Forbid, --dry-run=false, */5 * * * *, Asia/Seoul, suspend False, ACTIVE 0. |
+| 11 | [Blue/Green 대상 그룹 각각 target 두 개 healthy](../../aws/evidence/1201-final-target-groups-healthy-masked.png) | 실제 Target IP를 마스킹. 조회 시점의 상태이며 장기 가용성은 보장하지 않음. |
+| 12 | [Green/Blue 분산 복구 테스트에서 실제 Pod 퇴거 각 1개](../../aws/evidence/1201-descheduler-blue-green-evictions-masked.png) | Green 05:37:32Z, Blue 05:45:45Z, RemovePodsViolatingTopologySpreadConstraint, totalEvicted=1. 예약 정상 실행 무퇴거 결과와 구분. |
+| 13 | [drain server dry-run이 EFS CSI emptyDir 때문에 차단됨](../../aws/evidence/1201-drain-dry-run-blocked-masked.png) | 실제 drain 성공이 아님. --delete-emptydir-data가 필요하다는 오류만 관찰. 명령은 --dry-run=server. |
+| 14 | [로컬 결함 주입 HTTP 500을 검사기가 감지](../../aws/evidence/1201-local-fault-injection-detected-masked.png) | 루프백 테스트의 CHECKER_EXIT_CODE=1, EXPECTED FAILURE DETECTED. 실제 운영 서비스 장애 또는 배포 실패로 일반화하지 않음. |

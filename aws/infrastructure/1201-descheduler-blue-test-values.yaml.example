@@ -1,0 +1,53 @@
+kind: CronJob
+
+fullnameOverride: smoke-descheduler
+
+schedule: "*/5 * * * *"
+
+suspend: true
+
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+
+cmdOptions:
+  v: 4
+  dry-run: true
+
+deschedulerPolicy:
+  maxNoOfPodsToEvictTotal: 1
+  maxNoOfPodsToEvictPerNode: 1
+  maxNoOfPodsToEvictPerNamespace: 1
+
+  profiles:
+    - name: smoke-notice-rebalance
+
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            nodeFit: true
+            minReplicas: 2
+            podProtections:
+              defaultDisabled: []
+              extraEnabled: []
+
+        - name: RemovePodsViolatingTopologySpreadConstraint
+          args:
+            namespaces:
+              include:
+                - notice
+            labelSelector:
+              matchLabels:
+                app: notice
+              matchExpressions:
+                - key: slot
+                  operator: In
+                  values:
+                    - blue
+            constraints:
+              - DoNotSchedule
+            topologyBalanceNodeFit: true
+
+      plugins:
+        balance:
+          enabled:
+            - RemovePodsViolatingTopologySpreadConstraint

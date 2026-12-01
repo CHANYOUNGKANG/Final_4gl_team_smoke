@@ -14,16 +14,30 @@
 
 ## 최신 현황 — 2026-12-01 DAY 4
 
-[작업일지](WORKLOG.md) · [HTTPS·워커·Descheduler 상세](operations/1201-https-worker-descheduler.md) · [294건 요청 원문](verification/1201-worker-https.csv)
+[작업일지](WORKLOG.md) · [DAY4 전체 경과](operations/1201-https-worker-descheduler.md) · [HTTPS·권한](infrastructure/1201-https-and-rbac.md) · [워커·Descheduler 상세](operations/1201-worker-and-descheduler.md) · [원본·시각 색인](verification/1201-source-index.md)
 
-| 항목 | 확인 결과 | 남은 검증 |
+| 항목 | 확인한 결과 | 남은 범위 |
 | --- | --- | --- |
-| HTTPS | Cloudflare/Route 53 위임, ACM ISSUED, 80→443 301, HTTPS200, 팀 Jenkins VERIFY 성공 | HTTPS 실제 신규 전환/자동 복귀 |
-| 워커 | drain 후 ASG 교체 유도, 신규 Ready·기존 제거, 2AZ/Healthy2, 294/294 HTTP200 | 시작 마커 기준 38초/95초 확인, 비예고 장애와 구분 |
-| Descheduler/PDB | chart 0.37.0, Green/Blue 각각 1개 퇴거, 최신 2/2·2AZ, 5분 예약 | CI/CD lock·suspend 복원 자동화 |
-| 권한 | 가상 RBAC 허용7/7 차단3/3, IAM 443 allowed/80 implicitDeny(지역 context 누락) | 실제 역할·지역 context 재검증, 임시 IAM 회수 |
+| HTTPS | ACM 발급, HTTP 301 → HTTPS 200, OpenSSL 호스트명/인증서 검증 0, 팀 Ansible/Jenkins VERIFY 성공 | 현재 HTTPS 443 실제 전환·자동 복귀 |
+| 워커 교체 | 사전에 앱을 비운 노드를 ASG Unhealthy로 교체. 시작 마커 기준 신규 Ready 38초·기존 노드 목록 제외 95초, HTTPS 294/294 | CSV는 기존 노드 목록 제외 10초 전에 종료. 비예고 활성 앱 노드 손실·전체 구간 무중단과 구분 |
+| PDB·Descheduler | chart 0.37.0, Green/Blue 수동 시험 각 1개 eviction, 후속 각 2/2·슬롯별 2AZ, PDB 1, 5분 예약 | 최종 values 전문, CI/CD 공유 lock·suspend 복원 연동 |
+| 권한·오류 | 그룹 impersonation 7/7·3/3, IAM 443 allowed 및 80 지역 context 누락; 오전 오류와 복구 경과 보존 | 실제 Ansible 주체·IAM 재검증, 임시 권한 회수·Metrics API |
 
-AWS4 실행 증빙 등록. 교체 시작 마커 12:38:32 KST → 신규 Ready 38초·기존 노드 제거 관측 95초 (원본 화면 및 노드 로그 대조). AWS2의 현재 HTTPS 전환·복귀 추가 검증 전까지 기존 점수 유지. 공식 진행률은 [Issue #1](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1) 기준. 과거 DAY3의 보류 항목은 당일 기록으로 보존한다.
+예약 게시 [PR #53](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/53)·[PR #54](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/54) 이후 **공식 AWS 7/8점(87.5%)**을 유지한다. AWS1=2, AWS2=1, AWS3=2, AWS4=2다. 이번 보완은 실제 캡처 14장·상세 원문·시험 조건을 연결하며 점수를 중복 가산하지 않는다. [판정 근거](../docs/progress/1201-aws-evidence-audit.md) · [최신 공식 집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1).
+
+### DAY4 대표 화면
+
+![HTTP 301·HTTPS 200와 TLS 검증](evidence/1201-alb-https-redirect-tls-masked.png)
+
+![후속 두 AZ 분산·PDB·HTTPS 확인](evidence/1201-final-topology-pdb-https-masked.png)
+
+실제 원본에서 민감정보를 제거한 **신규 14장**을 추가했다. 이전 AWS 28장은 보존해 총 42장이다. 전체 번호·목적·한계와 출처는 [WORKLOG](WORKLOG.md), [색인](verification/1201-source-index.md), [발표 후보](../docs/presentation/README.md)에 연결했다. 워커 교체와 이후 Descheduler 수동 시험·예약 조회는 서로 다른 검증 단계다.
+
+### 다음 작업 — DAY4 기준
+
+1. 실제 Ansible 주체의 RBAC와 IAM 지역 context를 재검증하고 CI/CD 공유 lock·CronJob suspend 복원을 연결한다.
+2. HTTPS 443의 실제 버전 전환·자동 롤백을 연속 요청·버전 응답으로 확인한다.
+3. 최종 운영 values/RBAC 원문, 개인 임시 정책 회수, Metrics API·비용·FILE_BASE_URL·Redis 운영 인계를 보완한다.
 
 ## 이전 현황 — 2026-11-30 DAY 3
 
@@ -39,7 +53,7 @@ AWS4 실행 증빙 등록. 교체 시작 마커 12:38:32 KST → 신규 Ready 38
 | 비용 | 월 예산 $20, 실제 >$16 / 예상 >$20 / 실제 >$20. 11/25~30 Cost Explorer 표시 총 $34.15 | Budgets $0과 차이의 원인·조건 대조, 비용 경보 수신 미확인 |
 | Redis·권한 인계 | Redis7.1 단일 노드·TLS required. Ansible 임시 exec 권한 회수 뒤 지정 권한 no 확인 | CI/CD 후보 시험은 팀원 실적. 개인 IAM 임시 정책 회수·Terraform 역할 AdministratorAccess 정리 미확인 |
 
-**공식 main 진행률은 AWS 6/8점(75%)**이다. [PR #48](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/48)이 17:28 KST 병합됐고, main `32f5766`의 자동 집계에서 확인했다. AWS1=2, AWS2=1, AWS3=2, AWS4=1이며 이번 실제 캡처·상세 기록 보완은 점수를 추가로 올리지 않는다. [판정 근거](../docs/progress/1130-aws-evidence-audit.md) · [최신 공식 집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1).
+**DAY3 당시 공식 main 진행률은 AWS 6/8점(75%)**이었다. [PR #48](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/48)이 17:28 KST 병합됐고, main `32f5766`의 자동 집계에서 확인했다. AWS1=2, AWS2=1, AWS3=2, AWS4=1이며 이번 실제 캡처·상세 기록 보완은 점수를 추가로 올리지 않는다. [판정 근거](../docs/progress/1130-aws-evidence-audit.md) · [최신 공식 집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1).
 
 팀원 결과는 [실제 JSP 전환·복귀](../cicd/verification/1130-jsp-live-rollback.md), [전체 CI/CD 연쇄](../cicd/verification/1130-full-cicd-auto-release.md), [Redis 후보 OFF/ON·FALLBACK](../cicd/verification/1130-redis-live-candidate.md), [Slack 실제 수신](../server/verification/1130-slack-alert-check.md)을 연결한다. Blue 운영 유지·Green Redis ON 후보 상태이며 Redis 운영 전환·정식 성능 개선율은 미확인이다.
 

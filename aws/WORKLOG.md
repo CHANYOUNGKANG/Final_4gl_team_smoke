@@ -10,11 +10,64 @@
 
 ## 2026-12-01 — DAY 4 AWS HTTPS·워커 교체·Descheduler
 
-[상세 수행 및 근거](operations/1201-https-worker-descheduler.md) · [HTTPS 294건 원문 행](verification/1201-worker-https.csv) · [노드 관측](verification/1201-worker-nodes.log) · [Descheduler 실제 발췌](verification/1201-descheduler-excerpts.log)
+### 실제 AWS 작업과 이번 문서 보완
 
-Cloudflare 부모 DNS·Route 53 하위 위임 및 ACM/ALB HTTPS 연결, HTTP 301/HTTPS 200을 팀원의 직접 검증과 대조했다. 계획된 drain 후 ASG Unhealthy 지정으로 교체를 유도했다. 신규 워커 Ready(12:39:10), 기존 노드 제거 관측(12:40:07), 두 AZ Ready 및 최종 ASG Healthy2, 업무 앱 2/2를 확인했다. 첨부 CSV 294/294 HTTP200, 실패0(12:37:20~12:39:57 KST). 추가 화면 대조에서 교체 시작 마커 12:38:32 KST → 신규 Ready 38초·기존 노드 제거 관측 95초 (원본 화면 및 노드 로그 대조)을 확인했다. Descheduler chart 0.37.0 Green/Blue 각각 1개 실제 퇴거 후 최신 회수 결과 두 AZ 균등 분산, PDB 각 허용 중단1 및 5분 CronJob. 17:00 권한 검사는 가상 RBAC 주체와 IAM simulator 결과이며 실 역할 확인이 별도다. [팀 Jenkins HTTPS VERIFY](../cicd/verification/1201-https-handoff.md)는 신규 배포/전환이 아니다.
+작업일은 **2026-12-01 KST**다. 프로젝트 당일 사용자 대화와 실제 첨부 텍스트 9개·캡처를 대조했다. 예약 작업 [PR #53](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/53)(17:19 KST)·[PR #54](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/54)(17:22 KST)의 기존 결과에 실제 마스킹 캡처 14장, Blue 시험 values 전문과 상세 명령·오류 경과를 통합한다. 당시 이미지 미게시 제한은 이번 원본 확보로 해소했다. 이번 게시 작업 자체는 AWS 인프라 구축·명령 재실행이 아니다.
 
-AWS4 실행 근거를 등록하며 AWS2 HTTPS 실제 전환/복귀는 대기한다. 기존 AWS1·3 유지. 이번 문서화에서 AWS 인프라 변경 없음. 실제 화면은 열람했으나 승인된 원본 바이트 반출 경로가 없어 이미지 게시가 불가하다. 최종 운영 정책 YAML 및 실 역할 검증은 추가 보완 대상이다.
+[전체 경과](operations/1201-https-worker-descheduler.md) · [HTTPS·접근 권한](infrastructure/1201-https-and-rbac.md) · [워커·Descheduler 실제 순서](operations/1201-worker-and-descheduler.md) · [출처·시각·수집 범위](verification/1201-source-index.md).
+
+### 목적·기술·환경과 확인 결과
+
+공개 Notice의 TLS 경로, 워커 교체 중 서비스 관찰, 새 AZ의 앱 재분산을 확인했다. DNS/ACM/ALB는 HTTPS 진입점을, ASG/EKS는 워커 용량 복구를, Descheduler와 PDB는 제한된 자발적 eviction으로 앱 재분산을 담당한다. [공용 아키텍처](../docs/architecture/README.md)와 [IP·통신 설계](../docs/architecture/ip-plan.md)를 따르며 임의 인프라·버전 변경은 하지 않았다.
+
+실제 사용자 실행 위치는 관리 EC2의 `ec2-user`, 리전 `ap-northeast-2`, 워커 AZ `2a/2c`, kubelet `v1.37.1-eks-9adbfea`, 앱 namespace `notice`, Descheduler chart/image `0.37.0`다. 같은 자료에 없는 다른 도구 버전은 추정하지 않는다. Jenkins `ubuntu`의 조사와 팀원 `ansadmin`/Jenkins VERIFY는 실행 주체를 분리했다.
+
+| 작업 | 실제 확인 결과 | 근거·한계 |
+| --- | --- | --- |
+| DNS·TLS | Cloudflare 부모/Route 53 하위 위임, ACM 발급; HTTP 301 → HTTPS 200, OpenSSL 0 | [상세](infrastructure/1201-https-and-rbac.md). 설정 입력 화면만으로 저장 성공을 확정하지 않음 |
+| 워커 교체 | START_TIME 12:38:32 → 신규 Ready 12:39:10(38초) → 기존 목록 제외 12:40:07(95초), 후속 2AZ Ready·ASG Healthy 2 | 사전 drain, 대상 앱 Pod 없음. 시작 마커와 5초 조회 관측값이며 정확한 API 수락·EC2 종료·서비스 RTO가 아님 |
+| 요청 표본 | 12:37:20~12:39:57 `/health` 147 + `/notices` 147, 모두 200 | [기존 원문 CSV](verification/1201-worker-https.csv). 기존 NotReady 12:39:44 이후 26건도 200, 목록 제외 10초 전에 종료 |
+| PDB·재분산 | PDB 각 minAvailable 1. Green 14:37:32·Blue 14:45:45 실제 eviction 각 1개/API 201·Job Complete | [실제 로그](verification/1201-descheduler-excerpts.log). 중간 1/2를 보존하고 후속 2/2·슬롯별 2AZ 화면으로 갱신 |
+| 예약 운영 | Forbid, 5분, Asia/Seoul, suspend False, dry-run False; 조회된 성공 Job 06:00·06:05·06:15 UTC 각 0 eviction | 모든 5분 구간이나 워커 장애부터 예약 재분산까지 한 번에 검증한 것은 아님 |
+| 권한 인계 | 17:00:35 그룹 impersonation 7/7·3/3, IAM 443 allowed/80 implicitDeny·지역 context 누락 | 실제 Ansible 주체의 재검증·실제 listener 변경과 구분 |
+| 팀 CI/CD | 15:26 Ansible·15:42 Jenkins HTTPS VERIFY 성공, 각 슬롯 Ready 2/Healthy 2 | [팀원 직접 기록](../cicd/verification/1201-https-handoff.md). 우빈 개인 CI 구현 실적·실제 신규 전환/롤백으로 쓰지 않음 |
+
+### 원문 코드·명령과 오류 경과
+
+[노드 로그](verification/1201-worker-nodes.log)에 측정 전 Pod 목록·실제 curl 루프·노드 조회·집계·교체 직후 한 AZ 편중을 연결했다. [Descheduler 로그](verification/1201-descheduler-excerpts.log)는 초기 dry-run 0, protection 변경 후에도 0, Green/Blue 실제 퇴거, event broadcaster 경고, dry-run/suspend 복원 순서를 보존한다. [Green](infrastructure/1201-descheduler-green-test-values.yaml.example)·[Blue](infrastructure/1201-descheduler-blue-test-values.yaml.example) 시험 values는 `cat` 전문 각 53행이며 원래 구성 유지, [PDB](infrastructure/1201-notice-pdb.yaml)는 실제 캡처의 전체 전사다. 최종 운영 values·완전한 RBAC·Terraform 소스는 만들지 않았다.
+
+오전 로컬 POST 500은 의도한 결함 주입의 검출 성공이다. DescribeListeners의 ARN 누락, 기존 Green Pod 종료 Error와 대체 Pod Ready, Metrics API 조회 불가, drain 서버 dry-run의 emptyDir 차단을 각각 남겼다. 11:01:34 사용자 메시지에서 `--delete-emptydir-data` 후 실제 drain·SchedulingDisabled·재배치 결과를 회수했으나 전체 성공 로그는 없다. emptyDir 차단을 EFS 자격증명 오류로 바꾸지 않는다. [오전 원문 조사](verification/1201-morning-inspection.log)와 [상세 오류표](operations/1201-worker-and-descheduler.md)를 참고한다.
+
+### 실제 캡처 14장 — 번호·목적·확인점
+
+관리 IP·계정·리소스 식별자·세션 쿠키를 불투명하게 제거한 실제 사본이다. 업로드 시각·원본 이름은 [색인](verification/1201-source-index.md)에 분리했다. 이전 AWS 28장을 보존하며 신규 14장을 추가한다.
+
+| 번호 | 실제 화면 | 확인점·증명 범위 |
+| --- | --- | --- |
+| 1 | [ACM 인증서 발급됨, RSA 2048](evidence/1201-acm-issued-masked.png) | 갱신 화면 2026-12-01 11:55:13 KST. 당시 사용 중 아니요. 이 화면만으로 ALB 연결은 입증하지 않음. |
+| 2 | [HTTP 301 → HTTPS 200, OpenSSL 호스트명 및 인증서 검증 성공](evidence/1201-alb-https-redirect-tls-masked.png) | 2026-12-01 03:15:54–03:16:07 UTC HTTP 헤더. Verify return code: 0 (ok). 단일 시점 결과. |
+| 3 | [ASG Unhealthy 교체 요청 수락](evidence/1201-asg-replacement-request-masked.png) | START_TIME 2026-12-01T03:38:32Z. 사전 cordon 후 Unhealthy를 지정한 통제 실험이며 자연 장애가 아님. |
+| 4 | [교체 신규 노드 NotReady → Ready 시각](evidence/1201-worker-new-node-ready-masked.png) | 03:38:59/03:39:05 NotReady, 03:39:10Z Ready. 명령 직전 START_TIME 03:38:32Z와 비교하면 38초. 기존 노드 행도 보존. |
+| 5 | [교체 후 노드 2 Ready, Blue/Green 2/2, HTTPS 엔드포인트 200](evidence/1201-worker-final-ready-https-masked.png) | 03:47:04Z 두 경로 헤더. 쿠키와 실제 관리 주소를 제거. |
+| 6 | [ASG Desired 2, 2a/2c 각각 InService/Healthy](evidence/1201-asg-two-healthy-masked.png) | 화면 내 자체 시각이 없어 95초 계산의 단독 근거로 사용하지 않음. |
+| 7 | [PDB 두 개 원문 YAML, server dry-run, 실제 생성 및 조회](evidence/1201-pdb-created-masked.png) | 각 슬롯 minAvailable 1, allowedDisruptions 1. Descheduler 설치 증거는 이 화면에 없음. |
+| 8 | [성공 예약 Job 세 개에서 totalEvicted=0/evictionRequests=0](evidence/1201-descheduler-three-runs-masked.png) | 06:00, 06:05, 06:15 UTC 로그. 연속 세 번 5분 간격 실행으로 표현하지 않음. |
+| 9 | [슬롯별 두 AZ 분산, Blue/Green 각 2/2, PDB와 HTTPS 200](evidence/1201-final-topology-pdb-https-masked.png) | 각 슬롯 두 Pod의 ZONE/READY, PDB minAvailable 1/allowedDisruptions 1. 운영 전체 기간 무중단 의미는 아님. |
+| 10 | [Descheduler CronJob 운영 설정 조회](evidence/1201-descheduler-schedule-masked.png) | Forbid, --dry-run=false, */5 * * * *, Asia/Seoul, suspend False, ACTIVE 0. |
+| 11 | [Blue/Green 대상 그룹 각각 target 두 개 healthy](evidence/1201-final-target-groups-healthy-masked.png) | 실제 Target IP를 마스킹. 조회 시점의 상태이며 장기 가용성은 보장하지 않음. |
+| 12 | [Green/Blue 분산 복구 테스트에서 실제 Pod 퇴거 각 1개](evidence/1201-descheduler-blue-green-evictions-masked.png) | Green 05:37:32Z, Blue 05:45:45Z, RemovePodsViolatingTopologySpreadConstraint, totalEvicted=1. 예약 정상 실행 무퇴거 결과와 구분. |
+| 13 | [drain server dry-run이 EFS CSI emptyDir 때문에 차단됨](evidence/1201-drain-dry-run-blocked-masked.png) | 실제 drain 성공이 아님. --delete-emptydir-data가 필요하다는 오류만 관찰. 명령은 --dry-run=server. |
+| 14 | [로컬 결함 주입 HTTP 500을 검사기가 감지](evidence/1201-local-fault-injection-detected-masked.png) | 루프백 테스트의 CHECKER_EXIT_CODE=1, EXPECTED FAILURE DETECTED. 실제 운영 서비스 장애 또는 배포 실패로 일반화하지 않음. |
+
+![2. HTTP 301·HTTPS 200와 TLS 검증](evidence/1201-alb-https-redirect-tls-masked.png)
+
+![9. 최종 슬롯별 두 AZ 분산과 PDB·HTTPS](evidence/1201-final-topology-pdb-https-masked.png)
+
+### 진행률·미완료·다음 작업
+
+공식 AWS는 **7/8(87.5%)**, AWS1=2·AWS2=1·AWS3=2·AWS4=2다. AWS4 실행 근거는 PR53/54에서 이미 등록했으며 이번 추가 캡처로 중복 가산하지 않는다. 현재 443 전환·복귀 실행 전인 AWS2는 1점 유지. [DAY4 판정과 근거](../docs/progress/1201-aws-evidence-audit.md).
+
+실제 Ansible 역할 권한·IAM 지역 context 재검사 → CI/CD 공유 lock·suspend 상태 복원 → HTTPS 443 실제 전환/자동 복귀 순서로 인계한다. 최종 운영 values/RBAC 전문, Metrics API, 개인 임시 권한 회수, 비용 조건 대조·수신, FILE_BASE_URL·Redis 운영 전환도 남아 있다. 이미 확보한 CSV·시험 values·14장 캡처를 사용자에게 다시 요청하지 않는다. [기존 인계 Issue #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11) · [알림 설계 Issue #45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45).
 
 ---
 
