@@ -7,6 +7,40 @@ m=importlib.util.module_from_spec(s); s.loader.exec_module(m)
 class Tests(unittest.TestCase):
     def actions(self):
         return [{"Type":"forward","ForwardConfig":{"TargetGroups":[{"TargetGroupArn":"b","Weight":0},{"TargetGroupArn":"g","Weight":100}]}}]
+    def listeners(self):
+        return [{"Port":80,"Protocol":"HTTP","DefaultActions":[{"Type":"redirect",
+                 "RedirectConfig":{"Protocol":"HTTPS","Port":"443","StatusCode":"HTTP_301",
+                 "Host":"#{host}","Path":"/#{path}","Query":"#{query}"}}]},
+                {"Port":443,"Protocol":"HTTPS","ListenerArn":"https","DefaultActions":self.actions()}]
+    def test_https_listener_selection(self):
+        self.assertEqual(m.select_https_listener(self.listeners())["ListenerArn"],"https")
+        self.assertEqual(m.select_https_listener(list(reversed(self.listeners())))["ListenerArn"],"https")
+    def test_reject_unsafe_listener(self):
+        a=self.listeners()
+        a[0]["DefaultActions"][0]["RedirectConfig"]["Port"]="80"
+        with self.assertRaises(ValueError): m.select_https_listener(a)
+        with self.assertRaises(ValueError): m.select_https_listener(self.listeners()[:1])
+    def test_verified_https_transport(self):
+        with patch.object(m.http.client,"HTTPSConnection") as c:
+            m.request(m.PUBLIC_HOST,443,"/health")
+            ctx=c.call_args.kwargs["context"]
+            self.assertTrue(ctx.check_hostname)
+            self.assertEqual(ctx.verify_mode,m.ssl.CERT_REQUIRED)
+        with self.assertRaises(ValueError): m.request("other.example",443,"/health")
+        with self.assertRaises(ValueError): m.request(m.PUBLIC_HOST,80,"/health")
+        with patch.object(m.http.client,"HTTPConnection") as c:
+            m.request("127.0.0.1",12345,"/health")
+            c.assert_called_once_with("127.0.0.1",12345,timeout=5)
+    def test_verify_no_release(self):
+        from unittest.mock import Mock
+        e=Mock()
+        e.active="blue";e.candidate="green";e.host=m.PUBLIC_HOST
+        e.slot.side_effect=[({},("blue","1234567")),({},("green","7654321"))]
+        with patch.object(m,"Environment",return_value=e),patch.object(m,"check_http"),patch.object(m,"release") as release,patch.object(m.sys,"argv",["release","VERIFY"]):
+            m.main()
+            release.assert_not_called()
+            e.modify.assert_not_called()
+            e.update_candidate.assert_not_called()
     def test_both_directions(self):
         groups={"blue":"b","green":"g"}
         a=self.actions()

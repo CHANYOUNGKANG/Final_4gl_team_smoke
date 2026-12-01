@@ -76,3 +76,39 @@
 ## 11/30 12:58 전체 자동 연쇄 성공
 
 [실측 근거](../../cicd/verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+
+## Redis 장애 대응 발표 근거 (11/30)
+- [정제 실행 결과](../../cicd/verification/1130-redis-live-candidate.md) · [실측 요약 도식](../../cicd/evidence/1130-redis-results-summary.svg): 실제 EKS 후보 100건 HIT/실패0, 격리 연결 오류에도 RDS Fallback HTTP200 4/4, 별도 정상 설정 HIT 4/4. 기존 운영 슬롯/ALB 유지. 실제 Redis 전체 장애 또는 동일 프로세스 복구로 표현하지 않으며 정식 성능 개선율은 추후 동등 조건 실측으로 제시.
+
+### Redis 실제 마스킹 캡처
+- [1130-01-elasticache-masked.png](../../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png) — ElastiCache 7.1.0 단일 노드 Available, TLS 및 저장 암호화.
+- [1130-02-redis-commands-masked.png](../../cicd/evidence/2026-11-30/redis/1130-02-redis-commands-masked.png) — TLS/AUTH PONG, SET·GET·TTL52·DEL1·GET nil 및 임시 Pod 삭제.
+- [1130-03-secret-patch-masked.png](../../cicd/evidence/2026-11-30/redis/1130-03-secret-patch-masked.png) — Kubernetes Redis Secret patch 성공.
+- [1130-04-secret-pong-masked.png](../../cicd/evidence/2026-11-30/redis/1130-04-secret-pong-masked.png) — Secret 주입 Pod PONG 및 삭제.
+- [1130-05-baseline-masked.png](../../cicd/evidence/2026-11-30/redis/1130-05-baseline-masked.png) — Redis OFF 후보 8/8 HTTP200 및 Blue unchanged.
+- [1130-06-redis-hit-masked.png](../../cicd/evidence/2026-11-30/redis/1130-06-redis-hit-masked.png) — 실제 Green ON 8/8 HIT 및 Blue unchanged.
+- [1130-07-benchmark-masked.png](../../cicd/evidence/2026-11-30/redis/1130-07-benchmark-masked.png) — 100/100 HIT 평균15.61ms P95 51.46ms.
+- [1130-08-fallback-recovery-masked.png](../../cicd/evidence/2026-11-30/redis/1130-08-fallback-recovery-masked.png) — 격리 FALLBACK 4/4, 별도 정상 HIT 4/4, 임시 Pod 삭제 및 기존 배포 유지.
+- [1130-09-target-draining-masked.png](../../cicd/evidence/2026-11-30/redis/1130-09-target-draining-masked.png) — ALB 기존 Target draining 2개, 신규 healthy 2개.
+
+## 11/30 DAY3 AWS 발표 후보 — 실제 캡처9장 보완
+
+담당: 이우빈. 최초 PR #48의 화면 전사에 실제 원본을 확인·마스킹한9장을 보완했다. 전체 출처와 업로드 시각은 [증빙 색인](../../aws/verification/1130-day3-evidence.md), 번호별 목적·한계는 [WORKLOG](../../aws/WORKLOG.md)에 있다. 캡처 업로드 시각을 실제 실행 시각으로 대신 쓰지 않는다.
+
+| 번호 | 실제 화면·발표 후보 | 설명·증명 범위 |
+| --- | --- | --- |
+| 1 | [경보 7개 OK](../../aws/evidence/1130-cloudwatch-seven-alarms-masked.png) | 최신 저장된 경보 상태를 확인한다. 실제 장애 유발이나 모든 임계치 시험 완료를 증명하지 않는다. |
+| 2 | [ASG 정상 용량](../../aws/evidence/1130-asg-two-healthy-instances-masked.png) | Min2/Max3/Desired2와 인스턴스2개 InService·Healthy를 보여 준다. 장애 뒤 교체 과정은 별도다. |
+| 3 | [CloudWatch 대시보드](../../aws/evidence/1130-cloudwatch-dashboard-masked.png) | 11위젯과 경보·용량·RDS 지표를 보여 준다. 5xx의 데이터 없음 표시를 0건으로 바꾸지 않는다. |
+| 4 | [비공개 S3와 CloudFront 배포 경로](../../aws/evidence/1130-cloudfront-s3-access-and-hash-masked.png) | S3 직접403, CloudFront HTTPS200·189525bytes·해시 일치를 확인한다. ALB HTTPS 완료와 구분한다. |
+| 5 | [신규 파일 예약 동기화](../../aws/evidence/1130-s3-scheduled-sync-masked.png) | 24초 관측·SHA 일치와 시험 뒤 CronJob 정지를 함께 보여 준다. 상시 운영 재개를 증명하지 않는다. |
+| 6 | [월 예산 알림 조건](../../aws/evidence/1130-budget-alert-thresholds-masked.png) | 실제 >$16, 예상 >$20, 실제 >$20의 저장된 조건을 보여 준다. 비용 경보 실제 수신은 별도다. |
+| 7 | [실제 비용 보고서](../../aws/evidence/1130-cost-explorer-usage-masked.png) | 11/25~30 표시 총 $34.15·일평균 $5.69·16서비스를 확인한다. 적용 필터1개 종류·선택값과 최종 청구액은 미확인이다. |
+| 8 | [RDS PITR Available 관측](../../aws/evidence/1130-rds-restore-duration-masked.png) | 12:42:28~12:55:03 KST의 12분35초를 확인한다. 복원 요청 제출 시각 또는 전체 서비스 RTO와 구분한다. |
+| 9 | [S3 버전 복구 무결성](../../aws/evidence/1130-s3-version-recovery-masked.png) | 삭제 마커 제거 뒤 SHA 일치·cmp 성공을 확인한다. 전체 버킷 복구나 복구 시간 시험은 아니다. |
+
+기존 [Slack ALARM·OK](../../server/evidence/2026-11-30/1130-08-slack-cloudwatch-alarm-ok-masked.png)와 [Redis 구성](../../cicd/evidence/2026-11-30/redis/1130-01-elasticache-masked.png)은 중복 저장하지 않고 연결한다. 강찬영의 Redis·배포 시험, 이준호의 SNS/Amazon Q 구성·수신 결과는 팀 공동 연동 성과로 구분한다. 실제 워커 장애 복구, ALB HTTPS, 비용 경보 수신과 Redis 운영 전환은 완료 성과로 제시하지 않는다.
+
+## DAY4 AWS 발표 후보 (12/01)
+
+[실제 요청 294건](../../aws/verification/1201-worker-https.csv) · [노드 교체 시각](../../aws/verification/1201-worker-nodes.log) · [Descheduler 퇴거 발췌](../../aws/verification/1201-descheduler-excerpts.log) · [상세 범위](../../aws/operations/1201-https-worker-descheduler.md). 계획 drain 후 ASG 교체와 표본 내 실패0, 각 슬롯 1개 퇴거와 균등 분산을 설명한다. 38/95초는 보고값; 새 캡처 파일 게시 전 원본 화면의 대체 생성은 하지 않는다.

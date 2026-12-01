@@ -1,8 +1,11 @@
 #!/bin/bash
-# smoke-backup.sh 실행 후 결과를 메일로 알림 (Ansible 배포)
+# smoke-backup.sh 실행 후 결과를 슬랙으로 알림 (Ansible 배포)
+# 메일(smoke@smoke.local)은 문의 전용, 운영 알림은 슬랙 #smoke-alerts
+# 웹훅 주소는 저장소에 두지 않는다 → data 서버 /root/.slack_webhook (root 600) 에만 보관
+#   만드는 방법: server/configuration/slack/README.md
+# 11/30 mgmt ~/ansible/templates/smoke-backup-notify.sh.j2 에 적용·배포한 내용과 같다.
 export LANG=C.UTF-8
-MAIL_TO="{{ backup_mail_to }}"
-MAIL_HOST="{{ mail_relay_host }}"
+HOOK_FILE=/root/.slack_webhook
 HOST=$(hostname -s)
 START=$(date '+%F %T')
 OUT=$(mktemp)
@@ -11,18 +14,29 @@ OUT=$(mktemp)
 RC=$?
 [ $RC -eq 0 ] && STATUS="성공" || STATUS="실패(rc=$RC)"
 LATEST=$(ls -1d /backup/2* 2>/dev/null | tail -1)
+SIZE=$(du -sh "$LATEST" 2>/dev/null | cut -f1)
+END=$(date '+%F %T')
 
-{
-  echo "서버: $HOST"
-  echo "시작: $START / 종료: $(date '+%F %T')"
-  echo "결과: $STATUS"
-  echo "백업 폴더: ${LATEST:-없음}"
-  [ -n "$LATEST" ] && du -sh "$LATEST" && ls -l "$LATEST"
-  echo; echo "--- 실행 로그 마지막 20줄 ---"
-  tail -20 "$OUT"
-} | mail -S ttycharset=utf-8 -S sendcharsets=utf-8 \
-         -S mta="smtp://$MAIL_HOST:25" \
-         -r "backup@smoke.local" -s "[백업] $HOST $STATUS" "$MAIL_TO"
+# 서버 로그에도 남김 (rsyslog로 mgmt에 모임)
+logger -t smoke-backup "$HOST $STATUS ${LATEST:-없음} ${SIZE:-0}"
+
+# 슬랙 메시지
+TEXT="[백업] $HOST $STATUS
+시간: $START ~ $END
+폴더: ${LATEST:-없음} (${SIZE:-0})"
+if [ $RC -ne 0 ]; then
+  TEXT="$TEXT
+실행 로그 마지막 10줄:
+\`\`\`$(tail -10 "$OUT")\`\`\`"
+fi
+
+if [ -s "$HOOK_FILE" ]; then
+  jq -n --arg t "$TEXT" '{text:$t}' | \
+    curl -sS -m 10 -H "Content-Type: application/json" -d @- "$(cat "$HOOK_FILE")" >/dev/null \
+    || logger -t smoke-backup "슬랙 전송 실패"
+else
+  logger -t smoke-backup "웹훅 파일 없음: $HOOK_FILE"
+fi
 
 rm -f "$OUT"
 exit $RC

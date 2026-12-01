@@ -28,29 +28,28 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
-| [`a7c4944`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/a7c49448d968627c8568b6cb6447a40d0f6c52e4) Merge pull request #44 from CHANYOUNGKANG/cicd/redis-measurement | CHANYOUNGKANG | 11/30 17:01 |
-| [`0bc4c2e`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/0bc4c2ec164390036c61f61beab2165818e781e2) cicd: record Redis baseline and add guarded candidate benchmark | CHANYOUNGKANG | 11/30 17:00 |
-| [`4b4aaa8`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/4b4aaa89225d92f6046bb8c6456c37491c0a3d59) Merge pull request #42 from CHANYOUNGKANG/server/redis-cache-fallback-… | CHANYOUNGKANG | 11/30 16:44 |
-| [`e5a0ed2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/e5a0ed2adbf3548afe6539ad610fd60d0000923a) Merge latest main into Redis cache review branch; retain candidate too… | CHANYOUNGKANG | 11/30 16:29 |
+| [`a5c76cc`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/a5c76cc81082c2aff4f394ed7907d8d8b9b1bee2) docs(cicd): add December 1 worklog and handoff evidence | CHANYOUNGKANG | 12/1 16:01 |
+| [`b76a363`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/b76a3636cc8b64e933f3f66e5502e125dfd2f868) docs(cicd): record DAY4 HTTPS handoff and verified Jenkins results | CHANYOUNGKANG | 12/1 16:01 |
+| [`2e5db77`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/2e5db77102323d832a47928c39f0cd2aa88f6b2e) CI/CD: HTTPS 443 인계 및 읽기 전용 검증 모드 (#52) | CHANYOUNGKANG | 12/1 15:38 |
 
-**열린 이슈·PR**　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
+**열린 이슈·PR**　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
-**작업 브랜치 41개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
+**작업 브랜치 47개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/jsp-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/jsp-release-integration)　[`cicd/notice-cd-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/notice-cd-integration)
 
-<sub>11/30 17:01 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>12/1 16:01 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
 <summary><b>점수표 텍스트로 보기</b> · 산정 기준과 근거 파일</summary>
 
 <!-- smoke-progress:start -->
-**전체 구축 진행률 65.6%**　·　21/32점
+**전체 구축 진행률 68.8%**　·　22/32점
 
 | 파트 | 점수 | 진행률 |
 | --- | ---: | ---: |
 | 강민서 · 네트워크 | 1/8 | 12.5% |
 | 이준호 · 서버 | 7/8 | 87.5% |
-| 이우빈 · AWS | 5/8 | 62.5% |
+| 이우빈 · AWS | 6/8 | 75.0% |
 | 강찬영 · CI/CD | 8/8 | 100.0% |
 <!-- smoke-progress:end -->
 
@@ -61,6 +60,21 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 ## 프로젝트 관리 · 검증 및 다음 작업
 
 <!-- smoke-management:start -->
+**DAY3 최종 대조 · 2026-12-01** — [11/30 일지](docs/daily/1130.md). 공식 점수는 위 자동 패널 기준. 아래 DAY2 및 오전 기록은 당시 이력으로 보존한다.
+
+| 담당 | DAY3 확인 결과 | 남은 검증 |
+| --- | --- | --- |
+| 강민서 · 네트워크 | 기존 VLAN/라우팅 근거 유지 | #26 미병합, 신규 실측 미확인; #45에 네트워크 제외·3인 체제 보고, 공식 범위 변경 합의 확인 필요 |
+| 이준호 · 서버 | 백업 Slack, Grafana CPU·메모리·exporter 장애/복구, AWS 경보 수신 | 예약 백업·실패 알림·디스크, SRV4 인수 기준 합의 |
+| 이우빈 · AWS | CloudFront/OAC, 예약 동기화24초, RDS PITR Available12분35초, S3 버전 복구, 경보7·대시보드11·ASG Healthy2 | HTTPS/ACM, 실제 워커 교체, 비용 경보, CronJob 운영 재개, 임시 권한 회수 |
+| 강찬영 · CI/CD | 실제 JSP 자동 CI→후보 배포→ALB 전환, 자동 복귀, Slack, Redis 후보 HIT/Fallback | Redis 정식 비교·운영 전환, HTTPS 대응, 워커 시험 협업, 시험 데이터 정리 |
+
+- [실제 JSP 자동 연쇄](cicd/verification/1130-full-cicd-auto-release.md): CI #25→신규 Blue→전환21.97초, HTTP148/148, 하위 잡6분57초. [합성 실패 롤백](cicd/verification/1130-jsp-live-rollback.md): 전환21.69초·복귀23.93초, HTTP262/262. 별도 시험 합계410/410이며 전체 무중단 보장은 아님.
+- [Redis 후보](cicd/verification/1130-redis-live-candidate.md): CI #28 JUnit16/16, OFF/ON 각8/8, ON100/100 HIT 평균15.61ms·P95 51.46ms, 격리 Fallback4/4. 운영 Blue 유지, 정식 비교 및 전환 미완료.
+- [AWS 증빙](aws/verification/1130-day3-evidence.md) 및 [서버 Slack](server/verification/1130-slack-alert-check.md): 강제 ALARM/OK 수신은 실제 장애와 구분. Cost Explorer $34.15와 Budgets $0 불일치 원인 미확정. RDS 복원 시간은 전체 서비스 RTO 아님.
+- PR #34–40, #42–44, #46–49 병합 확인; #41·#26 열림, #23·#25 Draft 열림. #49는 #48 실적의 증빙 보완으로 중복 가산하지 않음. [#45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45) Slack/네트워크 범위 합의 대기; 기존 공식 산정 기준 유지. TGW 채택 미확인.
+- 다음 우선순위: 12/01 Redis 비교·워커 장애 실측·예약 백업 확인·#45 합의, 12/03 기존 네트워크 WBS 목표, 12/05 AWS/CI/CD 연동, 12/07 통합 검증, 12/07~09 발표(정확한 날짜 미확인).
+
 **DAY3 12:43 실측 업데이트** — [실제 JSP 자동 전환·복귀](cicd/verification/1130-jsp-live-rollback.md) · [DAY3 일지](docs/daily/1130.md). 12:43 실제 JSP Jenkins ROLLBACK_TEST SUCCESS: Green→Blue 21.69초, 합성 실패→Green 자동 복귀 23.93초, HTTP 262/262(실패0), CSV·로그 아카이브, Slack 발송 성공. CICD4 실행 근거 등록. 전체 Git→CI→DEPLOY_SWITCH 자동 호출 및 신규 후보 배포 실측은 별도; 워커 장애·HTTPS·테스트 데이터 정리 미확인. 아래는 앞선 시점의 기록.
 
 **DAY3 오전 업데이트 · 2026-11-30** — [일일 기록](docs/daily/1130.md) · [실제 JSP CI #18](cicd/verification/1130-notice-ci-build-18-auto.log) · [Green 기능 검증/AWS 인계](cicd/verification/1130-green-functional-check.md). 실제 JSP SCM 자동 빌드/ECR, Green 2 Pod health·TG·RDS/EFS·교차 Pod CRUD 및 기존 첨부 확인 기록, Slack #34 병합 완료. AWS 예약 동기화 24초·CloudFront/OAC 성공 인계, CronJob 정지. 실제 양쪽 JSP 전환·복귀/신규 첨부/자동 CD 연쇄·도메인 HTTPS 미확인. DAY2 아래 기록은 당시 상태로 보존한다.

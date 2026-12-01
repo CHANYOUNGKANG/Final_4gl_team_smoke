@@ -1,0 +1,28 @@
+# 실제 첨부에서 선택한 출력; 전체 로그 아님. UTC.
+원본 첨부 붙여넣은 텍스트(1)(20261201-053824).txt
+LAST DEPLOYED: Tue Dec  1 05:37:02 2026
+STATUS: deployed
+REVISION: 4
+job.batch/smoke-descheduler-green-test condition met
+I1201 05:37:32.162166       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+I1201 05:37:32.162166       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+deployment.apps/notice-blue    2/2     2            2           4d4h
+deployment.apps/notice-green   1/2     2            1           4d4h
+LAST DEPLOYED: Tue Dec  1 05:38:01 2026
+STATUS: deployed
+REVISION: 5
+
+원본 첨부 붙여넣은 텍스트(1)(20261201-054631).txt
+deployment.apps/notice-blue    2/2     2            2           4d4h
+deployment.apps/notice-green   2/2     2            2           4d4h
+LAST DEPLOYED: Tue Dec  1 05:45:05 2026
+STATUS: deployed
+REVISION: 6
+job.batch/smoke-descheduler-blue-test condition met
+I1201 05:45:45.696156       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+I1201 05:45:45.696156       1 descheduler.go:252] "Number of evictions/requests" totalEvicted=1 evictionRequests=0
+deployment.apps/notice-blue    1/2     2            1           4d4h
+deployment.apps/notice-green   2/2     2            2           4d4h
+LAST DEPLOYED: Tue Dec  1 05:46:09 2026
+STATUS: deployed
+REVISION: 7

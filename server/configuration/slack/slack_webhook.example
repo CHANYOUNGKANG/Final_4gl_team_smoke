@@ -1,0 +1,2 @@
+# 가짜 값 — 실제 웹훅은 서버 /root/.slack_webhook (root 600) 에만 둔다
+https://hooks.slack.com/services/T000/B000/REPLACE_ME
