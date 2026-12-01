@@ -72,4 +72,8 @@ PR #53 병합 뒤 같은 12/1 첨부를 추가로 직접 열람했다. 기존 �
 
 **시각 계산:** 시작 마커 12:38:32 KST → 신규 Ready 최초 관측 12:39:10 = **38초**; → 기존 노드 제거 최초 관측 12:40:07 = **95초**. API 실제 요청 수락 타임스탬프가 아니라 사용자가 명령 직전에 출력한 시작 마커와 주기적 kubectl 관측값의 차이다. 요청 CSV 294/294는 12:37:20~12:39:57까지이며 기존 객체 제거 직후 10초 구간은 연속 표본이 없다. 최종 12:47 HTTPS 200/ASG2는 별도 확인.
 
-PDB 설정은 화면에 표시된 원문 전사이며 [Green 격리 시험 Helm values](../infrastructure/1201-descheduler-green-test-values.yaml)는 실제 텍스트 첨부 cat 결과를 그대로 저장했다. 이 파일은 예약 정지 및 dry-run 기본값을 가진 **당시 Green 단독 시험 파일**로, 실제 수동 퇴거 시험에서는 CLI override를 사용했다. 운영 최종 values 원문 전체로 오인하지 않는다.
+PDB 설정은 화면에 표시된 원문 전사이며 [Green 격리 시험 Helm values](../infrastructure/1201-descheduler-green-test-values.yaml.example)는 실제 텍스트 첨부 cat 결과를 그대로 저장했다. 이 파일은 예약 정지 및 dry-run 기본값을 가진 **당시 Green 단독 시험 파일**로, 실제 수동 퇴거 시험에서는 CLI override를 사용했다. 운영 최종 values 원문 전체로 오인하지 않는다.
+
+### 저장소 검사 보완
+
+PR #54 최초 설정 검사에서 kubeconform이 Helm values의 `kind: CronJob`을 독립 Kubernetes manifest로 오인하여 `missing 'apiVersion' key`를 반환했다. PDB 두 리소스는 유효 판정이었다. Helm values는 API manifest가 아니므로 내용은 그대로 보존하고 `.yaml.example`로 구분했다. 재현 시 로컬에서 원래 이름으로 복사하여 `helm template -f`를 수행하고 렌더링된 manifest를 검증한다. 공용 검사 규칙은 변경하지 않았다.
