@@ -41,8 +41,8 @@
   },
   "AWS2": {
     "implementation": {
-      "file": "aws/infrastructure/1127-console-configuration.md",
-      "observed": "부분 구현: 실제 콘솔의 HTTP:80 ALB 리스너 Blue100/Green0, 두 IP 대상 그룹 각각 Healthy2개와 정적 HTTP 응답 확인. 팀 CI/CD 전환·복귀는 공동 연동 결과로 구분. HTTPS 리스너·인증서·TLS 검증은 미확인이므로 완료 실행 점수는 등록하지 않음."
+      "file": "aws/operations/1201-https-worker-descheduler.md",
+      "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 Cloudflare/Route 53 위임·서울 ACM ISSUED, HTTP80→443 301, TLS HTTPS200 및 Ansible/Jenkins VERIFY 성공을 팀 직접 로그와 대조. 현재 443 신규 전환·자동 롤백은 미실행이므로 verification 미등록."
     }
   },
   "AWS3": {
@@ -74,7 +74,7 @@
     },
     "verification": {
       "file": "aws/operations/1201-https-worker-descheduler.md",
-      "observed": "12/1 drain 후 ASG Unhealthy 지정 교체 시험: 직접 첨부 CSV 294/294 HTTP200(12:37:20~12:39:57), 노드 로그 신규 Ready 12:39:10·기존 제거 관측 12:40:07, 두 AZ Ready 및 최종 ASG Desired2/InService Healthy2 화면 확인. 38초/95초는 팀 보고값으로 구분. 기존 CloudWatch 구현 근거 유지."
+      "observed": "12/1 계획 drain 후 ASG Unhealthy 지정 교체 시험. 실제 화면 START_TIME 12:38:32 KST 및 요청 수락, 직접 첨부 노드 로그 신규 Ready 12:39:10(38초), 기존 제거 12:40:07(95초); HTTPS CSV 294/294 HTTP200(12:37:20~12:39:57), 최종 두 AZ Ready, ASG Desired2/InService Healthy2 및 양 TG Healthy2. 시작 마커 기준 관측값, 전체 제거 후까지 연속 표본 아님. 기존 CloudWatch 구현 유지."
     }
   }
 }

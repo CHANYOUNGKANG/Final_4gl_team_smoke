@@ -23,7 +23,7 @@
 Cloudflare 부모 DNS → Route 53 notice 하위 영역 → ALB 443 ACM → Blue/Green IP TG → EKS :8080 → RDS/EFS. HTTP80은 301 redirect, 443 기본 전달만 배포 대상으로 인계. 루트 도메인과 notice 서비스 주소를 혼동해 DNS A 없음/curl60을 관찰한 팀원은 인증서 SAN과 올바른 서비스 주소를 대조하여 해결했다. 실제 TLS 검증은 팀 인계 문서 참조. CloudFront 파일 배포 주소와 ALB 서비스 TLS는 별도. 11/30 HTTP 전환·롤백은 이미 검증됐으나 12/1 HTTPS 신규 전환·자동 롤백은 아직 미실행이므로 AWS2 검증점수는 보수적으로 유지한다.
 
 ## 워커 교체 및 측정
-Cordon/drain → 업무 Pod를 남은 워커에 재배치 → 수동 Unhealthy 지정으로 ASG 교체 유도 → 신규 노드 Ready → 기존 노드 제거 → 두 AZ 및 앱 복구 확인. 실제 비예고 장애와 달리 계획된 drain 후 강제 health 변경 시험이다. 직접 확보한 노드 표본의 최초 신규 Ready 12:39:10, 최초 기존 노드 없음 12:40:07; 팀 인계의 38초/95초는 담당자 보고이며 교체 요청 시작시각 원문을 이번에 확보하지 못해 별도로 구분한다. HTTP 표본은 12:37:20~12:39:57로 기존 노드 객체 제거 이후까지 포함하지 않는다. 최종 12:47경 HTTPS 200 및 ASG Healthy2 화면을 별도로 확인했다. 측정 구간 실패0은 전체 장애 무중단 보장이 아니다.
+Cordon/drain → 업무 Pod를 남은 워커에 재배치 → 수동 Unhealthy 지정으로 ASG 교체 유도 → 신규 노드 Ready → 기존 노드 제거 → 두 AZ 및 앱 복구 확인. 실제 비예고 장애와 달리 계획된 drain 후 강제 health 변경 시험이다. 직접 확보한 노드 표본의 최초 신규 Ready 12:39:10, 최초 기존 노드 없음 12:40:07; 추가 확인한 시작 마커 화면으로 38초/95초를 대조했다(아래 후속 대조). HTTP 표본은 12:37:20~12:39:57로 기존 노드 객체 제거 이후까지 포함하지 않는다. 최종 12:47경 HTTPS 200 및 ASG Healthy2 화면을 별도로 확인했다. 측정 구간 실패0은 전체 장애 무중단 보장이 아니다.
 실제 조회/측정 명령 발췌 (호스트 치환):
 ```bash
 kubectl get nodes -L topology.kubernetes.io/zone
@@ -50,4 +50,26 @@ NOTICE_DOMAIN은 환경에서 설정. 실제 원문 첨부 붙여넣은 텍스�
 17:00:35 RBAC 7 yes/3 no는 impersonation 검사이며 실 Ansible 역할의 직접 실행과 구분한다. 443 allowed/80 implicitDeny는 IAM simulation이며 80의 MissingContext를 해소해 재검사할 필요가 있다. 실제 listener 변경은 이 검증에서 하지 않았다. 개인 SecretAdmin 회수 및 Terraform AdministratorAccess 축소, 비용 기준 대조, FILE_BASE_URL, Redis 운영 전환, S3 동기화 운영 재개는 별도. GNS3-AWS VPN은 검토 단계. [인계 #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11) 및 [알림 설계 #45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45) 기존 유지.
 
 ## 발표 및 점수
-HTTPS 301→200 및 TLS, 294/294, 두 AZ Ready 및 ASG Healthy2, Descheduler 각 1개 퇴거 후 균등 분산을 발표 후보로 사용한다. 38초/95초는 시작시각 원문 확보 전 보고값으로 표시. AWS4는 기존 CloudWatch 구현 증빙과 직접 첨부의 연속 요청·노드 교체/복구 및 최종 ASG 화면을 함께 연결해 verification을 등록한다. AWS1·3 유지, AWS2는 HTTPS 신규 전환·복귀 전까지 유지. 공식 점수는 main 병합 후 자동 집계만 확정한다.
+HTTPS 301→200 및 TLS, 294/294, 두 AZ Ready 및 ASG Healthy2, Descheduler 각 1개 퇴거 후 균등 분산을 발표 후보로 사용한다. 38초/95초는 시작 마커와 주기적 노드 관측의 차이로 표시. AWS4는 기존 CloudWatch 구현 증빙과 직접 첨부의 연속 요청·노드 교체/복구 및 최종 ASG 화면을 함께 연결해 verification을 등록한다. AWS1·3 유지, AWS2는 HTTPS 신규 전환·복귀 전까지 유지. 공식 점수는 main 병합 후 자동 집계만 확정한다.
+
+## 원본 화면 후속 대조 — 시작 시각 및 PDB/예약 실행 보완
+
+PR #53 병합 뒤 같은 12/1 첨부를 추가로 직접 열람했다. 기존 기록의 '시작시각 미확보'는 아래 원문 확인으로 해소됐다. 이미지 원본은 프로젝트의 승인된 raw-byte materialization 경로가 없어 파일 업로드 불가; 화면의 실제 출력과 민감값 없는 명령만 전사한다.
+
+| 원본 이미지 (업로드 KST) | 실제 확인 |
+| --- | --- |
+| image(10).webp (12:43:43) | START_TIME=2026-12-01T03:38:32Z, aws autoscaling set-instance-health --instance-id "$OLD_ID" --health-status Unhealthy --region "$REGION" 실행 후 ASG REPLACEMENT REQUEST ACCEPTED |
+| image(20261201-034409).webp (12:44:07) | Desired2, 신규 AZ c Healthy/InService, 기존 AZ c Unhealthy/Terminating:Wait, 기존 AZ a Healthy/InService |
+| image(20261201-034538).png (12:45:35) | 03:38:59Z 신규 NotReady, 03:39:10Z Ready |
+| image(20261201-034718).png (12:47:16) | 노드 2 Ready, 양 슬롯 2/2, 03:47:04Z /health·/notices HTTP/2 200 (쿠키 제외) |
+| image(20261201-034732).webp (12:47:30) | Desired2, AZ a/c 각각 Healthy/InService |
+| image(20261201-052109).png (14:21:06) | PDB 양 슬롯 minAvailable1 및 ALLOWED DISRUPTIONS1, server dry-run·실제 created, Helm repo add/update 성공. [PDB 설정 원문 전사](../infrastructure/1201-notice-pdb.yaml) |
+| image(20261201-061805).png (15:18:03) | 예약 Job 06:00:01 / 06:05:01 / 06:15:01 UTC totalEvicted=0 (세 최근 성공 Job만, 모든 5분 구간 보장 아님) |
+| image(20261201-061857).png (15:18:54) | 두 AZ 각 Blue/Green1, 양 Deployment 2/2, 양 PDB 허용 중단1, /health·/notices 200 |
+| image(20261201-062215).png (15:22:12) | CronJob concurrency Forbid, --dry-run=false --v=4, Asia/Seoul 5분, suspend False, active0 |
+| image(20261201-062239).png (15:22:36) | 양 TG 각 2 healthy (실제 대상 IP 제외) |
+| image(20261201-062329).png (15:23:27) | Green·Blue 각 totalEvicted=1 실제 로그 재확인 |
+
+**시각 계산:** 시작 마커 12:38:32 KST → 신규 Ready 최초 관측 12:39:10 = **38초**; → 기존 노드 제거 최초 관측 12:40:07 = **95초**. API 실제 요청 수락 타임스탬프가 아니라 사용자가 명령 직전에 출력한 시작 마커와 주기적 kubectl 관측값의 차이다. 요청 CSV 294/294는 12:37:20~12:39:57까지이며 기존 객체 제거 직후 10초 구간은 연속 표본이 없다. 최종 12:47 HTTPS 200/ASG2는 별도 확인.
+
+PDB 설정은 화면에 표시된 원문 전사이며 [Green 격리 시험 Helm values](../infrastructure/1201-descheduler-green-test-values.yaml)는 실제 텍스트 첨부 cat 결과를 그대로 저장했다. 이 파일은 예약 정지 및 dry-run 기본값을 가진 **당시 Green 단독 시험 파일**로, 실제 수동 퇴거 시험에서는 CLI override를 사용했다. 운영 최종 values 원문 전체로 오인하지 않는다.
