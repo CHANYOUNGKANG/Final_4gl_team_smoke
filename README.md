@@ -62,6 +62,23 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 ## 프로젝트 관리 · 검증 및 다음 작업
 
 <!-- smoke-management:start -->
+
+**DAY4 최종 대조 · 2026-12-02** — [12/01 일지](docs/daily/1201.md). 공식 점수는 자동 패널 기준. 아래 기록은 과거 이력으로 보존한다.
+
+| 담당 | DAY4 확인 | 남은 검증 |
+| --- | --- | --- |
+| 강민서 · 네트워크 | 기존 근거 유지 | #26 열림, 신규 실측 및 공식 범위 변경 미확인 |
+| 이준호 · 서버 | 기존 Slack 통합 유지 | 예약 백업·실패 알림·#45 합의, DAY4 신규 증빙 미확인 |
+| 이우빈 · AWS | ACM/TLS, 통제 워커 교체, PDB/Descheduler 재분산 | 실제 443 전환/복귀, 비용·권한·최종 Helm values |
+| 강찬영 · CI/CD | #52 HTTPS VERIFY, Ansible/Jenkins 성공, 12 tests | 실제 443 전환/복귀, 실제 역할 권한, 공유 lock/suspend, Redis 비교·운영 전환 |
+
+- [HTTPS 인계](cicd/verification/1201-https-handoff.md): HTTP301→HTTPS200, TLS verify0, Jenkins VERIFY 약22초, Blue/Green 각 Ready2/Healthy2. 읽기 전용이며 실제 배포·전환 아님.
+- [워커·재분산](aws/operations/1201-worker-and-descheduler.md): 신규 Ready38초, 기존 목록 제외95초, HTTPS294/294. 사전 비운 노드 교체이며 CSV는 목록 제외 10초 전 종료. 슬롯별 eviction1 후 각2/2·2AZ, 성공 예약 Job3개 eviction0(연속 3회 단정 금지).
+- [권한 인계](aws/infrastructure/1201-https-and-rbac.md): 그룹 impersonation 허용7/7·차단3/3, IAM simulation 443 allowed/80 implicitDeny(지역 context 누락). 실제 Ansible 역할 재검증 및 443 변경 미확인.
+- PR #52–55 병합(6/10/9/29파일), #54–55 증빙 보완 중복 가산 없음. [캡처 14장 색인](aws/verification/1201-source-index.md). #50–51·#26·#41 열림, #23·#25 Draft. #45 범위/알림 합의 대기, TGW 채택 미확인.
+- 12/02 우선순위: 실제 역할 권한, HTTPS443 전환·복귀, Descheduler 충돌 방지; Redis 비교·운영 전환, 비용·알림 후속. 12/05 연동, 12/07 통합 검증, 12/07~09 발표(정확한 날짜 미확인).
+
+
 **DAY3 최종 대조 · 2026-12-01** — [11/30 일지](docs/daily/1130.md). 공식 점수는 위 자동 패널 기준. 아래 DAY2 및 오전 기록은 당시 이력으로 보존한다.
 
 | 담당 | DAY3 확인 결과 | 남은 검증 |
