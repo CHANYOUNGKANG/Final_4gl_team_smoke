@@ -28,9 +28,9 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`a5c76cc`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/a5c76cc81082c2aff4f394ed7907d8d8b9b1bee2) docs(cicd): add December 1 worklog and handoff evidence | CHANYOUNGKANG | 12/1 16:01 |
 | [`b76a363`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/b76a3636cc8b64e933f3f66e5502e125dfd2f868) docs(cicd): record DAY4 HTTPS handoff and verified Jenkins results | CHANYOUNGKANG | 12/1 16:01 |
 | [`2e5db77`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/2e5db77102323d832a47928c39f0cd2aa88f6b2e) CI/CD: HTTPS 443 인계 및 읽기 전용 검증 모드 (#52) | CHANYOUNGKANG | 12/1 15:38 |
-| [`739b700`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/739b7007fd459365e8c90a432c1dc8885478f3e2) docs: reconcile DAY3 management status and remaining validation | CHANYOUNGKANG | 12/1 00:07 |
 
 **열린 이슈·PR**　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
