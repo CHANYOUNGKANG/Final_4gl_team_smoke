@@ -17,3 +17,9 @@
 ## 11/30 12:58 전체 자동 연쇄 성공
 
 [실측 근거](../verification/1130-full-cicd-auto-release.md): 12:58 실제 자동 연쇄 SUCCESS: SCM→CI #25→JSP release, Blue 신규 1bf8322 patch·Ready2/Healthy2·기능 PASS, Green→Blue 전환 21.97초, HTTP 148/148·실패0, CSV/로그 아카이브, Slack 발송 성공. 하위 잡 약 6분57초(상위 CI 제외). 이전 합성 롤백 262/262와 별도 실측. 상위 #25 콘솔/해시 세부 및 워커 장애·HTTPS·시험 데이터 정리 별도.
+
+## 12/1 HTTPS 인계 (변경 제안)
+- 실제 서비스 도메인 notice.smokess.men (Cloudflare 부모 DNS에서 Route 53 서브도메인 위임). 사용자 터미널 15:21 KST: DNS 응답, HTTP 301, HTTPS 200, /health status/db/storage UP, Blue 1bf8322, 공지 목록 응답 확인. 계정 ID·IP·세션 쿠키는 기록하지 않음.
+- 80 redirect 전용 / 443 HTTPS forward만 허용. 공개 요청은 인증서 호스트 검증 유지, Pod port-forward만 HTTP. 기존 가중치·대상 그룹·lock·백업·rollback 보호 유지. Redis 후보/벤치마크 공개 경로도 443 사용.
+- 첫 Jenkins 검증은 VERIFY (승인 체크 없이, candidate 세 값 공란). 배포·가중치 변경 없음. 실제 테스트 결과 별도 등록. 기존 HTTP 전용 정적 잡 실행 금지.
+- 자동 handoff는 계속 false. Green Redis ON 후보의 운영 전환은 별도 승인 및 데이터 정합성 검증 필요하므로 ROLLBACK_TEST/SWITCH는 아직 실행하지 않는다. 두 슬롯의 설정·무효화 계약과 IAM 443 ModifyListener 범위 확인 후 승인된 시험만 수행.
