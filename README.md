@@ -32,7 +32,6 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 | [`c623d63`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/c623d630f5115b69bf558fe3448340c5f15d49d9) Merge pull request #60 from CHANYOUNGKANG/server/1202-contact-topic | leejunho97 | 12/2 10:36 |
 | [`4dffa90`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/4dffa905038b8dd646d80456203af74ae56e8abf) app: 문의 분야 '서버 · 보안' → '서버 · 인프라' | claude | 12/2 10:34 |
 | [`f13b6de`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/f13b6de36c8df7ead3fd002f7b755e9f0829349a) Merge main into server/1202-contact-slack (WORKLOG 충돌: 12/02 두 항목 모두 보존) | claude | 12/2 10:14 |
-| [`575ef53`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/575ef536001c9831e55595d5a05ddf03032e7ed9) Merge pull request #58 from CHANYOUNGKANG/server/1202-site-3people | leejunho97 | 12/2 10:06 |
 
 **열린 이슈·PR**　[#56 [인계] AWS 사이트 문의 → 슬랙 알림: Secret·환경 변수·외부](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/56)　·　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
