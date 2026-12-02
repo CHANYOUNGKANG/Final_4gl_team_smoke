@@ -36,6 +36,8 @@ public final class Db {
         HikariConfig c = new HikariConfig();
         c.setPoolName("smoke-db");
         c.setJdbcUrl(url);
+        // Tomcat 에서는 DriverManager 가 WEB-INF/lib 의 드라이버를 못 찾을 수 있어 클래스를 직접 지정
+        if (url != null && url.startsWith("jdbc:mariadb:")) c.setDriverClassName("org.mariadb.jdbc.Driver");
         c.setUsername(user);
         c.setPassword(pass);
         int size = SiteUtil.intSetting(max, 15, 2, 100);

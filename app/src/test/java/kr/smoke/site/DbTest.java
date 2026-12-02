@@ -12,6 +12,7 @@ class DbTest {
         assertEquals(2, c.getMinimumIdle());
         assertEquals(2000, c.getConnectionTimeout());
         assertEquals("smoke-db", c.getPoolName());
+        assertEquals("org.mariadb.jdbc.Driver", c.getDriverClassName());
     }
 
     @Test
