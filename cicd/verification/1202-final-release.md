@@ -47,3 +47,9 @@ GitHub main → Jenkins Maven/JUnit → WAR → Docker(H2 검증) → ECR immuta
 - [Redis 운영 응답 관찰표](1202-redis-public-observed.csv)
 - [PR #59](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/59) · [이슈 #56](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/56)
 발췌 로그는 원문에서 허용된 결과 항목만 추출, CSV는 실제 SAMPLE 행을 추출. Redis CSV는 터미널 스크린샷에서 전사한 표이며 원본 자동 기록 아님. 도식은 재구성 자료로 원본 캡처가 아니다. 원본 캡처 추가 등록 및 발표 자료 별도. 698건은 위 세 시험만 합산, Redis 10건 별도.
+
+## 추가 실측 — k6 동시 사용자 부하 시험
+
+- [k6 부하 시험](1202-k6-loadtest.md): 10/30/100/300 VU 각 60초, 26,005 요청·25 실패·99.90% 성공. 300 VU 289.04 RPS, P95 89.94ms, Redis HIT 99.80%, threshold PASS. 최대 처리량/CPU 및 실패 원인 미확인. 기존 무중단 표본과 별도.
+
+![부하 시험 비교](../evidence/1202-k6-loadtest-summary.svg)
