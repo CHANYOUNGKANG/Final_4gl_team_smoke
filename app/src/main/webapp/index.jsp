@@ -42,14 +42,14 @@
   <div class="wrap">
     <p class="hero-kicker rv"><%= esc(COMPANY_KO) %></p>
     <h1 class="hero-title rv">멈추지 않는<br><span class="grad">인프라.</span></h1>
-    <p class="hero-sub rv">망 분리 보안부터 AWS 이전, 무중단 배포까지. <br class="pc">비즈니스가 한순간도 멈추지 않도록 설계합니다.</p>
+    <p class="hero-sub rv">서버 보안과 운영 자동화부터 AWS 이전, 무중단 배포까지. <br class="pc">비즈니스가 한순간도 멈추지 않도록 설계합니다.</p>
     <div class="hero-cta rv"><a class="pill" href="#contact">상담 신청하기</a><a class="more" href="#business">더 알아보기</a></div>
   </div>
   <div class="hero-stage">
     <div class="stage-frame">
       <img src="<%= ctx %>/assets/img/hero.svg" alt="밤의 도시 위로 데이터 연결선이 이어진 일러스트">
       <div class="stage-cap">
-        <div><b>본사 전산실에서 AWS 서울 리전까지.</b><span>Seoul HQ · Branch · ap-northeast-2</span></div>
+        <div><b>본사 전산실에서 AWS 서울 리전까지.</b><span>Seoul HQ · ap-northeast-2</span></div>
         <span class="stage-live"><i></i>서비스 정상 운영 중</span>
       </div>
     </div>
@@ -59,7 +59,7 @@
 <!-- ============ STATEMENT (스크롤하면 단어가 밝아짐) ============ -->
 <section class="statement" aria-label="회사 소개 문장">
   <div class="statement-in"><div class="wrap">
-    <p>우리는 보이지 않는 곳에서 가장 중요한 일을 합니다. 망을 나누어 지키고, 서비스를 클라우드로 옮기고, <span class="hl">단 1초도 멈추지 않고</span> 배포합니다.</p>
+    <p>우리는 보이지 않는 곳에서 가장 중요한 일을 합니다. 서버를 단단하게 지키고, 서비스를 클라우드로 옮기고, <span class="hl">단 1초도 멈추지 않고</span> 배포합니다.</p>
   </div></div>
 </section>
 
@@ -81,11 +81,11 @@
 <section class="biz" id="business">
   <div class="wrap">
     <p class="sec-eyebrow rv">사업분야</p>
-    <h2 class="h2 rv">하나의 팀.<br>네 가지 전문성.</h2>
+    <h2 class="h2 rv">하나의 팀.<br>세 가지 전문성.</h2>
     <div class="bento">
       <article class="tile dark span-4 rv scale">
-        <div class="tile-copy"><small>Network Security</small><h3>보안 네트워크 구축</h3><p>본사·지사 망 분리와 OSPF·BGP·HSRP 이중화, ASA·pfSense 방화벽과 IPsec VPN으로 내부 자산을 지킵니다.</p>
-          <ul class="tile-tags"><li>VLAN 분리</li><li>ASA Failover</li><li>IPsec VPN</li><li>Snort IDS</li></ul></div>
+        <div class="tile-copy"><small>Server &amp; Security</small><h3>서버 보안 · 운영 자동화</h3><p>관리·웹·데이터 서버를 Ansible로 같은 기준에 맞추고, SSH 접근 통제와 중앙 로그, 백업과 복구 검증으로 내부 자산을 지킵니다.</p>
+          <ul class="tile-tags"><li>Ansible</li><li>SSH 접근 통제</li><li>중앙 로그</li><li>백업 · 복구</li></ul></div>
         <div class="tile-img"><img src="<%= ctx %>/assets/img/biz-security.svg" alt="" loading="lazy"></div>
       </article>
       <article class="tile span-2 rv scale">
@@ -98,8 +98,8 @@
         <div class="tile-img"><img src="<%= ctx %>/assets/img/biz-deploy.svg" alt="" loading="lazy"></div>
       </article>
       <article class="tile dark span-3 rv scale">
-        <div class="tile-copy"><small>Operations</small><h3>운영 모니터링 · 알림</h3><p>보안 탐지, 백업 결과, CloudWatch 장애 알람을 사내 메일 한 곳으로 모아 즉시 대응합니다.</p>
-          <ul class="tile-tags"><li>Postfix · Dovecot</li><li>CloudWatch</li><li>Grafana</li></ul></div>
+        <div class="tile-copy"><small>Operations</small><h3>운영 모니터링 · 알림</h3><p>서버 장애·부하, 백업 결과, 배포 결과, CloudWatch 경보를 팀 슬랙 채널 한 곳으로 모아 즉시 대응합니다.</p>
+          <ul class="tile-tags"><li>Prometheus · Grafana</li><li>CloudWatch</li><li>Slack</li></ul></div>
         <div class="tile-img"><img src="<%= ctx %>/assets/img/biz-monitor.svg" alt="" loading="lazy"></div>
       </article>
     </div>
@@ -114,10 +114,10 @@
       <div class="process-bar" aria-hidden="true"><i></i></div>
     </div>
     <div class="track">
-      <article class="step"><img src="<%= ctx %>/assets/img/biz-security.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 1</small><h3>진단하고, 나눕니다.</h3><p>비정상 접근 흔적을 점검하고 업무·관리·서비스·데이터망을 VLAN으로 분리합니다.</p></div></article>
+      <article class="step"><img src="<%= ctx %>/assets/img/biz-security.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 1</small><h3>진단하고, 지킵니다.</h3><p>비정상 접근 흔적을 점검하고 SSH 접근 통제·중앙 로그·백업으로 서버를 단단하게 만듭니다.</p></div></article>
       <article class="step"><img src="<%= ctx %>/assets/img/biz-cloud.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 2</small><h3>하나도 잃지 않고 옮깁니다.</h3><p>DB 덤프와 첨부파일을 RDS·S3로 이관하고, 건수와 SHA-256 해시로 검증합니다.</p></div></article>
       <article class="step"><img src="<%= ctx %>/assets/img/biz-deploy.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 3</small><h3>멈추지 않고 배포합니다.</h3><p>Green 버전이 헬스체크를 통과해야만 트래픽을 넘기고, 실패하면 자동으로 되돌립니다.</p></div></article>
-      <article class="step"><img src="<%= ctx %>/assets/img/biz-monitor.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 4</small><h3>메일 한 통으로 알아챕니다.</h3><p>장애·탐지·백업 알림이 운영 메일함으로 모여, 소규모 팀도 바로 대응합니다.</p></div></article>
+      <article class="step"><img src="<%= ctx %>/assets/img/biz-monitor.svg" alt="" loading="lazy"><div class="step-copy"><small>Step 4</small><h3>알림 한 곳에서 알아챕니다.</h3><p>장애·백업·배포·클라우드 경보가 팀 슬랙 채널로 모여, 소규모 팀도 바로 대응합니다.</p></div></article>
     </div>
   </div>
 </section>
@@ -127,21 +127,21 @@
   <div class="wrap">
     <p class="sec-eyebrow rv">인프라</p>
     <h2 class="h2 rv">온프레미스와 클라우드.<br>하나의 흐름으로.</h2>
-    <p class="sec-desc rv">사내 업무는 망 분리된 본사 전산실에서, 대외 공지·자료 서비스는 AWS에서. 두 환경은 검증된 이관 경로와 운영 알림으로 이어집니다.</p>
-    <div class="diagram" role="img" aria-label="온프레미스 본사·지사 네트워크와 AWS 클라우드 구성도">
+    <p class="sec-desc rv">사내 업무는 본사 전산실의 Linux 서버에서, 대외 공지·자료 서비스는 AWS에서. 두 환경은 검증된 이관 경로와 하나의 알림 채널로 이어집니다.</p>
+    <div class="diagram" role="img" aria-label="온프레미스 본사 Linux 서버와 AWS 클라우드 구성도">
       <svg viewBox="0 0 1200 610" class="arch">
         <!-- panels -->
         <rect class="pnl" x="20" y="30" width="500" height="460" rx="18"/>
-        <text class="pnl-k" x="44" y="62">ON-PREMISE</text><text class="pnl-t" x="44" y="84">본사 · 지사 전산망</text>
+        <text class="pnl-k" x="44" y="62">ON-PREMISE</text><text class="pnl-t" x="44" y="84">본사 전산실 · Linux 서버</text>
         <rect class="pnl aws" x="680" y="30" width="500" height="460" rx="18"/>
         <text class="pnl-k" x="704" y="62">AWS · ap-northeast-2</text><text class="pnl-t" x="704" y="84">대외 공지 · 자료 서비스</text>
 
         <!-- links -->
         <g class="lk">
           <path d="M194 131 H330" class="flow"/>
-          <path d="M405 158 V196"/><path d="M405 250 V288"/>
+          <path d="M405 158 V196"/>
           <path d="M405 342 V372 M114 372 H418 M114 372 V400 M266 372 V400 M418 372 V400"/>
-          <path d="M330 315 H260 Q240 315 240 295 V250" class="dash"/>
+          <path d="M316 223 H330" class="dash"/>
           <path d="M480 131 H566" class="flow"/><path d="M634 131 H704" class="flow"/>
           <path d="M774 158 V196" class="flow"/><path d="M774 250 V288" class="flow"/>
           <path d="M774 342 V400"/><path d="M860 342 V371 H930 V400"/>
@@ -150,25 +150,25 @@
           <path d="M844 131 H1016" class="dash"/>
         </g>
         <g class="lk mig"><path d="M418 454 V548 H774 V454" class="flow"/></g>
-        <g class="lk alert"><path d="M1086 454 V584 H266 V454" class="flow"/></g>
+        <g class="lk alert"><path d="M1086 454 V584 H114 V454" class="flow"/></g>
         <g class="lbl">
           <rect x="452" y="536" width="290" height="24" rx="12"/><text x="597" y="552">DB 덤프 · 첨부파일 이관 · SHA-256 검증</text>
-          <rect x="544" y="572" width="226" height="24" rx="12" class="al"/><text x="657" y="588">CloudWatch → SNS → 운영 알림 메일</text>
-          <text x="262" y="122" class="sm">IPsec VPN</text>
+          <rect x="514" y="572" width="286" height="24" rx="12" class="al"/><text x="657" y="588">CloudWatch · Grafana → 팀 슬랙 알림 채널</text>
+          <text x="262" y="122" class="sm">SSH</text>
         </g>
 
         <!-- internet -->
         <g class="inet"><circle cx="600" cy="131" r="34"/><text x="600" y="127">INTERNET</text><text x="600" y="143" class="s">고객 · 외부 사용자</text></g>
 
         <!-- on-prem nodes -->
-        <g class="nd" transform="translate(44 104)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">지사 pfSense</text><text x="14" y="41" class="s">방화벽 · VPN 출발지</text></g>
-        <g class="nd" transform="translate(330 104)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Edge R1 · R2</text><text x="14" y="41" class="s">BGP · HSRP 이중화</text></g>
-        <g class="nd" transform="translate(330 196)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">ASA 방화벽</text><text x="14" y="41" class="s">Active / Standby</text></g>
-        <g class="nd" transform="translate(166 196)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Snort IDS</text><text x="14" y="41" class="s">SPAN 미러링 탐지</text></g>
-        <g class="nd" transform="translate(330 288)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Core SW ×2</text><text x="14" y="41" class="s">VLAN 10·20·30·40</text></g>
-        <g class="nd" transform="translate(44 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">관리 VLAN 20</text><text x="12" y="41" class="s">Bastion · 백업 · 로그</text></g>
-        <g class="nd hl" transform="translate(196 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">서비스 VLAN 30</text><text x="12" y="41" class="s">Tomcat · Mail</text></g>
-        <g class="nd" transform="translate(348 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">데이터 VLAN 40</text><text x="12" y="41" class="s">MariaDB · NFS</text></g>
+        <g class="nd" transform="translate(44 104)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">관리자 PC</text><text x="14" y="41" class="s">SSH 키 인증</text></g>
+        <g class="nd" transform="translate(330 104)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">firewalld · NAT</text><text x="14" y="41" class="s">필요한 포트만 허용</text></g>
+        <g class="nd" transform="translate(330 196)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Nginx → Tomcat</text><text x="14" y="41" class="s">홈페이지 · 공지</text></g>
+        <g class="nd" transform="translate(166 196)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Postfix · Dovecot</text><text x="14" y="41" class="s">사내 메일 · 문의</text></g>
+        <g class="nd" transform="translate(330 288)"><rect width="150" height="54" rx="10"/><text x="14" y="23" class="t">Ansible · Grafana</text><text x="14" y="41" class="s">설정 자동화 · 감시</text></g>
+        <g class="nd" transform="translate(44 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">mgmt 관리 서버</text><text x="12" y="41" class="s">Bastion · 백업 · 로그</text></g>
+        <g class="nd hl" transform="translate(196 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">web 서비스 서버</text><text x="12" y="41" class="s">Tomcat · Mail</text></g>
+        <g class="nd" transform="translate(348 400)"><rect width="140" height="54" rx="10"/><text x="12" y="23" class="t">data 데이터 서버</text><text x="12" y="41" class="s">MariaDB · NFS</text></g>
 
         <!-- aws nodes -->
         <g class="nd" transform="translate(704 104)"><rect width="140" height="54" rx="10"/><text x="14" y="23" class="t">Route 53</text><text x="14" y="41" class="s">notice · files 도메인</text></g>
@@ -183,10 +183,10 @@
       </svg>
     </div>
     <div class="infra-pts">
-      <div class="rv"><b>망 분리</b><p>업무·관리·서비스·데이터를 VLAN으로 나누고 필요한 포트만 엽니다.</p></div>
+      <div class="rv"><b>접근 통제</b><p>SSH 키 인증과 root 차단, 서버마다 필요한 포트만 엽니다.</p></div>
       <div class="rv"><b>무중단 전환</b><p>ALB 헬스체크를 통과한 버전으로만 트래픽을 넘깁니다.</p></div>
       <div class="rv"><b>무결성 이관</b><p>게시글 건수와 해시를 이관 전후로 비교합니다.</p></div>
-      <div class="rv"><b>하나의 알림 창구</b><p>탐지·백업·장애 알림이 사내 메일로 모입니다.</p></div>
+      <div class="rv"><b>하나의 알림 창구</b><p>장애·백업·배포 알림이 팀 슬랙 채널로 모입니다.</p></div>
     </div>
   </div>
 </section>
@@ -260,7 +260,7 @@
       <div class="f-row">
         <span class="f-lbl">문의 분야</span>
         <div class="chips">
-          <label><input type="radio" name="topic" value="보안 네트워크" checked><span>보안 네트워크</span></label>
+          <label><input type="radio" name="topic" value="서버 · 보안" checked><span>서버 · 보안</span></label>
           <label><input type="radio" name="topic" value="클라우드 이전"><span>클라우드 이전</span></label>
           <label><input type="radio" name="topic" value="CI/CD"><span>CI/CD</span></label>
           <label><input type="radio" name="topic" value="운영 · 기타"><span>운영 · 기타</span></label>
