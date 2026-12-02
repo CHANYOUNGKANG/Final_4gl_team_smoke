@@ -1,0 +1,11 @@
+request,http_status,cache_status
+1,200,MISS
+2,200,HIT
+3,200,HIT
+4,200,HIT
+5,200,HIT
+6,200,HIT
+7,200,HIT
+8,200,HIT
+9,200,HIT
+10,200,HIT
