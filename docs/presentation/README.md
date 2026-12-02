@@ -138,3 +138,16 @@
 | 12 | [Green/Blue 분산 복구 테스트에서 실제 Pod 퇴거 각 1개](../../aws/evidence/1201-descheduler-blue-green-evictions-masked.png) | Green 05:37:32Z, Blue 05:45:45Z, RemovePodsViolatingTopologySpreadConstraint, totalEvicted=1. 예약 정상 실행 무퇴거 결과와 구분. |
 | 13 | [drain server dry-run이 EFS CSI emptyDir 때문에 차단됨](../../aws/evidence/1201-drain-dry-run-blocked-masked.png) | 실제 drain 성공이 아님. --delete-emptydir-data가 필요하다는 오류만 관찰. 명령은 --dry-run=server. |
 | 14 | [로컬 결함 주입 HTTP 500을 검사기가 감지](../../aws/evidence/1201-local-fault-injection-detected-masked.png) | 루프백 테스트의 CHECKER_EXIT_CODE=1, EXPECTED FAILURE DETECTED. 실제 운영 서비스 장애 또는 배포 실패로 일반화하지 않음. |
+
+## 서버 · 12/02 발표 후보 (이준호)
+
+| 파일 (가린 사본) | 이 화면이 증명하는 것 | 슬라이드 설명 문구 |
+| --- | --- | --- |
+| [1202-data-down-slack-firing-resolved-masked.png](../../server/evidence/2026-12-02/1202-data-down-slack-firing-resolved-masked.png) | data 서버 수집기 중지 후 슬랙 장애(12:06)·복구(12:21) 알림 | 서버가 멈추면 2~3분 안에 팀 채널로 장애 알림, 돌아오면 복구 알림 |
+| [1202-data-node-exporter-stop-start-masked.png](../../server/evidence/2026-12-02/1202-data-node-exporter-stop-start-masked.png) | 시연에서 실제로 실행한 중지·재시작 명령 | DB·첨부는 그대로 두고 수집기만 멈춰 서버 다운 재현 |
+| [1202-mgmt-backup-copy-verify-masked.png](../../server/evidence/2026-12-02/1202-mgmt-backup-copy-verify-masked.png) | mgmt 백업 사본 해시 4개 성공·기준 건수 (사본 시점 11/27) | data 가 멈춰도 mgmt 사본으로 복구 가능 |
+| [1202-aws-contact-form-masked.png](../../server/evidence/2026-12-02/1202-aws-contact-form-masked.png) | AWS 운영 사이트 문의 접수 | 클라우드로 옮긴 사이트의 문의도 접수 |
+| [1202-aws-contact-slack-masked.png](../../server/evidence/2026-12-02/1202-aws-contact-slack-masked.png) | 같은 문의가 팀 슬랙으로 도착 | 문의는 DB 저장 후 팀 슬랙으로 알림 |
+
+부하 개선 전후(503 4,618 → 0)는 CI/CD 측정 결과이므로 [cicd/verification/1202-performance-final.md](../../cicd/verification/1202-performance-final.md)를 그대로 인용한다.
+

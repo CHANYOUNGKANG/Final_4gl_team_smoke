@@ -16,11 +16,11 @@
 | [mail/](mail/) | Postfix·Roundcube 운영 절차, 문의 메일·알림 경로 (11/30 운영 알림은 슬랙) |
 | [WORKLOG.md](WORKLOG.md) · [verification/](verification/) · [logs/](logs/) · [evidence/](evidence/) | 작업일지 · 검증 기록 · 터미널 출력 사본 · 가린 캡처 |
 
-## 현재 구축 현황 (11/30)
+## 현재 구축 현황 (12/02)
 
 | 서버 | 구축 완료 (온프레미스에서 실행 확인) | 다음 |
 | --- | --- | --- |
-| mgmt | Ansible 3대 관리 · SSH 정책 · 중앙 로그 수신 · 백업 사본 03:00 · Prometheus/Grafana 3/3 UP · **Grafana 알림 4개 → 슬랙** (서버 다운·CPU·메모리 FIRING/RESOLVED 확인) | 미사용 연락처 정리 · 디스크 규칙 분류 |
+| mgmt | Ansible 3대 관리 · SSH 정책 · 중앙 로그 수신 · 백업 사본 03:00 · Prometheus/Grafana 3/3 UP · **Grafana 알림 4개 → 슬랙** (서버 다운·CPU·메모리 FIRING/RESOLVED 확인, 12/02 data 다운 시연) | 백업 복제를 부팅 후 보충 실행(systemd timer) · 미사용 연락처 정리 |
 | web | Nginx → Tomcat(로컬 전용) 회사 사이트·공지 자료실 · NFS 첨부 · Postfix/Dovecot/Roundcube · 문의 → 메일 | 팀 표준 앱 `/health` 재확인 |
 | data | LVM(첨부 5G·DB 4G·예비 10G) · NFS · MariaDB `boarddb` · 백업 02:00 + **결과 슬랙 알림** (11/27 메일 → 11/30 슬랙) · 복구 시험 | 실패 알림 시험 · RDS·S3 이관 대조 |
 
@@ -31,10 +31,10 @@
                                          └─ NFS 2049  → data: /share/attach (LVM)
 mgmt: Ansible · rsyslog(514 수신) · 백업 사본 · Prometheus(9100 수집) · Grafana
 운영 알림 → 슬랙 #smoke-alerts (백업 ✅ · 서버 장애·부하 ✅ · 배포 ✅ · AWS 경보 ✅ · 비용 ⏳)
-홈페이지 문의 → smoke@smoke.local (메일 ✅)
+온프레미스 홈페이지 문의 → smoke@smoke.local (메일 ✅) · AWS 홈페이지 문의 → 슬랙 (12/02 ✅)
 ```
 
-상세: [재구축 가이드](docs/1127-rebuild-guide.md) · [11/27 확인 기록](verification/1127-ops-check.md) · [11/30 슬랙 알림 가이드](docs/1130-slack-alerts-guide.md) · [11/30 확인 기록](verification/1130-slack-alert-check.md) · [결과 요약](docs/1127-results-summary.md) · [백업](backup/README.md) · [메일·알림](mail/README.md)
+상세: [재구축 가이드](docs/1127-rebuild-guide.md) · [11/27 확인 기록](verification/1127-ops-check.md) · [11/30 슬랙 알림 가이드](docs/1130-slack-alerts-guide.md) · [11/30 확인 기록](verification/1130-slack-alert-check.md) · [12/02 확인 기록](verification/1202-ops-check.md) · [결과 요약](docs/1127-results-summary.md) · [백업](backup/README.md) · [메일·알림](mail/README.md)
 
 **대표 결과** — 상세 설명은 [작업일지](WORKLOG.md)
 
