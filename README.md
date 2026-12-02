@@ -37,7 +37,7 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 
 **작업 브랜치 49개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`aws/1202-load-test-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/1202-load-test-evidence)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/deployment-mail-notification`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/deployment-mail-notification)　[`cicd/descheduler-release-guard-1202`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/descheduler-release-guard-1202)
 
-<sub>12/2 17:37 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>12/2 22:02 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
