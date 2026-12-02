@@ -2,6 +2,10 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-12-02 · DAY5 오후 — 대표 트러블슈팅 및 부하 시험 종료
+
+- [상세](verification/1202-performance-final.md) · [CSV](verification/1202-performance-observed.csv) · [CI50](verification/1202-ci50-excerpt.log) · [발표 가이드](../docs/presentation/cicd-day5-storyboard.md). PR63 병합, 25/25 테스트, ECR digest, Blue 72c29ee 운영; Redis env 복구 및 양쪽 DB_POOL_MAX=4. 500m/1000m A/B 및 500m 복원. 1,000 VU 503 4,618→0, P95 1550→200.73ms, 1,500 VU 60초 PASS(83,183건), 2,000 VU 12초 FAIL(636 status0), 최종 health UP/Pod4 restart0. 원인 미확정/팀원 보고/실측을 구분. 설정 정합성 사전 검사 미구현, 추가 시험 종료. 점수 임의 변경 없음.
+
 ## 2026-12-02 · DAY5 실제 HTTPS 배포·Descheduler·Redis 운영 확인
 
 - [상세 실측·재현·증빙](verification/1202-final-release.md): RBAC 7/7 허용·3/3 제한, HTTPS rollback 270/270, guard rollback 274/274, 실제 DEPLOY_SWITCH 154/154, 총698/698 실패0. 전환 23.55s, 통합 롤백 25.09s. PR59 main 병합, Python19/19, CI45 Maven19/19·ECR 성공. Green 9409522 운영, Blue standby, Pod4 Ready/restart0, PDB/Secret 유지 및 marker clear. 운영 Redis MISS1/HIT9 HTTP200; 11/30 격리 fallback4/4 별도. 문의 알림 수신·동일조건 성능 비교·강제 종료 시험 미확인. 이정표 점수 임의 변경 없음.

@@ -1,0 +1,18 @@
+# Jenkins CI #50 · 2026-12-02 KST · user-provided console excerpt (public-safe)
+14:05:30 commit=72c29ee9801c97a4a980079278b53f9c55b4e529
+14:05:30 NOTICE CI MODE: scm=false autoPublish=false docker=true ecr=true
+14:05:39 Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+14:05:40 [INFO] BUILD SUCCESS
+14:05:40 [INFO] Total time: 7.547 s
+14:05:40 d244006e5770bcb89cf83b33da4952de2b8209b03c1466c3856827ee05fa1c88  target/notice.war
+14:05:44 NOTICE OCI REVISION VERIFIED: 72c29ee9801c97a4a980079278b53f9c55b4e529
+14:05:52 NOTICE DOCKER H2 HEALTH VERIFIED: notice-ci:72c29ee9801c97a4a980079278b53f9c55b4e529-50
+14:05:57 commit=72c29ee9801c97a4a980079278b53f9c55b4e529
+14:05:57 tag=notice-72c29ee9801c97a4a980079278b53f9c55b4e529-50
+14:05:57 digest=sha256:a7bfc2d243ae5eb9f5150a113ec5cf105c30213c878330b99a70898e4fe510a1
+14:05:57 NOTICE ECR PUSH VERIFIED
+Stage "Approved actual JSP handoff" skipped due to when conditional
+14:05:57 NOTICE CI OK: build=50 commit=72c29ee9801c97a4a980079278b53f9c55b4e529
+Finished: SUCCESS
+# CI checkout Git tool warning/default git and SLF4J NOP warning did not stop CI; H2 check not production DB validation.
+# CD complete console not provided; actual deployment identity evidenced by public health after rollout.
