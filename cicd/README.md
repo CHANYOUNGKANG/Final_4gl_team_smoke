@@ -24,6 +24,8 @@
 
 ![최종 성능](evidence/1202-performance-final.svg)
 
+[실제 마스킹 캡처 32장 및 발표 후보](evidence/1202-afternoon-screenshot-index.md).
+
 ## 오전 현황 (2026-12-02, 당시 기록)
 
 [DAY5 상세 검증](verification/1202-final-release.md) · [작업일지](WORKLOG.md). 실제 신규 이미지 배포 SUCCESS, Green 9409522 운영, 전환 23.55초, 통합 롤백 25.09초, 3개 시험 HTTPS 698/698 성공. Descheduler 자동 중지/복원 및 양 슬롯 Slack Secret 참조 유지. 운영 Redis 10/10 HTTP200, MISS1/HIT9. 아래 11/30 내용은 과거 기록이며 최종 상태는 위 오후 문서를 우선한다.

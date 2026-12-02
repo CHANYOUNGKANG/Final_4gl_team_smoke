@@ -22,5 +22,13 @@
 ## 이미지 사용 지침
 - 16:9, 각 장 1개 핵심 차트 + 1~2개 실제 증빙, 원본 그래프와 설정표/시각을 함께 유지. 원본 화면은 실제 사용자 캡처를 크롭하고 IP·계정·인스턴스 ID·경로 등 불투명 마스킹. 원본 로그의 수치는 보존.
 - SVG는 실측 전사 기반 재구성 도식, 원본 콘솔 캡처로 표기하지 않음. 오전 SVG와 이번 신규 2개 SVG를 활용.
-- 실제 오후 캡처 26장 발표용 1920×1080 마스킹 묶음은 별도 ZIP으로 준비. 저장소에 바이너리 업로드가 확인되기 전에는 존재하지 않는 파일 링크를 만들지 않는다. 캡처 이름/설명: [색인](../../cicd/evidence/1202-afternoon-screenshot-index.md).
+- 실제 초기·오후 캡처 32장은 [저장소 이미지 폴더](../../cicd/evidence/2026-12-02-performance/)에 16:9 WebP로 등록. [캡처 색인](../../cicd/evidence/1202-afternoon-screenshot-index.md)에서 슬라이드별 추천 실제 화면을 선택한다. SVG와 실제 캡처의 출처를 구분한다.
 - 698/698 무중단 요청, 10~300 VU 초기 부하 26,005건, 후속 부하 테스트 수치를 서로 합산하여 하나의 시험으로 제시하지 않는다. 이전 팀 기록은 각 출처를 읽고 최신 상태와 구분.
+
+## 대표 실제 화면 바로 보기
+
+![개선 전 1000 VU 장애](../../cicd/evidence/2026-12-02-performance/27-before-1000-abort-masked.webp)
+
+![개선 후 1000 VU 성공](../../cicd/evidence/2026-12-02-performance/12-final-1000-summary-masked.webp)
+
+![2000 VU 자동 중단](../../cicd/evidence/2026-12-02-performance/16-final-2000-abort-masked.webp)
