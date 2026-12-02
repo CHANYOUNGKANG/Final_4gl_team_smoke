@@ -24,6 +24,12 @@
       <artifactId>jedis</artifactId>
       <version>5.2.0</version>
     </dependency>
+    <!-- DB 커넥션 풀: 요청마다 새 연결을 열지 않고 Pod 당 연결 수를 묶음 (12/02 k6 1,000 VU 503 대응) -->
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>5.1.0</version>
+    </dependency>
     <!-- 운영 DB (온프레미스 MariaDB · AWS RDS) -->
     <dependency>
       <groupId>org.mariadb.jdbc</groupId>

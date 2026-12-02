@@ -59,7 +59,8 @@
             if (rs.next()) { next = new HashMap<String, Object>(); next.put("id", rs.getInt(1)); next.put("title", rs.getString(2)); }
         }
     } catch (Exception e) {
-        dbError = e.getMessage();
+        dbError = SiteUtil.safeError(e);                       // 주소·계정·IP 를 가린 요약
+        application.log("view DB 오류 (503): " + dbError);
     } finally { closeQuietly(rs, ps, conn); }
 
     if (post == null && dbError == null) response.setStatus(404);

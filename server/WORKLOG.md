@@ -13,6 +13,41 @@
 
 ---
 
+## 2026-12-02 (수) · PR #63 DB 풀 크기 확정 — 이우빈 AWS 확인값 반영 (코드만, 배포 전)
+
+**이우빈 공유값** — RDS db.t3.micro `max_connections` 30 (Max_used 33, 한도 초과 거절 누적 2,500건), Blue/Green 각 2 Pod(HPA 없음, maxSurge 1) → 롤아웃 중 최대 6 Pod. 1,000 VU 시점 RDS 연결 37·CPU 5.99%, 전체 Pod 에서 `Too many connections`. 제안: `DB_POOL_MAX=4`.
+
+**코드에서 확인한 것** (브랜치 `server/1202-db-redis-pool`)
+- `DB_POOL_MAX`·`DB_POOL_WAIT_MS` 는 `kr.smoke.site.Db` 가 환경 변수로 읽음 (허용 범위 2~100, 250~30000ms)
+- DB 를 쓰는 8곳(`/`, `/notices`, 상세, 다운로드, 글쓰기, 문의, `/health`, 검증 API)이 모두 `getConn()` → 풀을 거치고 `finally` 에서 반납. 스키마 확인도 빌린 연결을 그대로 씀 → Pod 당 연결은 `DB_POOL_MAX` 를 넘지 않음. H2(CI)만 풀 밖
+- 운영 Probe(`render-notice-prod.py`): readiness `/health` 시간 제한 3초 > 풀 대기 2초, liveness 는 TCP → 풀이 붐벼도 Pod 재시작으로 번지지 않음
+
+**바꾼 것** — 환경 변수를 빠뜨려도 한도를 넘지 않도록 풀 기본값 10 → **4** (6 × 4 = 24 ≤ 30, 관리·백업 접속 여유 6). 테스트·`app/README.md` 갱신
+
+**다음 작업** — 강찬영: Blue/Green 에 `DB_POOL_MAX=4` 명시·배포 후 k6 300·1,000 VU 재시험 / 이우빈: 재시험 중 RDS 연결 수·거절 증가량 / 이준호: Pod 로그 `DB 오류` 건수 확인·값 조정
+
+**증빙** — PR #63
+
+---
+
+## 2026-12-02 (수) · k6 1,000 VU 503 대응 — Redis 풀 포화 처리 · DB 커넥션 풀 (코드만, 배포 전)
+
+**배경** (강찬영 k6 결과) — 300 VU 통과, 1,000 VU 에서 HTTP 503 4,618건 = CloudWatch Target 5XX. 서비스는 정상 복귀(Pod 재시작 0, Redis HIT 5/5).
+
+**코드에서 확인한 원인 추정** — Redis 풀 `maxTotal=8`·`maxWait=100ms` 가 포화되면 `JedisExhaustedException` 을 Redis 장애로 보고 10초 동안 모든 요청을 DB 로 보냄 → DB 는 요청마다 `DriverManager` 로 새 연결(상한 없음) → RDS 연결 한도·지연 → `notice.jsp` DB 오류 시 503. (RDS `DatabaseConnections`·Pod 로그로 확정 필요)
+
+**바꾼 것** (`app/`, 아직 실행·배포 안 함)
+- Redis: 풀 포화는 그 요청만 DB 로(10초 차단 없음), 실제 연결 실패만 10초 차단. 풀 기본 32·대기 200ms (`REDIS_POOL_MAX`·`REDIS_POOL_WAIT_MS`)
+- DB: HikariCP 커넥션 풀 `kr.smoke.site.Db` — Pod 당 기본 15개·대기 2초 (`DB_POOL_MAX`·`DB_POOL_WAIT_MS`), H2(CI)는 그대로
+- `ensureSchema` 는 준비된 뒤 잠금 없이 통과 (요청마다 synchronized 진입 제거)
+- 단위 테스트 5개 추가 (풀 포화·즉시 복귀·설정 범위·풀 기본값)
+
+**추가 (CloudWatch·로그 공유 후)** — RDS 연결 최대 37·CPU 6%·여유 메모리 133MiB, Redis 연결 13·CPU 2%, 워커 CPU 13%. k6: 503 4,618 · 200 2,108. Pod 로그에 오류가 없던 이유는 `notice.jsp`·`index.jsp`·`view.jsp` 가 DB 오류를 **로그 없이** 503 으로만 처리했기 때문 → 주소·계정·IP 를 가린 오류 요약(`SiteUtil.safeError`)을 `application.log` 로 남기도록 수정. RDS 메모리가 작아 DB 풀 기본값 15 → 10.
+
+**다음 작업** — 이우빈: RDS 인스턴스·`max_connections`, Blue+Green 최대 Pod 수 → `DB_POOL_MAX` 확정 / 강찬영: 병합·배포 후 같은 k6 시나리오(300·1,000 VU) 재시험 / 이준호: 재시험 결과로 값 조정·기록
+
+---
+
 ## 2026-12-02 (수) · 홈페이지 3인 체제 반영 (네트워크 사업 문구 제거, 배포 전)
 
 `app/` 홈페이지에서 네트워크 파트(망 분리·ASA·pfSense·IPsec·Snort·VLAN) 문구를 빼고 실제 구성으로 고침. 사업분야 “네 가지 → 세 가지 전문성”, 첫 타일을 서버 보안·운영 자동화로, 운영 알림은 슬랙으로, 인프라 구성도 왼쪽을 mgmt·web·data Linux 서버 구성으로, 문의 분야 “보안 네트워크 → 서버 · 보안”. 이관 기준값이 걸린 `app/sql/sample_data.sql` 은 손대지 않음. 구성도 SVG 는 로컬 브라우저로 그려 확인, 실제 사이트 반영은 배포 후.

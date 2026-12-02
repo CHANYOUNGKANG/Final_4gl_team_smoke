@@ -65,10 +65,16 @@
 
     static volatile boolean schemaReady = false;
 
+    /** H2(CI·로컬)는 그대로, 운영 MariaDB·RDS 는 커넥션 풀(kr.smoke.site.Db)에서 빌려 씀. close() 하면 풀로 반납 */
     static Connection getConn() throws Exception {
-        Class.forName(IS_H2 ? "org.h2.Driver" : "org.mariadb.jdbc.Driver");
-        Connection c = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
-        ensureSchema(c);
+        Connection c;
+        if (IS_H2) {
+            Class.forName("org.h2.Driver");
+            c = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+        } else {
+            c = kr.smoke.site.Db.get(DB_URL, DB_USER, DB_PASS);
+        }
+        if (!schemaReady) ensureSchema(c);   // 준비된 뒤에는 잠금 없이 통과
         return c;
     }
 

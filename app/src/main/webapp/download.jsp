@@ -11,6 +11,7 @@
         rs = ps.executeQuery();
         if (rs.next()) { orig = rs.getString(1); stored = rs.getString(2); ctype = rs.getString(3); }
     } catch (Exception e) {
+        application.log("download DB 오류 (503): " + SiteUtil.safeError(e));
         response.sendError(503, "DB 연결 오류"); return;
     } finally { closeQuietly(rs, ps, conn); }
 

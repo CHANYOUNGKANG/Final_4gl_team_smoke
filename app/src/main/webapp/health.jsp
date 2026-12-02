@@ -16,7 +16,7 @@
         if (problem == null) db = "UP";
         else application.log("health: 스키마 불일치 - " + problem);
     } catch (Exception e) {
-        application.log("health: DB 확인 실패 - " + e.getMessage());
+        application.log("health: DB 확인 실패 - " + SiteUtil.safeError(e));
     } finally { closeQuietly(st, conn); }
     String storage = storageReady() ? "UP" : "DOWN";
     boolean up = "UP".equals(db) && "UP".equals(storage);

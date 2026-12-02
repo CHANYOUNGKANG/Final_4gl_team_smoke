@@ -172,6 +172,42 @@ public final class SiteUtil {
         return s.length() > max ? s.substring(0, max) + "…" : s;
     }
 
+    /**
+     * 로그·화면용 오류 요약: 예외 종류 + SQLState/오류 코드 + 메시지(접속 주소·계정·IP 가림, 200자).
+     * 예) "SQLTransientConnectionException [08001] smoke-db - Connection is not available, request timed out after 2000ms."
+     */
+    public static String safeError(Throwable e) {
+        if (e == null) return "";
+        Throwable root = e;
+        StringBuilder b = new StringBuilder(e.getClass().getSimpleName());
+        if (e instanceof java.sql.SQLException se) {
+            if (se.getSQLState() != null) b.append(" [").append(se.getSQLState()).append(']');
+            if (se.getErrorCode() != 0) b.append(" code=").append(se.getErrorCode());
+        }
+        String msg = e.getMessage();
+        while ((msg == null || msg.isBlank()) && root.getCause() != null) { root = root.getCause(); msg = root.getMessage(); }
+        if (msg != null && !msg.isBlank()) b.append(" - ").append(redact(msg));
+        String out = oneLine(b.toString());
+        return out.length() > 200 ? out.substring(0, 200) + "…" : out;
+    }
+
+    /** 접속 주소·계정·IP 를 *** 로 */
+    static String redact(String m) {
+        return m.replaceAll("jdbc:[^\\s,;)]+", "jdbc:***")
+                .replaceAll("(?i)(host|address|user|password)=[^)\\s,;]+", "$1=***")
+                .replaceAll("'[^']*'@'[^']*'", "'***'@'***'")
+                .replaceAll("[A-Za-z0-9.-]+\\.amazonaws\\.com", "***")
+                .replaceAll("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b", "***");
+    }
+
+    /** 환경 변수 숫자 설정: 비었거나 숫자가 아니면 기본값, 범위를 벗어나면 min·max 로 맞춤 */
+    public static int intSetting(String v, int def, int min, int max) {
+        int n;
+        try { n = (v == null || v.isBlank()) ? def : Integer.parseInt(v.trim()); }
+        catch (NumberFormatException e) { n = def; }
+        return Math.max(min, Math.min(max, n));
+    }
+
     /** SMTP 주소로 써도 되는 ASCII 메일 주소인지 */
     public static boolean isAsciiAddress(String s) {
         return s != null && s.matches("^[\\x21-\\x7E&&[^<>]]+@[\\x21-\\x7E&&[^<>]]+$");

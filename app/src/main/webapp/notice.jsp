@@ -61,7 +61,8 @@
             rows.add(m);
         }
     } catch (Exception e) {
-        dbError = e.getMessage();
+        dbError = SiteUtil.safeError(e);                       // 주소·계정·IP 를 가린 요약
+        application.log("notice DB 오류 (503): " + dbError);
     } finally { closeQuietly(rs, ps, conn); }
     if (dbError == null && cached.marker() != null)
         cache.store(cached.marker(), new kr.smoke.site.NoticeCache.Page(total, rows));
