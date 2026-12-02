@@ -14,6 +14,10 @@ class NoticeCacheTest {
         public void store(String m,String v){check();if(Objects.equals(value,m))value=v;}
         public void invalidate(String m){check();value=m;}
     }
+    static RuntimeException busyEx(){
+        return new redis.clients.jedis.exceptions.JedisException("Could not get a resource from the pool",
+            new NoSuchElementException("Timeout waiting for idle object"));
+    }
     static NoticeCache.Page page(){
         Map<String,Object> m=new HashMap<>();
         m.put("id",7);m.put("title","공지 테스트");m.put("writer","팀");
@@ -51,20 +55,22 @@ class NoticeCacheTest {
     @Test void poolBusyDoesNotTripTenSecondFallback(){
         var f=new Fake();
         var busy=new NoticeCache.Backend(){
-            public String get(){throw new redis.clients.jedis.exceptions.JedisExhaustedException("pool busy");}
+            public String get(){throw busyEx();}
             public void reserve(String m){get();} public void store(String m,String v){get();} public void invalidate(String m){get();}
         };
         var b=new NoticeCache(true,busy);
         assertEquals(NoticeCache.Status.FALLBACK,b.read().status());           // 이번 요청만 DB 로
         var c2=new NoticeCache(true,f);var r=c2.read();c2.store(r.marker(),page());
         assertEquals(NoticeCache.Status.HIT,c2.read().status());
-        assertTrue(NoticeCache.busy(new redis.clients.jedis.exceptions.JedisExhaustedException("x")));
+        assertTrue(NoticeCache.busy(busyEx()));
+        assertFalse(NoticeCache.busy(new redis.clients.jedis.exceptions.JedisException("Could not get a resource from the pool",
+            new NoSuchElementException("Unable to create", new java.net.ConnectException("refused")))));
         assertFalse(NoticeCache.busy(new IllegalStateException("offline")));
     }
     @Test void busyThenRecoversImmediately(){
         var f=new Fake();var flag=new boolean[]{true};
         var b=new NoticeCache.Backend(){
-            public String get(){if(flag[0])throw new redis.clients.jedis.exceptions.JedisExhaustedException("busy");return f.get();}
+            public String get(){if(flag[0])throw busyEx();return f.get();}
             public void reserve(String m){f.reserve(m);} public void store(String m,String v){f.store(m,v);} public void invalidate(String m){f.invalidate(m);}
         };
         var c=new NoticeCache(true,b);

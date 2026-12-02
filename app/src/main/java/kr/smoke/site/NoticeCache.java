@@ -76,7 +76,11 @@ public final class NoticeCache implements AutoCloseable {
     }
     /** 풀이 잠깐 꽉 찬 것(바쁨)은 Redis 장애가 아님 → 그 요청만 DB 로, 10초 전체 차단은 걸지 않음 */
     static boolean busy(RuntimeException ex){
-        return ex instanceof redis.clients.jedis.exceptions.JedisExhaustedException;
+        // Jedis 5: 풀 대기 시간 초과 = JedisException(원인: 원인 없는 NoSuchElementException).
+        // 연결 생성 실패는 NoSuchElementException 에 원인(접속 오류)이 붙어 있으므로 장애로 본다.
+        for (Throwable t = ex; t != null; t = t.getCause())
+            if (t instanceof NoSuchElementException && t.getCause() == null) return true;
+        return false;
     }
     public Read read() {
         if(!enabled) return new Read(Status.DISABLED,null,null);
