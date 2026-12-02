@@ -1,3 +1,4 @@
+# 예시 전용 (실제 운영 매니페스트 아님; 그대로 apply 금지).
 # 출발점 · cicd/kubernetes/ 에 notice-blue.yaml, notice-green.yaml 로 나눠 쓴다.
 # color 라벨만 바꿔 두 벌을 띄우고, ALB 대상 그룹(이우빈)이 각 Service를 가리킨다.
 apiVersion: apps/v1
@@ -17,6 +18,14 @@ spec:
         - name: notice
           image: <ECR_REPO>:<TAG>
           ports: [{containerPort: 8080}]
+          # Both slots use this reference; provision the Secret separately in notice.
+          # Never place the actual webhook URL in Git or deployment logs.
+          env:
+            - name: SLACK_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: smoke-slack
+                  key: SLACK_WEBHOOK_URL
           readinessProbe:
             httpGet: {path: <공지 조회 경로>, port: 8080}
             initialDelaySeconds: 20
