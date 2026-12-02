@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Actual JSP release on the control host. Run under the shared deployment lock."""
 import copy
+from contextlib import contextmanager
 import http.client
 import json
 import os
@@ -36,6 +37,99 @@ def aws(*args):
 
 def kube(*args, timeout=45):
     return json.loads(run(["kubectl", "-n", "notice", *args, "-o", "json"], "Kubernetes " + args[0], timeout))
+
+
+DESCHEDULER_MARKER = Path("/opt/devops/release-backups/descheduler-pending.json")
+
+def descheduler_kube(*args):
+    return json.loads(run(["kubectl","-n","kube-system",*args,"-o","json"],
+                          "Descheduler Kubernetes "+args[0],30))
+
+def descheduler_get():
+    return descheduler_kube("get","cronjob","smoke-descheduler")
+
+def descheduler_suspend(uid, before, after):
+    # Conditional JSON Patch avoids editing a replacement CronJob or unexpected state.
+    patch=[{"op":"test","path":"/metadata/uid","value":uid},
+           {"op":"test","path":"/spec/suspend","value":before},
+           {"op":"replace","path":"/spec/suspend","value":after}]
+    result=descheduler_kube("patch","cronjob","smoke-descheduler","--type=json",
+                           "-p",json.dumps(patch,separators=(",",":")))
+    require(result["metadata"]["uid"]==uid and result["spec"]["suspend"] is after,
+            "Descheduler patch not confirmed")
+
+def unfinished_descheduler_jobs(items, uid):
+    return [j for j in items
+            if any(o.get("kind")=="CronJob" and o.get("uid")==uid
+                   for o in j["metadata"].get("ownerReferences",[]))
+            and not any(c.get("type") in ("Complete","Failed") and c.get("status")=="True"
+                        for c in j.get("status",{}).get("conditions",[]))]
+
+def wait_descheduler_idle(uid, timeout=120):
+    deadline=time.monotonic()+timeout
+    quiet_since=None
+    while True:
+        job=descheduler_get()
+        require(job["metadata"]["uid"]==uid and job["spec"].get("suspend") is True,
+                "Descheduler changed concurrently")
+        items=descheduler_kube("get","jobs")["items"]
+        busy=bool(job.get("status",{}).get("active") or unfinished_descheduler_jobs(items,uid))
+        now=time.monotonic()
+        # Allow controller reconciliation and in-flight Job creation to settle.
+        if busy:
+            quiet_since=None
+        elif quiet_since is None:
+            quiet_since=now
+        elif now-quiet_since>=12:
+            print("DESCHEDULER IDLE VERIFIED",flush=True)
+            return
+        require(now<deadline,"Descheduler idle timeout")
+        time.sleep(3)
+
+@contextmanager
+def descheduler_guard():
+    marker=DESCHEDULER_MARKER
+    root=marker.parent
+    root.mkdir(mode=0o700,exist_ok=True)
+    require(not root.is_symlink() and root.stat().st_uid==os.getuid()
+            and root.stat().st_mode & 0o077==0,"backup dir not private")
+    require(not marker.exists() and not marker.is_symlink(),
+            "DESCHEDULER RECOVERY REQUIRED: inspect private marker with AWS owner")
+    job=descheduler_get()
+    uid=job["metadata"]["uid"]
+    original=job["spec"].get("suspend")
+    require(isinstance(original,bool),"Descheduler suspend state missing")
+    print("DESCHEDULER ORIGINAL suspend="+str(original).lower(),flush=True)
+    if original:
+        wait_descheduler_idle(uid)
+        yield
+        print("DESCHEDULER ORIGINAL SUSPENDED STATE PRESERVED",flush=True)
+        return
+    # Record intent before any mutation. A hard kill leaves evidence and blocks later releases.
+    fd=os.open(marker,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+    with os.fdopen(fd,"w") as out:
+        json.dump({"uid":uid,"originalSuspend":original},out)
+        out.flush(); os.fsync(out.fileno())
+    try:
+        descheduler_suspend(uid,False,True)
+        print("DESCHEDULER SUSPENDED",flush=True)
+        wait_descheduler_idle(uid)
+        yield
+    finally:
+        try:
+            current=descheduler_get()
+            require(current["metadata"]["uid"]==uid,"Descheduler UID changed")
+            state=current["spec"].get("suspend")
+            require(isinstance(state,bool),"Descheduler state unknown")
+            if state:
+                descheduler_suspend(uid,True,False)
+            current=descheduler_get()
+            require(current["metadata"]["uid"]==uid and current["spec"].get("suspend") is False,
+                    "Descheduler restoration not confirmed")
+            marker.unlink()
+            print("DESCHEDULER RESTORED suspend=false",flush=True)
+        except (Exception,KeyboardInterrupt):
+            raise ValueError("DESCHEDULER RECOVERY REQUIRED: inspect private marker with AWS owner") from None
 
 def canonical(actions):
     a = copy.deepcopy(actions)
@@ -351,15 +445,20 @@ def main():
     require((mode=="DEPLOY_SWITCH")== (len(sys.argv)==5),"artifact/mode mismatch")
     os.umask(0o077)
     e=Environment()
-    if mode=="DEPLOY_SWITCH" and not e.update_candidate(*sys.argv[2:]): return
-    _,active=e.slot(e.active,True)
-    _,candidate=e.slot(e.candidate,True)
-    e.guard(); check_http(e.host,PUBLIC_PORT,active)
     if mode=="VERIFY":
+        _,active=e.slot(e.active,True)
+        e.slot(e.candidate,True)
+        e.guard(); check_http(e.host,PUBLIC_PORT,active)
         print("HTTPS VERIFY SUCCESS: no deployment or routing mutation",flush=True)
         return
-    require(active[1]!=candidate[1],"distinct build commits required")
-    release(e,mode,active,candidate)
+    with descheduler_guard():
+        e.guard()
+        if mode=="DEPLOY_SWITCH" and not e.update_candidate(*sys.argv[2:]): return
+        _,active=e.slot(e.active,True)
+        _,candidate=e.slot(e.candidate,True)
+        e.guard(); check_http(e.host,PUBLIC_PORT,active)
+        require(active[1]!=candidate[1],"distinct build commits required")
+        release(e,mode,active,candidate)
 
 def interrupt(signum,frame):
     raise ValueError("release interrupted")
