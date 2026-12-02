@@ -115,4 +115,20 @@ class SiteUtilTest {
         assertEquals(2, SiteUtil.intSetting("0", 15, 2, 100));
         assertEquals(100, SiteUtil.intSetting("999", 15, 2, 100));
     }
+
+    @Test
+    void safeErrorHidesHostsAccountsAndIps() {
+        var e = new java.sql.SQLNonTransientConnectionException(
+            "Could not connect to address=(host=smoke-db.abc123.ap-northeast-2.rds.amazonaws.com)(port=3306)(type=primary) : "
+            + "Access denied for user 'boarduser'@'10.100.2.15' (using password: YES) jdbc:mariadb://10.0.0.5:3306/boarddb",
+            "28000", 1045);
+        String s = SiteUtil.safeError(e);
+        assertTrue(s.startsWith("SQLNonTransientConnectionException [28000] code=1045 - "), s);
+        assertFalse(s.contains("amazonaws"), s);
+        assertFalse(s.contains("boarduser"), s);
+        assertFalse(s.contains("10.100.2.15"), s);
+        assertFalse(s.contains("10.0.0.5"), s);
+        assertTrue(s.length() <= 201);
+        assertEquals("", SiteUtil.safeError(null));
+    }
 }

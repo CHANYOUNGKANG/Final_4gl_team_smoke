@@ -25,6 +25,8 @@
 - `ensureSchema` 는 준비된 뒤 잠금 없이 통과 (요청마다 synchronized 진입 제거)
 - 단위 테스트 5개 추가 (풀 포화·즉시 복귀·설정 범위·풀 기본값)
 
+**추가 (CloudWatch·로그 공유 후)** — RDS 연결 최대 37·CPU 6%·여유 메모리 133MiB, Redis 연결 13·CPU 2%, 워커 CPU 13%. k6: 503 4,618 · 200 2,108. Pod 로그에 오류가 없던 이유는 `notice.jsp`·`index.jsp`·`view.jsp` 가 DB 오류를 **로그 없이** 503 으로만 처리했기 때문 → 주소·계정·IP 를 가린 오류 요약(`SiteUtil.safeError`)을 `application.log` 로 남기도록 수정. RDS 메모리가 작아 DB 풀 기본값 15 → 10.
+
 **다음 작업** — 이우빈: RDS 인스턴스·`max_connections`, Blue+Green 최대 Pod 수 → `DB_POOL_MAX` 확정 / 강찬영: 병합·배포 후 같은 k6 시나리오(300·1,000 VU) 재시험 / 이준호: 재시험 결과로 값 조정·기록
 
 ---
