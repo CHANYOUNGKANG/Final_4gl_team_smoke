@@ -1,0 +1,20 @@
+# Allowlisted excerpt of user-provided Jenkins console, 2026-12-02 KST.
+# Unit-test mock lines precede actual release; elapsed_s=0.00 is synthetic.
+# Nonessential lines, endpoints, credentials and identifiers omitted.
+09:50:44 ROLLBACK VERIFIED active=green elapsed_s=0.00
+09:50:44 SWITCH VERIFIED elapsed_s=0.00
+09:50:44 RELEASE CHECK FAILED: synthetic post-switch assertion failure
+09:50:44 ROLLBACK VERIFIED active=green elapsed_s=0.00
+09:50:44 JSP ROLLBACK TEST SUCCESS (synthetic failure)
+09:50:44 Ran 12 tests in 0.036s
+09:50:51 ACTIVE=blue CANDIDATE=green
+09:50:56 SLOT blue READY=2 HEALTHY=2 COMMIT=1bf8322 POD_HTTP=PASS
+09:51:00 SLOT green READY=2 HEALTHY=2 COMMIT=c47bb89 POD_HTTP=PASS
+09:51:11 SWITCH REQUEST green
+09:51:34 SWITCH VERIFIED elapsed_s=22.52
+09:51:42 RELEASE CHECK FAILED: synthetic post-switch assertion failure
+09:52:07 ROLLBACK VERIFIED active=blue elapsed_s=25.02
+09:52:12 HTTP TOTAL=270 SUCCESS=270 FAILURE=0
+09:52:12 JSP ROLLBACK TEST SUCCESS (synthetic failure)
+09:52:13 Slack 발송 성공
+Finished: SUCCESS
