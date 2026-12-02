@@ -260,7 +260,7 @@
       <div class="f-row">
         <span class="f-lbl">문의 분야</span>
         <div class="chips">
-          <label><input type="radio" name="topic" value="서버 · 보안" checked><span>서버 · 보안</span></label>
+          <label><input type="radio" name="topic" value="서버 · 인프라" checked><span>서버 · 인프라</span></label>
           <label><input type="radio" name="topic" value="클라우드 이전"><span>클라우드 이전</span></label>
           <label><input type="radio" name="topic" value="CI/CD"><span>CI/CD</span></label>
           <label><input type="radio" name="topic" value="운영 · 기타"><span>운영 · 기타</span></label>
