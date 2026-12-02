@@ -44,6 +44,7 @@ PR 검사 [.github/workflows/app-build.yml](../.github/workflows/app-build.yml) 
 | `DB_DDL` | 설정 | `validate`(운영 기본): 앱은 테이블을 만들지 않고 확인만, 앱 계정은 SELECT·INSERT·UPDATE·DELETE 만 · `update`(H2 기본): 앱이 테이블 생성 |
 | `APP_SEED` | 설정 | 예시 글 입력. H2 기본 `true`, MariaDB 기본 `false` (이관 데이터 건수 보존) |
 | `MAIL_TO` `MAIL_FROM` `SMTP_HOST` `SMTP_PORT` | 설정 | 문의 접수 메일 알림. `MAIL_TO` 를 비우면 알림 끔 (AWS 기본) |
+| `SLACK_WEBHOOK_URL` | Secret | 문의 접수 슬랙 알림 (사내 메일 서버에 닿지 않는 AWS 용). 비우면 끔. `https://hooks.slack.com/services/` 주소만 사용, 로그에 주소를 남기지 않음 |
 | `COMPANY_ADDR` `COMPANY_TEL` `COMPANY_MAIL` | 설정 | 화면에 보이는 회사 연락처 |
 
 저장소에는 실제 주소·비밀번호를 두지 않는다. 온프레미스는 `/etc/tomcat-smoke.env`, EKS 는 ConfigMap·Secret 으로 넣는다.

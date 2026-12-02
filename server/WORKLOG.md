@@ -19,6 +19,23 @@
 
 ---
 
+## 2026-12-02 (수) · AWS 사이트 문의 → 슬랙 알림 (앱 수정, 배포 전)
+
+**배경** — `notice.smokess.men`(EKS)에서 문의를 보내도 사내 메일함에 오지 않음. 메일 서버(Postfix)는 VMware NAT 뒤 온프레미스 web 이라 AWS → 온프레미스로 들어오는 길이 없음 (11/30 운영 알림을 슬랙으로 바꾼 것과 같은 이유). 앱은 메일 실패와 무관하게 문의를 DB 에 저장한다.
+
+**바꾼 것** (`app/`, 코드만 · **아직 실행·배포 안 함**)
+- `SLACK_WEBHOOK_URL` 환경 변수가 있으면 문의 접수 후 슬랙으로 `[문의 #번호] 분야 · 회사 이름 / 이메일 · 연락처 / 내용 200자` 전송. 비어 있으면 꺼짐 → 온프레미스는 지금처럼 메일만
+- 입력값의 `<!channel>`·링크 문법은 `&lt;` 등으로 바꿔 글자로만 보이게, 웹훅은 `https://hooks.slack.com/services/` 만 허용, 실패해도 접수 유지·로그에 주소 미기록
+- `SiteUtil` 순수 함수 4개와 단위 테스트 3개 추가 (로컬 `javac` 로 함수 동작 확인, Maven 테스트는 PR CI 결과로 확인)
+
+**다음 작업**
+- 이준호: 슬랙 비공개 채널 `#smoke-inquiry` + 웹훅 생성 → 이우빈에게 DM 전달
+- 강찬영: 병합 후 이미지 빌드·블루그린 배포
+- 이우빈: Secret `SLACK_WEBHOOK_URL` 을 Blue·Green 에 연결, Pod → `hooks.slack.com` 외부 통신(NAT) 확인
+- 배포 후 이준호: 사이트 문의 → `#smoke-inquiry` 수신 확인·가린 캡처
+
+---
+
 ## 2026-11-30 (월) · 운영 알림을 슬랙 한 채널로 통합 (백업 · Grafana 장애·부하 · AWS 경보)
 
 **작업 목적** — 알림을 이준호 메일함이 아니라 팀 3명이 같이 보는 슬랙 `#smoke-alerts` 로 모은다. 메일 서버는 홈페이지 문의 전용. 순서·명령은 [구축 가이드](docs/1130-slack-alerts-guide.md), 설정은 [slack/](configuration/slack/README.md) · [Grafana 규칙](configuration/monitoring/grafana-alert-rules.md).

@@ -50,6 +50,10 @@
     static final String SMTP_HOST = env("SMTP_HOST", "127.0.0.1");
     static final int    SMTP_PORT = Integer.parseInt(env("SMTP_PORT", "25"));
 
+    // ---- 문의 슬랙 알림 (사내 메일 서버에 닿지 않는 AWS 환경용) ----
+    // 비어 있으면 끔. 실제 주소는 저장소에 두지 않고 Kubernetes Secret · 환경 변수로만 넣음. 로그에도 주소를 남기지 않음.
+    static final String SLACK_WEBHOOK_URL = env("SLACK_WEBHOOK_URL", "");
+
     // ---- 배포 정보 (블루그린: 화면 하단 · /health · /version · 검증 API servedBy) ----
     static final String APP_VERSION  = env("APP_VERSION", "1.1.0");
     static final String DEPLOY_COLOR = env("DEPLOY_COLOR", "local");
@@ -265,6 +269,23 @@
             smtpStep(in, out, ".", 250);
             try { smtpStep(in, out, "QUIT", 221); } catch (IOException ignore) {}
         }
+    }
+
+    /** 외부 라이브러리 없이 슬랙 Incoming Webhook 으로 메시지 1건 전송 (5초 제한) */
+    static void sendSlack(String text) throws IOException {
+        if (!SiteUtil.isSlackWebhook(SLACK_WEBHOOK_URL)) throw new IOException("SLACK_WEBHOOK_URL 형식이 슬랙 웹훅이 아님");
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) java.net.URI.create(SLACK_WEBHOOK_URL).toURL().openConnection();
+        try {
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(5000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            byte[] payload = SiteUtil.slackPayload(text).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            try (OutputStream o = c.getOutputStream()) { o.write(payload); }
+            int code = c.getResponseCode();
+            if (code != 200) throw new IOException("슬랙 응답 HTTP " + code);
+        } finally { c.disconnect(); }
     }
 
     static String hostName() {
