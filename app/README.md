@@ -45,7 +45,7 @@ PR 검사 [.github/workflows/app-build.yml](../.github/workflows/app-build.yml) 
 | `APP_SEED` | 설정 | 예시 글 입력. H2 기본 `true`, MariaDB 기본 `false` (이관 데이터 건수 보존) |
 | `MAIL_TO` `MAIL_FROM` `SMTP_HOST` `SMTP_PORT` | 설정 | 문의 접수 메일 알림. `MAIL_TO` 를 비우면 알림 끔 (AWS 기본) |
 | `SLACK_WEBHOOK_URL` | Secret | 문의 접수 슬랙 알림 (사내 메일 서버에 닿지 않는 AWS 용). 비우면 끔. `https://hooks.slack.com/services/` 주소만 사용, 로그에 주소를 남기지 않음 |
-| `DB_POOL_MAX` `DB_POOL_WAIT_MS` | 설정 | 운영 DB 커넥션 풀 (기본 Pod 당 10개, 대기 2000ms). (Blue+Green 최대 Pod 수) × `DB_POOL_MAX` + 여유 < RDS `max_connections` |
+| `DB_POOL_MAX` `DB_POOL_WAIT_MS` | 설정 | 운영 DB 커넥션 풀 (기본 Pod 당 4개, 대기 2000ms). (Blue+Green 롤아웃 중 최대 Pod 수) × `DB_POOL_MAX` + 관리용 여유 ≤ RDS `max_connections` — 12/02 기준 6 × 4 = 24 ≤ 30 |
 | `REDIS_POOL_MAX` `REDIS_POOL_WAIT_MS` | 설정 | Redis 연결 풀 (기본 32개, 대기 200ms). 풀이 잠깐 꽉 차면 그 요청만 DB 로 가고 10초 차단은 실제 Redis 장애 때만 |
 | `COMPANY_ADDR` `COMPANY_TEL` `COMPANY_MAIL` | 설정 | 화면에 보이는 회사 연락처 |
 

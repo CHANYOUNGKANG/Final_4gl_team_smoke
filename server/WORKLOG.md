@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-12-02 (수) · PR #63 DB 풀 크기 확정 — 이우빈 AWS 확인값 반영 (코드만, 배포 전)
+
+**이우빈 공유값** — RDS db.t3.micro `max_connections` 30 (Max_used 33, 한도 초과 거절 누적 2,500건), Blue/Green 각 2 Pod(HPA 없음, maxSurge 1) → 롤아웃 중 최대 6 Pod. 1,000 VU 시점 RDS 연결 37·CPU 5.99%, 전체 Pod 에서 `Too many connections`. 제안: `DB_POOL_MAX=4`.
+
+**코드에서 확인한 것** (브랜치 `server/1202-db-redis-pool`)
+- `DB_POOL_MAX`·`DB_POOL_WAIT_MS` 는 `kr.smoke.site.Db` 가 환경 변수로 읽음 (허용 범위 2~100, 250~30000ms)
+- DB 를 쓰는 8곳(`/`, `/notices`, 상세, 다운로드, 글쓰기, 문의, `/health`, 검증 API)이 모두 `getConn()` → 풀을 거치고 `finally` 에서 반납. 스키마 확인도 빌린 연결을 그대로 씀 → Pod 당 연결은 `DB_POOL_MAX` 를 넘지 않음. H2(CI)만 풀 밖
+- 운영 Probe(`render-notice-prod.py`): readiness `/health` 시간 제한 3초 > 풀 대기 2초, liveness 는 TCP → 풀이 붐벼도 Pod 재시작으로 번지지 않음
+
+**바꾼 것** — 환경 변수를 빠뜨려도 한도를 넘지 않도록 풀 기본값 10 → **4** (6 × 4 = 24 ≤ 30, 관리·백업 접속 여유 6). 테스트·`app/README.md` 갱신
+
+**다음 작업** — 강찬영: Blue/Green 에 `DB_POOL_MAX=4` 명시·배포 후 k6 300·1,000 VU 재시험 / 이우빈: 재시험 중 RDS 연결 수·거절 증가량 / 이준호: Pod 로그 `DB 오류` 건수 확인·값 조정
+
+**증빙** — PR #63
+
+---
+
 ## 2026-12-02 (수) · k6 1,000 VU 503 대응 — Redis 풀 포화 처리 · DB 커넥션 풀 (코드만, 배포 전)
 
 **배경** (강찬영 k6 결과) — 300 VU 통과, 1,000 VU 에서 HTTP 503 4,618건 = CloudWatch Target 5XX. 서비스는 정상 복귀(Pod 재시작 0, Redis HIT 5/5).

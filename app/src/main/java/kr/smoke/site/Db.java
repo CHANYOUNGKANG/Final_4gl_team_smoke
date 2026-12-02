@@ -40,7 +40,7 @@ public final class Db {
         if (url != null && url.startsWith("jdbc:mariadb:")) c.setDriverClassName("org.mariadb.jdbc.Driver");
         c.setUsername(user);
         c.setPassword(pass);
-        int size = SiteUtil.intSetting(max, 10, 2, 100);   // RDS 메모리가 작아(여유 133MiB) 보수적으로 10
+        int size = SiteUtil.intSetting(max, 4, 2, 100);   // RDS max_connections 30 ÷ 롤아웃 중 최대 6 Pod → 4 (6×4=24, 관리용 여유 6)
         c.setMaximumPoolSize(size);
         c.setMinimumIdle(Math.min(2, size));
         c.setConnectionTimeout(SiteUtil.intSetting(waitMs, 2000, 250, 30000));
