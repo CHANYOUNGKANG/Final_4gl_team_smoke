@@ -78,7 +78,15 @@
 1. 후보 배포 전 REDIS_* Secret 참조/DB_POOL_MAX/CPU 등 allowlist 설정 일치 검사, 누락 시 전환 차단. 실 운영 값을 저장소에 하드코딩하지 않는다.
 2. 정상 readiness와 부하 준비 상태를 구분; 후보 워밍업·단계적 전환·측정 지표 보강. 신규 Pod 지연 재현은 향후 과제, 현재 추가 부하 금지.
 3. HikariCP active/pending/timeout, Redis pool exhaustion, Tomcat thread, GC, container throttling delta 수집; 기존 RBAC 유지. 필요 시 별도 승인.
-4. 2,000 VU status0 원인 분리 및 장시간/혼합 부하 시험은 범위 외. 원시 JSON과 CD 로그, MariaDB 오류 원문, 1,500 상세 상태코드, 정확한 CloudWatch 툴팁 값은 미수집. 이미지 자료는 별도 마스킹 캡처 묶음 참조; 원본 성공 화면을 합성하지 않는다.
+4. 2,000 VU status0 원인 분리 및 장시간/혼합 부하 시험은 범위 외. 원시 JSON과 CD 로그, MariaDB 오류 원문, 1,500 상세 상태코드, 정확한 CloudWatch 툴팁 값은 미수집. 실제 마스킹 캡처는 [32장 색인](../evidence/1202-afternoon-screenshot-index.md) 참조; 원본 성공 화면을 합성하지 않는다.
 
 ## 발표용 근거
 [발표 제작 가이드](../../docs/presentation/cicd-day5-storyboard.md) · [CSV](1202-performance-observed.csv) · [CI #50 발췌](1202-ci50-excerpt.log) · [오전 HTTPS/롤백 698건](1202-final-release.md) · [11/30 자동 연쇄](1130-full-cicd-auto-release.md) · [PR63](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/63).
+
+## 실제 증빙 화면
+
+![개선 전 1,000 VU](../evidence/2026-12-02-performance/27-before-1000-abort-masked.webp)
+
+![개선 후 1,000 VU](../evidence/2026-12-02-performance/12-final-1000-summary-masked.webp)
+
+[CloudWatch ALB](../evidence/2026-12-02-performance/01-cloudwatch-alb-masked.webp) · [RDS](../evidence/2026-12-02-performance/02-cloudwatch-rds-masked.webp) · [Redis](../evidence/2026-12-02-performance/03-cloudwatch-redis-masked.webp) · [EC2](../evidence/2026-12-02-performance/04-cloudwatch-workers-masked.webp) · [전체 32장](../evidence/1202-afternoon-screenshot-index.md).
