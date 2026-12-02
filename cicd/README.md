@@ -18,7 +18,11 @@
 
 **작업일지** [WORKLOG.md](WORKLOG.md) · **Jenkins 설정** [jenkins/README.md](jenkins/README.md)
 
-## 현재 현황 (2026-11-30 오전)
+## 최신 현황 (2026-12-02)
+
+[DAY5 상세 검증](verification/1202-final-release.md) · [작업일지](WORKLOG.md). 실제 신규 이미지 배포 SUCCESS, Green 9409522 운영, 전환 23.55초, 통합 롤백 25.09초, 3개 시험 HTTPS 698/698 성공. Descheduler 자동 중지/복원 및 양 슬롯 Slack Secret 참조 유지. 운영 Redis 10/10 HTTP200, MISS1/HIT9. 아래 11/30 내용은 과거 기록이며 최신 상태는 DAY5 문서를 우선한다.
+
+## 과거 현황 (2026-11-30 오전)
 
 [DAY3 일지](../docs/daily/1130.md) · [실제 CI #18](verification/1130-notice-ci-build-18-auto.log) · [실제 Green 검증·AWS 인계](verification/1130-green-functional-check.md)
 
