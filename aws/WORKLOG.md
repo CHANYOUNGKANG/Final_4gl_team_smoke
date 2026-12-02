@@ -8,7 +8,81 @@
 
 ---
 
-## 2026-12-02 — DAY 5 AWS 운영 검증·부하 대응
+## 2026-12-02 — DAY 5 AWS 권한·HTTPS 공동 검증·성능 분석·비용 알림
+
+### 당일 수행 결과와 이번 게시 범위
+
+작업일은 **2026-12-02 KST**다. 당일 프로젝트 대화의 사용자 출력, 실제 첨부104이미지·CloudWatch 텍스트·Lambda ZIP, 최신 main의 팀 로그를 대조했다. 이번 게시에서는 AWS21캡처, 461행 지표 CSV/원문, SQL 화면 전사, 확보 당시 Lambda 코드와 상세 기록을 추가한다. AWS 인프라 명령·부하 시험을 이번 게시 과정에서 새로 실행한 것은 아니다. 이전 날짜의 성공을 당일 새 구축으로 반복 기록하지 않는다.
+
+[권한·HTTPS·문의 인계](infrastructure/1202-permissions-and-release.md) · [성능·CPU·DB 분석](operations/1202-performance-and-cpu.md) · [비용·Budgets](operations/1202-cost-monitoring.md) · [EFS/S3·백업 상태](operations/1202-storage-and-recovery.md) · [원문·시각 색인](verification/1202-source-index.md).
+
+### 목적·환경과 실제 순서
+
+전날의 권한·HTTPS 미확인 항목을 실제 Ansible 세션과 팀 전환 시험으로 보완하고, 부하 시험의 실패를 AWS 지표·DB 한도·CPU 누적값과 대조했다. Cost Explorer/SSM/Lambda는 비용 보고를, Scheduler는 반복 실행 설정을, Budgets/SNS/Amazon Q는 별도의 예산 경보 경로를 맡는다. EFS/S3/CloudFront는 공유 첨부의 동기화와 공개 전달 경로다. [공용 아키텍처](../docs/architecture/README.md)·[IP 계획](../docs/architecture/ip-plan.md)을 재사용하며 임의 구성 변경은 하지 않았다.
+
+리전 ap-northeast-2, Ansible 주체 ansadmin/smoke-ansible-role, 관리 ec2-user, namespace notice/kube-system을 구분한다. 실제 SQL 배너는 MariaDB10.11.19, Redis 화면은7.1.0/cache.t3.micro다. Lambda 확보 소스의 Python3.12 표기는 소스 설명이며 실행 환경 전체 실측 버전으로 확대하지 않는다. 기존 두 AZ EKS·TLS·Descheduler0.37.0 기반을 사용했고 확인되지 않은 도구 버전은 추가하지 않았다.
+
+| 단계 | 당일 확인 결과 | 근거·해석 |
+| --- | --- | --- |
+| 오전 권한 인계 | 실제 Ansible RBAC yes7/no3, IAM 443 allowed/80 implicitDeny·MissingContextValues[] | [실제 화면·명령](infrastructure/1202-permissions-and-release.md). 전체 최소권한 완료와 구분 |
+| HTTPS 공동 시험 | 22.52/25.02초, 23.38/25.09초 전환/복귀, 신규 전환23.55초, CSV합계698/698 | 강찬영 실제 로그3개·CSV3개 재집계. 합성 실패 뒤 실제 라우팅 복귀, AWS2 근거 연결 |
+| 문의 Slack | Secret/양 슬롯 참조/Pod egress 확인, 후속 서버 PR67 실제 문의#13 수신 | [서버 실제 기록](../server/verification/1202-ops-check.md). 세부 기능·수신은 공동 연동 결과 |
+| 비용·예산 | Lambda 수동 Succeeded/Slack200, rate4h 활성, Budgets ACTUAL80% 실제 Slack12:14 수신 | [상세](operations/1202-cost-monitoring.md). Scheduler 자동 호출·환불 완료와 구분 |
+| 초기 1000VU 조사 | Target5XX4618, SQL max_connections30·누적 오류, Worker/RDS/Redis/ALB461지표 | [원문 CLI](verification/1202-cloudwatch-cli-observed.log), [CSV](verification/1202-cloudwatch-observed.csv), [SQL](verification/1202-rds-sql-observed.log). 누적 오류를 단일 시험 원인으로 단정하지 않음 |
+| EFS/S3 재검증 | Blue/Green 동일37byte/SHA, 단발Job23초, S3직접403/CloudFront200·SHA일치, 테스트prefix삭제확인 | [스토리지](operations/1202-storage-and-recovery.md). CronJob은 suspend=True, 전체 버킷 삭제/복원 검증 아님 |
+| 최종 성능 공동 분석 | 1000VU55095·1500VU83183 PASS, 2000VU17896 중636 status0·약12초 중단 | [팀 결과](../cicd/verification/1202-performance-final.md). 최종Blue72c29ee, CPU500m. AWS는 지표/DB한도/CPU자료 담당 |
+| CPU333초 관측 | periods2722, throttled203=7.46%, 누적제한시간차13.199781초, 동일컨테이너·restart0 | 사용자16:05:52 메시지/PR64, 60초 k6만의 구간 아님. 실제PC파일은 미확보 |
+
+### 오류·해결과 미확인 범위
+
+초기 1000VU의 HTTP503 4618건 이후 서버 PR63이 Redis pool/HikariCP를 개선했고 CI/CD가 배포·Redis 환경 누락을 복구했다. 최종1000VU의503은0건이지만 5021건+응답미수신5건은 남았다.1500VU는 실패58건으로 임계치 내 PASS,2000VU는636건 응답미수신으로 FAIL다.500m→1000m A/B만으로 성능 향상을 확정하지 않았고500m로 복원됐다. [분석과 측정 구간](operations/1202-performance-and-cpu.md)을 따른다.
+
+초기 비용 ZIP은 그대로 보존했다. 예약 PR #68의 출처를 따라 추가 회수한 [v3 코드](operations/cost-report/latest-available-v3/README.md)는 이전 대화에서 생성·제공된 전문7130bytes이며 Support 분리·로그·계산이 실제 화면과 부합한다. AWS 배포 패키지와 바이트 동일성은 미확인이다. 누적80.24USD/Support29.97USD/추정잔여79.76USD는 표시 기준의 비용·설정값 계산이며 실제 크레딧 잔액·환불 확정이 아니다. 예산 경보의33.52USD와 기간·필터가 다른 비용 리포트80.24USD를 동일 기준으로 빼지 않는다. Redis는 단일 노드·Multi-AZ/자동failover 비활성이고 RDS 자동백업은1일·스냅샷3개 조회다. 당일 복원 시험으로 기재하지 않는다.
+
+### 실제 캡처 21장 — 목적·확인점·범위
+
+기존42장을 보존하고 신규21장을 추가했다. 업로드 시각·원본 파일명·보안 처리 방식은 [색인](evidence/1202-evidence-index.md)에 있다. 아래 상대경로는 실제 마스킹 사본이다. 팀 성능32캡처와 문의 수신 화면은 기존 경로로 재사용한다.
+
+| 번호 | 실제 화면 | 확인점·증명 범위 |
+| --- | --- | --- |
+| 1 | [Ansible EC2의 STS assumed-role과 notice Pod 4개 Running 확인](evidence/1202-ansible-sts-pods-masked.png) | smoke-ansible-role 주체와 시점별 4개 Pod 1/1 Running·재시작 0. 다른 API의 권한이나 이후 배포까지 증명하지 않음. |
+| 2 | [Ansible 실행 주체에서 Kubernetes 최소 권한 허용 7건·차단 3건 확인](evidence/1202-ansible-rbac-allow7-deny3-masked.png) | CronJob 개별 get/patch, Job get/list/watch, PDB get/list yes. CronJob 전체 patch·개별 delete·Job create no. 명시된 요청만 검증. |
+| 3 | [Descheduler 실제 실행 옵션·완료 Job·PDB 상태 확인](evidence/1202-descheduler-jobs-pdb-masked.png) | CronJob */5·Asia/Seoul·Suspend False, dry-run=false, Job 3개 Complete 1/1, 두 PDB minAvailable1/allowedDisruptions1. 장애 복구 실험 자체를 증명하지 않음. |
+| 4 | [RequestedRegion 문맥을 넣은 HTTPS Listener ModifyListener IAM 시뮬레이션](evidence/1202-iam-https-listener-allowed-masked.png) | elasticloadbalancing:ModifyListener allowed와 MissingContextValues=[]. IAM 정책 시뮬레이션이며 실제 리스너 변경 실행 결과가 아님. 포트 매핑은 앞선 002142 원본과 대조. |
+| 5 | [HTTP Listener의 ModifyListener 차단 시뮬레이션](evidence/1202-iam-http-listener-denied-masked.png) | HTTP 대상 implicitDeny와 MissingContextValues=[]. 정책 시뮬레이션 결과로서 실제 변경 요청 실패까지 증명하지 않음. 포트 매핑은 앞선 002142 원본과 대조. |
+| 6 | [Webhook 값을 출력하지 않고 Kubernetes Secret 생성](evidence/1202-slack-secret-created-masked.png) | read -s와 임시파일을 사용한 Secret 생성 및 Opaque/data1 확인. 값은 화면에 나타나지 않음. Secret 데이터 원문은 저장하지 않음. |
+| 7 | [Blue/Green 모두 Secret 참조와 실행 컨테이너 환경 변수 존재 확인](evidence/1202-slack-env-blue-green-masked.png) | 두 Deployment 2/2, 네 Pod 1/1 Running·재시작0, SLACK_WEBHOOK_URL→smoke-slack/SLACK_WEBHOOK_URL, 네 컨테이너 값 존재 OK. 알림 전송 기능 전체 성공과는 구분. |
+| 8 | [Pod에서 Slack 도메인 outbound와 공개 앱 health/notices 응답 확인](evidence/1202-slack-egress-public-health-masked.png) | hooks.slack.com 루트 HTTP302와 공개 /health·/notices HTTP200. Webhook 실제 메시지 수신이나 부하 시험 성공을 증명하지 않음. |
+| 9 | [비용 리포트 Lambda 수동 테스트 및 Slack HTTP200](evidence/1202-lambda-cost-manual-success-masked.png) | Test Event Succeeded, ok=true/slack_status200/ce_pages1, total80.24/support29.97. 정기 Scheduler 자동 실행 성공이 아님. 11:15 확보 ZIP과 최종 실행 코드의 버전 차이는 별도 명시. |
+| 10 | [비용 리포트 Scheduler 활성 상태와 반복 주기 확인](evidence/1202-cost-scheduler-enabled-masked.png) | smoke-cost-report-4h 활성, rate(4 hours), Asia/Seoul, 생성 12:06:01KST. 자동 트리거의 실행 성공·재시도·DLQ 검증은 이 화면으로 확인 불가. |
+| 11 | [AWS Budgets 알림 세 종류의 SNS 구독 확인](evidence/1202-budgets-sns-three-notifications-masked.png) | ACTUAL80%, FORECASTED100%, ACTUAL100% 각각 SNS smoke-alerts 등록 조회. 세 종류 모두 실제 발생했다고 뜻하지 않음. |
+| 12 | [실제 AWS Budgets Slack 알림 수신](evidence/1202-budgets-slack-alert-received-masked.png) | 12:14 Slack Amazon Q 메시지: 예산20USD/알림임계16USD/실제33.52USD. 예산 조정·자동 비용 절감·환불은 증명하지 않음. |
+| 13 | [지원 요금 분리 후 실제 수신한 비용 Slack 메시지](evidence/1202-cost-report-slack-corrected-masked.png) | 12:06KST 메시지: 누적80.24/Support29.97/제외비용50.27/평균6.28/설정크레딧160/추정잔여79.76USD. Cost Explorer 기반 추정으로 실제 크레딧 잔액이나 환불 확정이 아님. |
+| 14 | [MariaDB 실제 SQL로 연결 제한과 누적 상태 조회](evidence/1202-rds-sql-limits-counters-masked.png) | MariaDB10.11.19, max_connections30, max_user_connections0, connect_timeout10, wait_timeout28800. 누적 Aborted_connects4732/Connection_errors_max_connections2500/Max_used_connections33, 현재 Threads_connected3/Threads_running1. 특정 시험 구간의 증가량·원인으로 단정하지 않음. |
+| 15 | [SQL UTC 측정 시각과 연결 누적값 보존](evidence/1202-rds-sql-measured-at-masked.png) | 2026-12-02 03:47:56UTC, Connections412811·Threads_connected3, 오류누적2500/4732. 누적 집계의 시각 보완용이며 부하 구간 delta는 아님. |
+| 16 | [RDS 자동 백업 보존과 사용 가능한 스냅샷 확인](evidence/1202-rds-backups-snapshots-masked.png) | 자동 백업 활성화1Day, 최근 복원 가능 시각12/2 14:05KST, 자동 스냅샷3개 사용 가능. 실제 복원 리허설 성공·Multi-AZ는 이 화면으로 증명하지 않음. |
+| 17 | [Redis 실제 엔진·노드 수와 HA 미구현 상태 확인](evidence/1202-redis-single-node-ha-disabled-masked.png) | Redis7.1.0/cache.t3.micro/Available/샤드1·노드1, 다중AZ·자동장애조치 비활성화, 전송·저장암호화 활성화. Redis HA 완성으로 기록하지 않음. |
+| 18 | [Blue/Green에서 동일 EFS 테스트 파일과 SHA256 확인](evidence/1202-efs-blue-green-sha256-masked.png) | 두 Deployment 실행 컨테이너가 같은37byte 문자열 파일을 읽고 동일 SHA256. S3/CloudFront는 후속 검증 이미지와 연결하며 동기화 예약 실행까지 의미하지 않음. |
+| 19 | [EFS→S3 단발 검증 Job 완료와 정기 CronJob 중지 상태](evidence/1202-s3-oneoff-job-cron-suspended-masked.png) | smoke-s3-sync-role 인계, 지정 테스트 파일 upload, Job Complete1/1·23s, 기존 CronJob Suspend=True. CronJob 재개/자동실행 성공을 주장하지 않음. |
+| 20 | [S3 직접 접근 차단과 CloudFront 콘텐츠 동일성 확인](evidence/1202-s3-private-cloudfront-sha256-masked.png) | S3 직접HTTP403·CloudFrontHTTP200, 37byte 테스트 문자열과 EFS 동일 SHA256. 이 단일 객체에 대한 경로/무결성 검증. |
+| 21 | [S3 테스트 객체 삭제 후 올바른 리전으로 목록 재조회](evidence/1202-storage-test-object-cleanup-masked.png) | 객체 삭제 후 초기 KeyCount None과 명시 리전·no-paginate 재조회 KeyCount0 모두 보존. CloudFront 캐시 무효화나 모든 데이터 정리를 뜻하지 않음. |
+
+### 진행률과 다음 작업
+
+현재 HTTPS443 실제 전환·복귀 공동 근거는 예약 [PR #68](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/68)에서 AWS2에 등록됐다. 이번에는 연결 근거를 상세 보완한다. 기존 규칙상 **AWS1/2/3/4 각2점 =8/8(100%)**이며, DAY4의7/8 대비 DAY5 AWS2만1점 증가이며 이번 후속 보완으로 점수를 중복 가산하지 않는다. [근거 감사](../docs/progress/1202-aws-evidence-audit.md)와 [공식 집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)를 확인한다. 이 대표4개 이정표가 전체 NFR·장기운영·모든 장애 검증100%를 뜻하지 않는다. 다른 팀원 점수·산식은 변경하지 않는다.
+
+1. Scheduler 자동 실행의 CloudWatch/Slack 시각과 v3 제공 코드와 실제 배포본 대조, 지원 요금 처리 결과를 확인한다.
+2. NFR-05의 첨부 다운로드 동시부하·캐시 우회 경로,2000VU응답미수신 원인을 분리해 후속 시험을 합의한다. 이번 게시 중 추가부하는 실행하지 않는다.
+3. 개인 임시IAM회수/역할권한축소, 최종 운영values/RBAC, 배포설정 영속화와 guard강제종료 복원을 인계한다.
+4. S3정기동기화 재개 여부·RedisHA 및 백업보존 정책은 공용 설계·비용과 함께 합의한다. 임의 변경하지 않는다.
+
+인계는 기존 [#11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11), [#45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45), [#56](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/56)에 이어 기록한다. 현재 대화 검색17:15·첨부목록17:05KST까지의 접근 범위를 명시하며, 이미 확보한 자료를 다시 요청하지 않는다.
+
+---
+
+## 2026-12-02 — DAY 5 예약 게시 이력 (PR #68)
+
+17:27:33 KST에 병합된 최초 예약 게시의 당시 수집 범위를 보존한다. DB 한도 화면·코드·이미지·Budgets 등 후속 확보 결과는 위 상세 보완을 따른다. 이 기록을 별도 신규 실적으로 중복 계산하지 않는다.
 
 [상세 운영 기록](operations/1202-load-cost-and-https.md) · [CloudWatch 실제 수치 발췌](verification/1202-cloudwatch-metrics.log) · [출처·캡처 색인](verification/1202-source-index.md).
 
@@ -687,4 +761,3 @@ kubectl get pods -A
 **후속 작업** — AWS Load Balancer Controller, ALB Blue/Green 대상 그룹 구성. 실제 앱 배포, RDS/EFS 인계, 트래픽 전환과 복구 검증은 별도.
 
 **증빙** — [담당자 보고 및 인계 현황](infrastructure/eks-handoff-2026-11-26.md). Terraform 원본 및 실제 화면·로그 추가 제출 필요. 민감값은 제외했으며 공식 진행률 등록은 원본 근거 확보 후 진행.
-

@@ -14,6 +14,36 @@
 
 ## 최신 현황 — 2026-12-02 DAY 5
 
+[작업일지](WORKLOG.md) · [권한·HTTPS·문의](infrastructure/1202-permissions-and-release.md) · [성능·CPU](operations/1202-performance-and-cpu.md) · [비용 알림](operations/1202-cost-monitoring.md) · [스토리지·백업](operations/1202-storage-and-recovery.md) · [출처·시각](verification/1202-source-index.md)
+
+| 항목 | 최신 확인 결과 | 남은 범위 |
+| --- | --- | --- |
+| 실제 Ansible·IAM | RBAC yes7/no3, 443 allowed/80 implicitDeny·context누락없음 | 개인 임시 정책 회수·최종운영소스 |
+| HTTPS 공동 검증 | 실제 전환·복귀2회 및 신규배포1회, 698/698 HTTP200. guard suspend/복원 | 강제종료·복원실패 시나리오, 전체 준비구간 가용성 |
+| AWS 지표·성능 | CloudWatch461행, SQL연결한도30, CPU333초. 팀최종1000/1500VU PASS·2000VU FAIL | 첨부/캐시우회부하·응답미수신 원인·장기운영성능 |
+| 비용·알림 | Lambda수동Slack성공, Scheduler4h활성. Budgets ACTUAL80% Slack수신. 문의#13수신은 서버PR67공동근거 | Scheduler 자동실행·v3 배포본 동일성·지원 요금 처리 |
+| 스토리지·백업 | EFS양슬롯SHA·단발Job23초·S3직접403/CloudFront200·테스트객체정리. RDS백업1일·snapshot3개 | 정기동기화중지 유지, Redis단일노드·HA비활성 |
+
+**AWS 대표 구축 이정표 8/8점(100%) 판정**: AWS1=2, AWS2=2, AWS3=2, AWS4=2. DAY4의7/8에서 현재HTTPS443전환·복귀 실증을 연결한 예약 PR #68이 AWS2를1점 보완했다. 이번 실제 캡처·원문 추가는8/8을 유지하며 중복 가산하지 않는다. [기존산식·판정근거](../docs/progress/1202-aws-evidence-audit.md) · [최신공식집계](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1). 전체 요구사항·운영 준비가 모두 끝났다는 의미는 아니다. CI/CD·서버의 구현/시험은 공동근거로 연결하며 개인실적으로 합산하지 않는다.
+
+### DAY5 대표 화면
+
+![실제 Ansible 권한 허용7·차단3](evidence/1202-ansible-rbac-allow7-deny3-masked.png)
+
+![Budgets 실제 예산 경보 Slack 수신](evidence/1202-budgets-slack-alert-received-masked.png)
+
+신규 실제 마스킹 **21장**, 기존42장 보존으로 AWS63장이다. [번호별 확인점·원본시각](evidence/1202-evidence-index.md) · [발표후보](../docs/presentation/README.md). CloudWatch 지표461행과 초기 Lambda 원문, 후속 제공 [v3 원문](operations/cost-report/latest-available-v3/README.md)을 추가했다. 팀 성능32캡처·문의수신은 재사용한다. v3의 로그·계산은 실제 화면과 부합하지만 AWS 배포 패키지와 바이트 동일성은 확인하지 않았다.
+
+### 다음 작업 — DAY5 기준
+
+1. Scheduler 실제 자동실행·v3 배포본 대조와 비용 처리 결과를 연결한다.
+2. 2000VU응답미수신과 첨부/캐시우회 NFR-05를 별도로 검증한다.
+3. 개인IAM회수·운영설정영속화·guard강제종료복원, RedisHA·정기동기화 운영방침을 합의한다.
+
+## 12/02 예약 게시 이력 — PR #68
+
+아래는 17:27:33 KST 병합된 [PR #68](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/68)의 수집 당시 기록이다. 이미지 미게시·자료 미확보는 맨 위 후속 보완에서 갱신했다.
+
 [DAY5 작업일지](WORKLOG.md) · [운영 검증 상세](operations/1202-load-cost-and-https.md) · [실제 CloudWatch 발췌](verification/1202-cloudwatch-metrics.log) · [출처 색인](verification/1202-source-index.md).
 
 | 항목 | 확인 결과 | 남은 범위 |
@@ -195,4 +225,3 @@ VPC·서브넷·보안 그룹은 서비스와 관리 통신의 경계를 구성�
 4. **이우빈:** ALB 전환·복귀, 데이터 이관 대조, 워커 장애·복구 시간·비용을 실제 실행 순서대로 기록한다.
 
 아웃바운드 캡처는 전체 트래픽 `0.0.0.0/0` 규칙을 보여 주지만 화면에 SG 이름이 없다. 어느 SG인지 원본 문맥과 대조한 뒤 필요한 최소 권한 범위를 협의한다. 이미 제한한 것처럼 기록하거나 이번 문서 작업으로 AWS 구성을 임의 변경하지 않는다.
-

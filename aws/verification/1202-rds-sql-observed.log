@@ -1,0 +1,80 @@
+# 2026-12-02 MariaDB 실제 화면 선택 전사 — 새 실행 로그 아님
+# 원본 1: image(20261202-034616).png, 업로드 12:46:15 KST.
+# 원본 2: image(20261202-034822).png, 업로드 12:48:21 KST.
+# 화면의 명령·반환값 순서를 보존. 연결 ID는 제외; 접속 주소·암호·사용자 권한은 화면으로 확인 불가.
+# 원본 이미지: ../evidence/1202-rds-sql-limits-counters-masked.png
+#              ../evidence/1202-rds-sql-measured-at-masked.png
+# 누적값을 특정 부하 시험의 차분으로 사용하지 않는다. 오류 메시지 원문이 아님.
+
+# 화면 1 — 버전과 전역 변수
+Server version: 10.11.19-MariaDB-log managed by https://aws.amazon.com/rds/
+
+SHOW GLOBAL VARIABLES
+WHERE Variable_name IN (
+  'max_connections',
+  'max_user_connections',
+  'connect_timeout',
+  'wait_timeout'
+);
+
++----------------------+-------+
+| Variable_name        | Value |
++----------------------+-------+
+| connect_timeout      | 10    |
+| max_connections      | 30    |
+| max_user_connections | 0     |
+| wait_timeout         | 28800 |
++----------------------+-------+
+4 rows in set (0.002 sec)
+
+SHOW GLOBAL STATUS
+WHERE Variable_name IN (
+  'Threads_connected',
+  'Threads_running',
+  'Max_used_connections',
+  'Max_used_connections_time',
+  'Connection_errors_max_connections',
+  'Aborted_connects',
+  'Uptime'
+);
+
++----------------------------------+--------+
+| Variable_name                    | Value  |
++----------------------------------+--------+
+| Aborted_connects                 | 4732   |
+| Connection_errors_max_connections| 2500   |
+| Max_used_connections             | 33     |
+| Threads_connected                | 3      |
+| Threads_running                  | 1      |
+| Uptime                           | 420390 |
++----------------------------------+--------+
+6 rows in set (0.000 sec)
+
+# 화면 2 — UTC 시각과 누적 연결 통계
+SELECT UTC_TIMESTAMP() AS measured_at;
++---------------------+
+| measured_at         |
++---------------------+
+| 2026-12-02 03:47:56 |
++---------------------+
+1 row in set (0.001 sec)
+
+SHOW GLOBAL STATUS
+WHERE Variable_name IN (
+  'Connections',
+  'Threads_connected',
+  'Max_used_connections',
+  'Connection_errors_max_connections',
+  'Aborted_connects'
+);
+
++----------------------------------+--------+
+| Variable_name                    | Value  |
++----------------------------------+--------+
+| Aborted_connects                 | 4732   |
+| Connection_errors_max_connections| 2500   |
+| Connections                      | 412811 |
+| Max_used_connections             | 33     |
+| Threads_connected                | 3      |
++----------------------------------+--------+
+5 rows in set (0.002 sec)
