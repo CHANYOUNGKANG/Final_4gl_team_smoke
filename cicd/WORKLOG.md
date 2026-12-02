@@ -2,6 +2,10 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-12-02 · DAY5 실제 HTTPS 배포·Descheduler·Redis 운영 확인
+
+- [상세 실측·재현·증빙](verification/1202-final-release.md): RBAC 7/7 허용·3/3 제한, HTTPS rollback 270/270, guard rollback 274/274, 실제 DEPLOY_SWITCH 154/154, 총698/698 실패0. 전환 23.55s, 통합 롤백 25.09s. PR59 main 병합, Python19/19, CI45 Maven19/19·ECR 성공. Green 9409522 운영, Blue standby, Pod4 Ready/restart0, PDB/Secret 유지 및 marker clear. 운영 Redis MISS1/HIT9 HTTP200; 11/30 격리 fallback4/4 별도. 문의 알림 수신·동일조건 성능 비교·강제 종료 시험 미확인. 이정표 점수 임의 변경 없음.
+
 ## 2026-12-01 · HTTPS CI/CD 인계 및 실제 Jenkins VERIFY 성공
 
 - [DAY4 상세 실측·재현·운영 인계](verification/1201-https-handoff.md): Cloudflare → Route 53 notice 서브도메인, ACM, ALB 80→443 301 및 실제 HTTPS 200, DB/Storage UP. 루트 도메인 오검증 해결. 두 워커 Blue/Green 각 1개 분산 확인.
