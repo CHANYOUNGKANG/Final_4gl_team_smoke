@@ -1,0 +1,18 @@
+# Allowlisted excerpt of user-provided Jenkins console, 2026-12-02 KST.
+# Unit-test mock lines precede actual release; elapsed_s=0.00 is synthetic.
+# Nonessential lines, endpoints, credentials and identifiers omitted.
+10:39:12 NOTICE CI MODE: scm=true autoPublish=true docker=true ecr=true
+10:39:12 commit=9409522281d21f2db18586728a04d31468d88450
+10:39:20 [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+10:39:20 [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+10:39:20 [INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+10:39:21 [INFO] BUILD SUCCESS
+10:39:21 [INFO] Total time:  7.104 s
+10:39:29 NOTICE OCI REVISION VERIFIED: 9409522281d21f2db18586728a04d31468d88450
+10:39:42 commit=9409522281d21f2db18586728a04d31468d88450
+10:39:42 tag=notice-9409522281d21f2db18586728a04d31468d88450-45
+10:39:42 digest=sha256:3ab2bd907cc6e37d6065a4a2c049d30d6c7b1e66c56f309985eea5346edf0969
+10:39:42 NOTICE ECR PUSH VERIFIED
+10:39:42 NOTICE CI OK: build=45 commit=9409522281d21f2db18586728a04d31468d88450
+Approved actual JSP handoff: skipped
+Finished: SUCCESS
