@@ -1,0 +1,409 @@
+# 2026-12-02 CloudWatch 실제 사용자 첨부 CLI 출력의 허용 목록 발췌
+# 출처: 붙여넣은 텍스트(1)(20261202-032746).txt (Library 생성 12:27:44 KST)
+# 조회 시간: 02:30–03:05 UTC(11:30–12:05 KST). EC2 300s, 그 외 60s.
+# 숫자/UTC/단위/지표만 추출. 식별자, 실제 주소, 계정·ARN 제외. 없는 데이터는 보간하지 않음.
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 5.893893294761168 | 5.893893294761168 | 2026-12-02T02:30:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.9549248747913186 | 2.9549248747913186 | 2026-12-02T02:31:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7974822659606358 | 2.7974822659606358 | 2026-12-02T02:32:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.9048898979949582 | 2.9048898979949582 | 2026-12-02T02:33:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.3862486687965925 | 3.3862486687965925 | 2026-12-02T02:34:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 4.874465811965812 | 4.874465811965812 | 2026-12-02T02:35:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.933333333333333 | 2.933333333333333 | 2026-12-02T02:36:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.8666666666666667 | 2.8666666666666667 | 2026-12-02T02:37:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.8144620047629356 | 2.8144620047629356 | 2026-12-02T02:38:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.1024302370189982 | 3.1024302370189982 | 2026-12-02T02:39:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 4.825 | 4.825 | 2026-12-02T02:40:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.983333333333333 | 2.983333333333333 | 2026-12-02T02:41:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.8144620047629356 | 2.8144620047629356 | 2026-12-02T02:42:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.8368912330909635 | 2.8368912330909635 | 2026-12-02T02:43:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.35828376662434 | 3.35828376662434 | 2026-12-02T02:44:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 5.378578791607089 | 5.378578791607089 | 2026-12-02T02:45:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7332877785370244 | 2.7332877785370244 | 2026-12-02T02:46:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.049137052445157 | 3.049137052445157 | 2026-12-02T02:47:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.184025006650705 | 3.184025006650705 | 2026-12-02T02:48:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.843752084862232 | 2.843752084862232 | 2026-12-02T02:49:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 4.6290118102355375 | 4.6290118102355375 | 2026-12-02T02:50:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.9537058608180518 | 2.9537058608180518 | 2026-12-02T02:51:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7998133457769483 | 2.7998133457769483 | 2026-12-02T02:52:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.408503758521259 | 3.408503758521259 | 2026-12-02T02:53:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.041818757604547 | 3.041818757604547 | 2026-12-02T02:54:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 4.916830561018701 | 4.916830561018701 | 2026-12-02T02:55:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.747987036851425 | 2.747987036851425 | 2026-12-02T02:56:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.766666666666666 | 2.766666666666666 | 2026-12-02T02:57:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.075848767997872 | 3.075848767997872 | 2026-12-02T02:58:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.900338372810161 | 2.900338372810161 | 2026-12-02T02:59:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 6.490035248325286 | 6.490035248325286 | 2026-12-02T03:00:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 5.991666666666666 | 5.991666666666666 | 2026-12-02T03:01:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.1198522437977334 | 3.1198522437977334 | 2026-12-02T03:02:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.9978016121510893 | 2.9978016121510893 | 2026-12-02T03:03:00+00:00 | Percent
+AWS/RDS/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.0071670815443476 | 3.0071670815443476 | 2026-12-02T03:04:00+00:00 | Percent
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:30:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:31:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:32:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:33:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:34:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:35:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:36:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:37:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:38:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:39:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:40:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:41:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:42:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:43:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:44:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:45:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:46:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:47:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:48:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:49:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:50:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:51:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:52:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:53:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:54:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:55:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:56:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:57:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:58:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:59:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:00:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 37.0 | 37.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:02:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:03:00+00:00 | Count
+AWS/RDS/DatabaseConnections | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:04:00+00:00 | Count
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 157106176.0 | 2026-12-02T02:30:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152793088.0 | 2026-12-02T02:31:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152363008.0 | 2026-12-02T02:32:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152297472.0 | 2026-12-02T02:33:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 156160000.0 | 2026-12-02T02:34:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 153591808.0 | 2026-12-02T02:35:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151269376.0 | 2026-12-02T02:36:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151158784.0 | 2026-12-02T02:37:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151121920.0 | 2026-12-02T02:38:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 153694208.0 | 2026-12-02T02:39:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152031232.0 | 2026-12-02T02:40:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151310336.0 | 2026-12-02T02:41:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151388160.0 | 2026-12-02T02:42:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150786048.0 | 2026-12-02T02:43:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152449024.0 | 2026-12-02T02:44:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150884352.0 | 2026-12-02T02:45:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150634496.0 | 2026-12-02T02:46:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150659072.0 | 2026-12-02T02:47:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 149938176.0 | 2026-12-02T02:48:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152989696.0 | 2026-12-02T02:49:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151183360.0 | 2026-12-02T02:50:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 149831680.0 | 2026-12-02T02:51:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151138304.0 | 2026-12-02T02:52:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 154537984.0 | 2026-12-02T02:53:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 153411584.0 | 2026-12-02T02:54:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 151298048.0 | 2026-12-02T02:55:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150315008.0 | 2026-12-02T02:56:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 150155264.0 | 2026-12-02T02:57:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 154345472.0 | 2026-12-02T02:58:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 152956928.0 | 2026-12-02T02:59:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 149327872.0 | 2026-12-02T03:00:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 140718080.0 | 2026-12-02T03:01:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 139366400.0 | 2026-12-02T03:02:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 144240640.0 | 2026-12-02T03:03:00+00:00 | Bytes
+AWS/RDS/FreeableMemory | Minimum | Timestamp | Unit | 143126528.0 | 2026-12-02T03:04:00+00:00 | Bytes
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:30:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:31:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:32:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:33:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:34:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:35:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.002 | 0.002 | 2026-12-02T02:36:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:37:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:38:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:39:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:40:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:41:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:42:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:43:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:44:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.002 | 0.002 | 2026-12-02T02:45:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:46:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:47:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:48:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:49:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:50:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.002 | 0.002 | 2026-12-02T02:51:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:52:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:53:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:54:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:55:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.002 | 0.002 | 2026-12-02T02:56:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:57:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:58:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T02:59:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.001 | 0.001 | 2026-12-02T03:00:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:01:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:02:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:03:00+00:00 | Seconds
+AWS/RDS/ReadLatency | Average | Maximum | Timestamp | Unit | 0.0 | 0.0 | 2026-12-02T03:04:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0005333333333333334 | 0.0005333333333333334 | 2026-12-02T02:30:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0006153846153846154 | 0.0006153846153846154 | 2026-12-02T02:31:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0005714285714285715 | 0.0005714285714285715 | 2026-12-02T02:32:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.001121951219512195 | 0.001121951219512195 | 2026-12-02T02:33:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0002666666666666667 | 0.0002666666666666667 | 2026-12-02T02:34:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.001108910891089109 | 0.001108910891089109 | 2026-12-02T02:35:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00034782608695652176 | 0.00034782608695652176 | 2026-12-02T02:36:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00024 | 0.00024 | 2026-12-02T02:37:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00016326530612244898 | 0.00016326530612244898 | 2026-12-02T02:38:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00020689655172413793 | 0.00020689655172413793 | 2026-12-02T02:39:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.001045045045045045 | 0.001045045045045045 | 2026-12-02T02:40:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0008484848484848485 | 0.0008484848484848485 | 2026-12-02T02:41:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00016666666666666666 | 0.00016666666666666666 | 2026-12-02T02:42:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0004 | 0.0004 | 2026-12-02T02:43:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0008979591836734694 | 0.0008979591836734694 | 2026-12-02T02:44:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0013577981651376146 | 0.0013577981651376146 | 2026-12-02T02:45:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0009230769230769231 | 0.0009230769230769231 | 2026-12-02T02:46:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00035087719298245617 | 0.00035087719298245617 | 2026-12-02T02:47:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0014468085106382979 | 0.0014468085106382979 | 2026-12-02T02:48:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00019047619047619048 | 0.00019047619047619048 | 2026-12-02T02:49:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0007272727272727273 | 0.0007272727272727273 | 2026-12-02T02:50:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0008547008547008547 | 0.0008547008547008547 | 2026-12-02T02:51:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0007499999999999999 | 0.0007499999999999999 | 2026-12-02T02:52:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0003255813953488372 | 0.0003255813953488372 | 2026-12-02T02:53:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0021454545454545454 | 0.0021454545454545454 | 2026-12-02T02:54:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0011130434782608697 | 0.0011130434782608697 | 2026-12-02T02:55:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0004528301886792453 | 0.0004528301886792453 | 2026-12-02T02:56:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0005714285714285715 | 0.0005714285714285715 | 2026-12-02T02:57:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0005842696629213482 | 0.0005842696629213482 | 2026-12-02T02:58:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00029752066115702476 | 0.00029752066115702476 | 2026-12-02T02:59:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0003711340206185567 | 0.0003711340206185567 | 2026-12-02T03:00:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00096 | 0.00096 | 2026-12-02T03:01:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0006197183098591549 | 0.0006197183098591549 | 2026-12-02T03:02:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.00043835616438356166 | 0.00043835616438356166 | 2026-12-02T03:03:00+00:00 | Seconds
+AWS/RDS/WriteLatency | Average | Maximum | Timestamp | Unit | 0.0002711864406779661 | 0.0002711864406779661 | 2026-12-02T03:04:00+00:00 | Seconds
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7594741947352577 | 2.7594741947352577 | 2026-12-02T02:30:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.6332894451759135 | 2.6332894451759135 | 2026-12-02T02:31:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.5000833361112034 | 2.5000833361112034 | 2026-12-02T02:32:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.430942906142293 | 2.430942906142293 | 2026-12-02T02:33:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.8693447217402905 | 2.8693447217402905 | 2026-12-02T02:34:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.3177762639772705 | 2.3177762639772705 | 2026-12-02T02:35:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.5096299754873352 | 2.5096299754873352 | 2026-12-02T02:36:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.5823864582986236 | 2.5823864582986236 | 2026-12-02T02:37:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.183296945050916 | 2.183296945050916 | 2026-12-02T02:38:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.263123611644648 | 2.263123611644648 | 2026-12-02T02:39:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.76973749875237 | 2.76973749875237 | 2026-12-02T02:40:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.3983420520448577 | 2.3983420520448577 | 2026-12-02T02:41:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.354252628776787 | 2.354252628776787 | 2026-12-02T02:42:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.2849708958086627 | 2.2849708958086627 | 2026-12-02T02:43:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.358569190252359 | 2.358569190252359 | 2026-12-02T02:44:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.2867881852048964 | 2.2867881852048964 | 2026-12-02T02:45:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.263123611644648 | 2.263123611644648 | 2026-12-02T02:46:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7908759184897614 | 2.7908759184897614 | 2026-12-02T02:47:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.5042847396708656 | 2.5042847396708656 | 2026-12-02T02:48:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.226521456328491 | 2.226521456328491 | 2026-12-02T02:49:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.4842028043148434 | 2.4842028043148434 | 2026-12-02T02:50:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.562989430799285 | 2.562989430799285 | 2026-12-02T02:51:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.4064082067679187 | 2.4064082067679187 | 2026-12-02T02:52:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.336837203113565 | 2.336837203113565 | 2026-12-02T02:53:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.7703113009242273 | 3.7703113009242273 | 2026-12-02T02:54:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.2812343452559865 | 3.2812343452559865 | 2026-12-02T02:55:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.5185776270510196 | 2.5185776270510196 | 2026-12-02T02:56:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.4813273848313195 | 2.4813273848313195 | 2026-12-02T02:57:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.2499625006249895 | 2.2499625006249895 | 2026-12-02T02:58:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.1796279657914877 | 2.1796279657914877 | 2026-12-02T02:59:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 3.421863291982349 | 3.421863291982349 | 2026-12-02T03:00:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.7519722467768566 | 2.7519722467768566 | 2026-12-02T03:01:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.135575687805529 | 2.135575687805529 | 2026-12-02T03:02:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.245994642886852 | 2.245994642886852 | 2026-12-02T03:03:00+00:00 | Percent
+AWS/ElastiCache/CPUUtilization | Average | Maximum | Timestamp | Unit | 2.326240661686233 | 2.326240661686233 | 2026-12-02T03:04:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.4167361226871145 | 0.4167361226871145 | 2026-12-02T02:30:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.48341390231705283 | 0.48341390231705283 | 2026-12-02T02:31:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T02:32:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.48341390231705283 | 0.48341390231705283 | 2026-12-02T02:33:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 1.0833333333333333 | 1.0833333333333333 | 2026-12-02T02:34:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:35:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2999500083319447 | 0.2999500083319447 | 2026-12-02T02:36:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3167722574191397 | 0.3167722574191397 | 2026-12-02T02:37:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:38:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:39:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T02:40:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:41:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T02:42:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:43:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2999500083319447 | 0.2999500083319447 | 2026-12-02T02:44:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:45:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.31666666666666665 | 0.31666666666666665 | 2026-12-02T02:46:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2834278092697566 | 0.2834278092697566 | 2026-12-02T02:47:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.31666666666666665 | 0.31666666666666665 | 2026-12-02T02:48:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2833805634272379 | 0.2833805634272379 | 2026-12-02T02:49:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.316719453242207 | 0.316719453242207 | 2026-12-02T02:50:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2999500083319447 | 0.2999500083319447 | 2026-12-02T02:51:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3001000333444481 | 0.3001000333444481 | 2026-12-02T02:52:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T02:53:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 2.0996500583236126 | 2.0996500583236126 | 2026-12-02T02:54:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 1.4671557185728576 | 1.4671557185728576 | 2026-12-02T02:55:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2833333333333333 | 0.2833333333333333 | 2026-12-02T02:56:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T02:57:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.316719453242207 | 0.316719453242207 | 2026-12-02T02:58:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.2833805634272379 | 0.2833805634272379 | 2026-12-02T02:59:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T03:00:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.516752792132022 | 0.516752792132022 | 2026-12-02T03:01:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.3 | 0.3 | 2026-12-02T03:02:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.316719453242207 | 0.316719453242207 | 2026-12-02T03:03:00+00:00 | Percent
+AWS/ElastiCache/EngineCPUUtilization | Average | Maximum | Timestamp | Unit | 0.30005000833472245 | 0.30005000833472245 | 2026-12-02T03:04:00+00:00 | Percent
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:30:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:31:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:32:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:33:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:34:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:35:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:36:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:37:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:38:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:39:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:40:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:41:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:42:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:43:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:44:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:45:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:46:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:47:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:48:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:49:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:50:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:51:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:52:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:53:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:54:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:55:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:56:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:57:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:58:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T02:59:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T03:00:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T03:02:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T03:03:00+00:00 | Count
+AWS/ElastiCache/CurrConnections | Average | Maximum | Timestamp | Unit | 13.0 | 13.0 | 2026-12-02T03:04:00+00:00 | Count
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5923738479614258 | 1.5923738479614258 | 2026-12-02T02:30:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5554229418436685 | 1.5554229418436685 | 2026-12-02T02:31:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5554229418436685 | 1.5554229418436685 | 2026-12-02T02:32:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.591736078262329 | 1.591736078262329 | 2026-12-02T02:33:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:34:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:35:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:36:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:37:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:38:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:39:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:40:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:41:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:42:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:43:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:44:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:45:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:46:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:47:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:48:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:49:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:50:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:51:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:52:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5555481115976968 | 1.5555481115976968 | 2026-12-02T02:53:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5966951847076416 | 1.5966951847076416 | 2026-12-02T02:54:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T02:55:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T02:56:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T02:57:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T02:58:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T02:59:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556693077087402 | 1.5556693077087402 | 2026-12-02T03:00:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5560189882914224 | 1.5560189882914224 | 2026-12-02T03:01:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5560110410054526 | 1.5560110410054526 | 2026-12-02T03:02:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556673208872476 | 1.5556673208872476 | 2026-12-02T03:03:00+00:00 | Percent
+AWS/ElastiCache/DatabaseMemoryUsagePercentage | Average | Maximum | Timestamp | Unit | 1.5556673208872476 | 1.5556673208872476 | 2026-12-02T03:04:00+00:00 | Percent
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:30:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:31:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:32:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:33:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:34:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:35:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:36:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:37:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:38:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:39:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:40:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:41:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:42:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:43:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:44:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:45:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:46:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:47:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:48:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:49:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:50:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:51:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:52:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:53:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:54:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:55:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:56:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:57:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:58:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:59:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:00:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:02:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:03:00+00:00 | Count
+AWS/ElastiCache/Evictions | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:04:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 1023.0 | 2026-12-02T02:30:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 780.0 | 2026-12-02T02:31:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:32:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 2200.0 | 2026-12-02T02:33:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 3778.0 | 2026-12-02T02:34:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 1.0 | 2026-12-02T02:35:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:36:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:37:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:38:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:39:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:40:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:41:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:42:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:43:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:44:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:45:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 1.0 | 2026-12-02T02:46:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 2.0 | 2026-12-02T02:47:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:48:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 2.0 | 2026-12-02T02:49:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 3.0 | 2026-12-02T02:50:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:51:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:52:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:53:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 14023.0 | 2026-12-02T02:54:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 3605.0 | 2026-12-02T02:55:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:56:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:57:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:58:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T02:59:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:00:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 7208.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 2.0 | 2026-12-02T03:02:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 6.0 | 2026-12-02T03:03:00+00:00 | Count
+AWS/ApplicationELB/RequestCount | Sum | Timestamp | Unit | 0.0 | 2026-12-02T03:04:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_ELB_4XX_Count | Sum | Timestamp | Unit | 2.0 | 2026-12-02T02:34:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_ELB_4XX_Count | Sum | Timestamp | Unit | 475.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_ELB_5XX_Count | Sum | Timestamp | Unit | 3.0 | 2026-12-02T02:33:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_Target_4XX_Count | Sum | Timestamp | Unit | 1.0 | 2026-12-02T02:30:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_Target_4XX_Count | Sum | Timestamp | Unit | 1.0 | 2026-12-02T02:50:00+00:00 | Count
+AWS/ApplicationELB/HTTPCode_Target_5XX_Count | Sum | Timestamp | Unit | 4618.0 | 2026-12-02T03:01:00+00:00 | Count
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.01125743235951386 | 2026-12-02T02:30:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.013080755416093534 | 2026-12-02T02:31:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.05529644205149292 | 2026-12-02T02:33:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.007758913508161132 | 2026-12-02T02:34:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.011149 | 2026-12-02T02:35:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.0046 | 2026-12-02T02:46:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.008632271119343584 | 2026-12-02T02:47:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.005611066952969258 | 2026-12-02T02:49:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.004288889264684712 | 2026-12-02T02:50:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.08294619745048784 | 2026-12-02T02:54:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.06002620532310237 | 2026-12-02T02:55:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 1.3221806223583479 | 2026-12-02T03:01:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.018497456617108228 | 2026-12-02T03:02:00+00:00 | Seconds
+AWS/ApplicationELB/TargetResponseTime | p95 | 0.009621388670079832 | 2026-12-02T03:03:00+00:00 | Seconds

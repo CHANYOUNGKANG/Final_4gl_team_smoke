@@ -151,3 +151,12 @@
 
 부하 개선 전후(503 4,618 → 0)는 CI/CD 측정 결과이므로 [cicd/verification/1202-performance-final.md](../../cicd/verification/1202-performance-final.md)를 그대로 인용한다.
 
+
+## AWS · 12/02 발표 후보 (이우빈)
+
+| 자료 | 발표에 사용할 확인 범위 |
+| --- | --- |
+| [실제 HTTPS 팀 로그](../../cicd/verification/1202-final-release.md) | 3시험 698/698, 실제 443 전환·합성 실패 자동 복귀 |
+| [RDS CloudWatch 팀 마스킹 화면](../../cicd/evidence/2026-12-02-performance/02-cloudwatch-rds-masked.webp) | 최종 부하 연결 관측, 초기 37은 AWS CLI 발췌와 비교 |
+| [AWS 지표 원문 발췌](../../aws/verification/1202-cloudwatch-metrics.log) | 11:30~12:05 초기 장애 구간의 실제 수치 |
+| [DAY5 캡처 출처 색인](../../aws/verification/1202-source-index.md) | ZIP에서 확인한 EFS/CloudFront/비용·부하 화면 및 증명 한계. 새 이미지 미게시 |

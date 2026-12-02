@@ -8,6 +8,17 @@
 
 ---
 
+## 2026-12-02 — DAY 5 AWS 운영 검증·부하 대응
+
+[상세 운영 기록](operations/1202-load-cost-and-https.md) · [CloudWatch 실제 수치 발췌](verification/1202-cloudwatch-metrics.log) · [출처·캡처 색인](verification/1202-source-index.md).
+
+- AWS HTTPS 443 실제 신규 전환·합성 실패 후 자동 복귀는 CI/CD 팀과 공동 검증했다. 기존 rollback 270/270, guard rollback 274/274, 신규 switch 154/154. 세 CSV의 698/698 HTTP200/PASS를 직접 대조했다. 22.52/25.02초, 23.38/25.09초, 신규 23.55초. [팀 로그](../cicd/verification/1202-final-release.md).
+- AWS 지표는 초기 1,000 VU의 RDS 연결 최대37, Target5XX 4,618, P95 1.322초를 확인. DB 연결 한도30은 사용자/팀 보고로 구분. 서버 PR #63 및 CI/CD 재배포 후 최종 1,000 VU 503=0, P95 200.73ms, 1,500 VU 60초 PASS, 2,000 VU 12초 FAIL(636 status0). CPU 500m 복원, 양 슬롯 DB_POOL_MAX=4. [팀 결과](../cicd/verification/1202-performance-final.md).
+- 별도 EFS/S3/CloudFront 시험 파일 해시 일치, 직접403/CDN200. 이전 이관 실적과 구분. Slack 비용 리포트 12:06 수신 화면 확인; 수동/예약 호출 식별 미확인. 원문 비용 CLI 발췌에서 Business Support+ 0.968426 USD, 크레딧/환불 제외 기준 확인.
+- 막힌 부분: DB 오류 전문·CPU 정확한 시험 delta·k6 원시 JSON·Lambda 코드/예약 invocation·최종 IaC 및 임시 권한 회수 미확인. 당일 VPN 제외 발표 범위만 적용, 공식 팀 기준 변경 없음.
+- 다음: 강찬영과 후보 env 지속성·guard 복구, 이준호와 DB/Redis pool 지표·문의 알림, AWS 비용 예약/청구 및 권한·S3 동기화 정리. 추가 부하 시험 종료.
+- 증빙: 새 AWS 이미지 0장, 기존 팀 마스킹 캡처 재사용; 실제 ZIP 화면 8개를 확인하고 색인에 파일명과 증명 범위를 기록. 이번 게시 자체는 AWS 인프라 재실행이 아니다.
+
 ## 2026-12-01 — DAY 4 AWS HTTPS·워커 교체·Descheduler
 
 ### 실제 AWS 작업과 이번 문서 보완
