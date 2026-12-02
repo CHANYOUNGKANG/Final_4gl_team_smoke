@@ -83,4 +83,27 @@ class SiteUtilTest {
         assertEquals(-1, SiteUtil.noticeId("/12/edit"));
         assertEquals(-1, SiteUtil.noticeId("/abc"));
     }
+
+    @Test
+    void slackTextCannotTriggerMentionsOrLinks() {
+        assertEquals("&lt;!channel&gt; &amp; &lt;http://x|y&gt;", SiteUtil.slackEscape("<!channel> & <http://x|y>"));
+        assertEquals("", SiteUtil.slackEscape(null));
+    }
+
+    @Test
+    void slackWebhookMustBeSlackHttps() {
+        assertTrue(SiteUtil.isSlackWebhook("https://hooks.slack.com/services/T000/B000/REPLACE_ME"));
+        assertFalse(SiteUtil.isSlackWebhook("http://hooks.slack.com/services/T000/B000/X"));
+        assertFalse(SiteUtil.isSlackWebhook("https://example.com/services/x"));
+        assertFalse(SiteUtil.isSlackWebhook("https://hooks.slack.com/services/T0 0/B/X"));
+        assertFalse(SiteUtil.isSlackWebhook(""));
+        assertFalse(SiteUtil.isSlackWebhook(null));
+    }
+
+    @Test
+    void slackPayloadIsJsonTextField() {
+        assertEquals("{\"text\":\"[문의 #7] 보안\\n이메일 a@b.c\"}", SiteUtil.slackPayload("[문의 #7] 보안\n이메일 a@b.c"));
+        assertEquals("abc…", SiteUtil.cut("abcdef", 3));
+        assertEquals("abc", SiteUtil.cut("abc", 3));
+    }
 }

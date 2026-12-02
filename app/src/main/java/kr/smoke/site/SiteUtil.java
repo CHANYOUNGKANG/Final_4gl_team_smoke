@@ -148,6 +148,30 @@ public final class SiteUtil {
         return s == null ? "" : s.replaceAll("[\\r\\n]+", " ").trim();
     }
 
+    /**
+     * 슬랙 메시지 본문용 이스케이프. 문의 입력값에 &lt;!channel&gt; · &lt;링크|글자&gt; 같은
+     * 슬랙 제어 문법이 들어와도 글자로만 보이게 &amp; &lt; &gt; 를 바꿈.
+     */
+    public static String slackEscape(String s) {
+        return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    /** Incoming Webhook 주소인지 (설정 실수로 문의 내용을 다른 곳에 보내지 않게) */
+    public static boolean isSlackWebhook(String url) {
+        return url != null && url.startsWith("https://hooks.slack.com/services/") && !url.matches(".*\\s.*");
+    }
+
+    /** 웹훅에 보낼 JSON {"text": ...} */
+    public static String slackPayload(String text) {
+        return "{\"text\":" + jsonString(text == null ? "" : text) + "}";
+    }
+
+    /** 최대 max 글자까지 자르고 잘렸으면 … 을 붙임 */
+    public static String cut(String s, int max) {
+        if (s == null) return "";
+        return s.length() > max ? s.substring(0, max) + "…" : s;
+    }
+
     /** SMTP 주소로 써도 되는 ASCII 메일 주소인지 */
     public static boolean isAsciiAddress(String s) {
         return s != null && s.matches("^[\\x21-\\x7E&&[^<>]]+@[\\x21-\\x7E&&[^<>]]+$");

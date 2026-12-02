@@ -51,6 +51,20 @@
                     application.log("contact_process 메일 발송 실패 #" + inqId, me);
                 }
             }
+
+            // 사내 메일 서버에 닿지 않는 환경(AWS)용 슬랙 알림. 실패해도 접수는 유지하고 로그만 남겨요 (웹훅 주소는 로그에 남기지 않음).
+            if (!SLACK_WEBHOOK_URL.isEmpty()) {
+                String text = "[문의 #" + inqId + "] " + (topic.isEmpty() ? "일반" : topic) + " · "
+                            + (company.isEmpty() ? "" : company + " ") + name + "\n"
+                            + "이메일 " + email + (phone.isEmpty() ? "" : " · 연락처 " + phone) + "\n"
+                            + "내용: " + SiteUtil.cut(message, 200);
+                try {
+                    sendSlack(SiteUtil.slackEscape(text));
+                    application.log("contact_process 슬랙 알림 성공 #" + inqId);
+                } catch (Exception se) {
+                    application.log("contact_process 슬랙 알림 실패 #" + inqId + " : " + se.getMessage());
+                }
+            }
         } catch (Exception e) {
             application.log("contact_process 실패", e);
             result = "0";
