@@ -76,7 +76,7 @@ jobs:
       - name: 앱 로그 (실패 시)
         if: failure()
         run: docker logs notice 2>&1 | tail -120 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: notice-app-${{ github.sha }}
