@@ -4,6 +4,10 @@
 
 **규칙**　민감값을 가린 사본(`*-masked.png`)만 링크한다. 슬라이드 설명은 “무엇을 했다”가 아니라 **“이 화면이 무엇을 증명하는가”**로 쓴다.
 
+## 최신 CI/CD 발표 인계 (12/02)
+
+[강찬영 대표 트러블슈팅·슬라이드 구성](cicd-day5-storyboard.md) · [최종 성능 그래프](../../cicd/evidence/1202-performance-final.svg) · [AS-IS/TO-BE](../../cicd/evidence/1202-pool-architecture.svg) · [캡처 색인](../../cicd/evidence/1202-afternoon-screenshot-index.md). 1,000 VU 동일조건 503 4,618→0, 1,500 VU PASS, 2,000 VU 자동 중단. 오전의 무중단/롤백 근거와 분리해 발표한다.
+
 ## 슬라이드 흐름 (초안)
 
 | # | 장 | 담는 내용 | 담당 |

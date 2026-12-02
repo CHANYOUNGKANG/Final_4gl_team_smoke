@@ -1,5 +1,7 @@
 # 2026-12-02 · DAY 5 — k6 동시 사용자 부하 시험 (10→30→100→300 VU)
 
+**후속 기록:** 오후 1,000 VU 장애·개선·최종 1,500/2,000 VU 결과는 [DAY5 최종](1202-performance-final.md)을 참조한다. 아래는 초기 시험 당시의 기록이다.
+
 ## 목적과 시험 환경
 - 로컬 Windows PowerShell에서 k6 v2.4.0 설치. 최초 명령 미인식은 Machine/User PATH 재로딩으로 해결.
 - 운영 HTTPS 공지 목록 GET /notices, Green commit 9409522, EKS t3.medium 워커 2대, 활성 Pod 2개/대기 Pod 2개. Redis 활성화. ALB·RDS·EFS 기존 환경.

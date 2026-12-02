@@ -57,6 +57,10 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 
 </details>
 
+## DAY5 성능 장애 개선 · CI/CD 발표 자료
+
+[12/02 일일 기록](docs/daily/1202.md) · [상세 장애 분석·실측](cicd/verification/1202-performance-final.md) · [발표 제작 인계](docs/presentation/cicd-day5-storyboard.md). 인프라 증설 없이 동일 1,000 VU 503 4,618→0, P95 1,550→200.73ms, 1,500 VU 60초 PASS, 2,000 VU 자동 중단. 최신 운영 Blue 72c29ee, CPU 500m 유지. 공식 진행률 자동 패널은 변경하지 않음.
+
 ## 프로젝트 관리 · 검증 및 다음 작업
 
 <!-- smoke-management:start -->

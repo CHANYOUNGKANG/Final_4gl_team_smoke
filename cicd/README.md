@@ -18,9 +18,15 @@
 
 **작업일지** [WORKLOG.md](WORKLOG.md) · **Jenkins 설정** [jenkins/README.md](jenkins/README.md)
 
-## 최신 현황 (2026-12-02)
+## 최신 현황 (2026-12-02 오후)
 
-[DAY5 상세 검증](verification/1202-final-release.md) · [작업일지](WORKLOG.md). 실제 신규 이미지 배포 SUCCESS, Green 9409522 운영, 전환 23.55초, 통합 롤백 25.09초, 3개 시험 HTTPS 698/698 성공. Descheduler 자동 중지/복원 및 양 슬롯 Slack Secret 참조 유지. 운영 Redis 10/10 HTTP200, MISS1/HIT9. 아래 11/30 내용은 과거 기록이며 최신 상태는 DAY5 문서를 우선한다.
+[최종 성능·장애 대응](verification/1202-performance-final.md) · [발표 제작 가이드](../docs/presentation/cicd-day5-storyboard.md). Blue 72c29ee 운영, DB_POOL_MAX=4 양쪽 설정, Blue Redis 활성화, CPU Limit 500m 유지. PR63 병합/CI50 25/25. 1,000 VU 503 4,618→0, P95 1,550→200.73ms, 1,500 VU PASS, 2,000 VU 자동 중단. 추가 부하 시험 종료. 설정 정합성 사전 검사 미구현.
+
+![최종 성능](evidence/1202-performance-final.svg)
+
+## 오전 현황 (2026-12-02, 당시 기록)
+
+[DAY5 상세 검증](verification/1202-final-release.md) · [작업일지](WORKLOG.md). 실제 신규 이미지 배포 SUCCESS, Green 9409522 운영, 전환 23.55초, 통합 롤백 25.09초, 3개 시험 HTTPS 698/698 성공. Descheduler 자동 중지/복원 및 양 슬롯 Slack Secret 참조 유지. 운영 Redis 10/10 HTTP200, MISS1/HIT9. 아래 11/30 내용은 과거 기록이며 최종 상태는 위 오후 문서를 우선한다.
 
 - [k6 부하 시험](verification/1202-k6-loadtest.md): 10/30/100/300 VU 각 60초, 26,005 요청·25 실패·99.90% 성공. 300 VU 289.04 RPS, P95 89.94ms, Redis HIT 99.80%, threshold PASS. 최대 처리량/CPU 및 실패 원인 미확인. 기존 무중단 표본과 별도.
 
