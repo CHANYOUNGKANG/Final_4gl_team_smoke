@@ -36,9 +36,10 @@ class Tests(unittest.TestCase):
         e=Mock()
         e.active="blue";e.candidate="green";e.host=m.PUBLIC_HOST
         e.slot.side_effect=[({},("blue","1234567")),({},("green","7654321"))]
-        with patch.object(m,"Environment",return_value=e),patch.object(m,"check_http"),patch.object(m,"release") as release,patch.object(m.sys,"argv",["release","VERIFY"]):
+        with patch.object(m,"Environment",return_value=e),patch.object(m,"check_http"),patch.object(m,"release") as release,patch.object(m,"descheduler_guard") as guard,patch.object(m.sys,"argv",["release","VERIFY"]):
             m.main()
             release.assert_not_called()
+            guard.assert_not_called()
             e.modify.assert_not_called()
             e.update_candidate.assert_not_called()
     def test_both_directions(self):
@@ -97,4 +98,79 @@ class Tests(unittest.TestCase):
         with patch.object(m,"Samples",return_value=sample),patch.object(m,"backup"),patch.object(m.time,"sleep"):
             with self.assertRaises(ValueError): m.release(e,"SWITCH",a,c)
         self.assertEqual(e.modify.call_args.args[0],e.original)
+
+class DeschedulerTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.marker=Path(self.tmp.name)/"pending.json"
+        self.original=False
+        self.state=False
+        self.uid="test-cronjob"
+        self.addCleanup(patch.stopall)
+        patch.object(m,"DESCHEDULER_MARKER",self.marker).start()
+        patch.object(m,"descheduler_get",side_effect=lambda: {
+            "metadata":{"uid":self.uid},"spec":{"suspend":self.state}}).start()
+        self.idle=patch.object(m,"wait_descheduler_idle").start()
+        self.suspend=patch.object(m,"descheduler_suspend",side_effect=self.change).start()
+    def change(self,uid,before,after):
+        self.assertEqual(uid,self.uid)
+        self.assertIs(self.state,before)
+        self.state=after
+    def test_success_restores(self):
+        with m.descheduler_guard():
+            self.assertTrue(self.state)
+            self.assertTrue(self.marker.exists())
+        self.assertFalse(self.state)
+        self.assertFalse(self.marker.exists())
+        self.assertEqual(self.suspend.call_count,2)
+    def test_release_failure_restores(self):
+        with self.assertRaisesRegex(ValueError,"release failed"):
+            with m.descheduler_guard():
+                raise ValueError("release failed")
+        self.assertFalse(self.state)
+        self.assertFalse(self.marker.exists())
+    def test_idle_timeout_restores_without_release(self):
+        self.idle.side_effect=ValueError("idle timeout")
+        with self.assertRaisesRegex(ValueError,"idle timeout"):
+            with m.descheduler_guard():
+                self.fail("release must not run")
+        self.assertFalse(self.state)
+        self.assertFalse(self.marker.exists())
+    def test_preexisting_suspension_preserved(self):
+        self.state=True
+        with m.descheduler_guard():
+            self.assertTrue(self.state)
+        self.assertTrue(self.state)
+        self.suspend.assert_not_called()
+    def test_failed_restore_blocks_next_release(self):
+        def fail_restore(uid,before,after):
+            if not after: raise ValueError("API unavailable")
+            self.change(uid,before,after)
+        self.suspend.side_effect=fail_restore
+        with self.assertRaisesRegex(ValueError,"RECOVERY REQUIRED"):
+            with m.descheduler_guard(): pass
+        self.assertTrue(self.marker.exists())
+        with self.assertRaisesRegex(ValueError,"RECOVERY REQUIRED"):
+            with m.descheduler_guard(): self.fail("must stop")
+    def test_lost_patch_response_restores(self):
+        def lost_response(uid,before,after):
+            self.change(uid,before,after)
+            if after: raise ValueError("response lost")
+        self.suspend.side_effect=lost_response
+        with self.assertRaisesRegex(ValueError,"response lost"):
+            with m.descheduler_guard(): self.fail("must stop")
+        self.assertFalse(self.state)
+        self.assertFalse(self.marker.exists())
+    def test_owned_unfinished_jobs_include_pending(self):
+        def job(uid,conditions):
+            return {"metadata":{"ownerReferences":[{"kind":"CronJob","uid":uid}]},
+                    "status":{"conditions":conditions}}
+        pending=job(self.uid,[])
+        complete=job(self.uid,[{"type":"Complete","status":"True"}])
+        failed=job(self.uid,[{"type":"Failed","status":"True"}])
+        unrelated=job("other",[])
+        self.assertEqual(m.unfinished_descheduler_jobs([pending,complete,failed,unrelated],self.uid),[pending])
+
 if __name__=="__main__": unittest.main()
