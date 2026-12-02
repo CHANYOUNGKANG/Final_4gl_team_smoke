@@ -172,6 +172,14 @@ public final class SiteUtil {
         return s.length() > max ? s.substring(0, max) + "…" : s;
     }
 
+    /** 환경 변수 숫자 설정: 비었거나 숫자가 아니면 기본값, 범위를 벗어나면 min·max 로 맞춤 */
+    public static int intSetting(String v, int def, int min, int max) {
+        int n;
+        try { n = (v == null || v.isBlank()) ? def : Integer.parseInt(v.trim()); }
+        catch (NumberFormatException e) { n = def; }
+        return Math.max(min, Math.min(max, n));
+    }
+
     /** SMTP 주소로 써도 되는 ASCII 메일 주소인지 */
     public static boolean isAsciiAddress(String s) {
         return s != null && s.matches("^[\\x21-\\x7E&&[^<>]]+@[\\x21-\\x7E&&[^<>]]+$");

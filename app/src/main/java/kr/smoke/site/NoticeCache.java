@@ -52,8 +52,11 @@ public final class NoticeCache implements AutoCloseable {
             var config=DefaultJedisClientConfig.builder().ssl(true).sslParameters(tls)
                 .connectionTimeoutMillis(200).socketTimeoutMillis(200).password(password).build();
             var pc=new GenericObjectPoolConfig<Jedis>();
-            pc.setMaxTotal(8); pc.setMaxIdle(4); pc.setMinIdle(0);
-            pc.setMaxWait(Duration.ofMillis(100)); pc.setBlockWhenExhausted(true);
+            // Pod 당 동시 연결. 8 은 k6 1,000 VU 에서 포화 → 기본 32, REDIS_POOL_MAX 로 조정
+            int max=SiteUtil.intSetting(System.getenv("REDIS_POOL_MAX"),32,8,256);
+            pc.setMaxTotal(max); pc.setMaxIdle(max); pc.setMinIdle(Math.min(2,max));
+            pc.setMaxWait(Duration.ofMillis(SiteUtil.intSetting(System.getenv("REDIS_POOL_WAIT_MS"),200,50,2000)));
+            pc.setBlockWhenExhausted(true);
             var pool=new JedisPool(pc,new HostAndPort(host,port),config);
             return new NoticeCache(true,new Backend() {
                 public String get() { try(var j=pool.getResource()){return j.get(KEY);} }
@@ -71,6 +74,10 @@ public final class NoticeCache implements AutoCloseable {
     private void failed(){
         retryAt.set(System.currentTimeMillis()+10000);
     }
+    /** 풀이 잠깐 꽉 찬 것(바쁨)은 Redis 장애가 아님 → 그 요청만 DB 로, 10초 전체 차단은 걸지 않음 */
+    static boolean busy(RuntimeException ex){
+        return ex instanceof redis.clients.jedis.exceptions.JedisExhaustedException;
+    }
     public Read read() {
         if(!enabled) return new Read(Status.DISABLED,null,null);
         if(backend==null || System.currentTimeMillis()<retryAt.get()) return new Read(Status.FALLBACK,null,null);
@@ -83,7 +90,10 @@ public final class NoticeCache implements AutoCloseable {
             if(value==null) return new Read(Status.MISS,null,null);
             if(value.startsWith(PREFIX)) return new Read(Status.MISS,null,value);
             return new Read(Status.HIT,decode(value),null);
-        } catch (RuntimeException | IOException ex) {
+        } catch (RuntimeException ex) {
+            if(!busy(ex)) failed();
+            return new Read(Status.FALLBACK,null,null);
+        } catch (IOException ex) {
             failed(); return new Read(Status.FALLBACK,null,null);
         }
     }
@@ -91,7 +101,8 @@ public final class NoticeCache implements AutoCloseable {
     public void store(String marker,Page page){
         if(!enabled || backend==null || marker==null || !marker.startsWith(PREFIX))return;
         try{backend.store(marker,encode(page));}
-        catch(RuntimeException | IOException ex){failed();}
+        catch(RuntimeException ex){if(!busy(ex))failed();}
+        catch(IOException ex){failed();}
     }
     /** After successful public DB commit only; cache failures must not fail a write. */
     public void invalidate(){

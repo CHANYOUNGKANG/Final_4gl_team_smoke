@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-02 (수) · k6 1,000 VU 503 대응 — Redis 풀 포화 처리 · DB 커넥션 풀 (코드만, 배포 전)
+
+**배경** (강찬영 k6 결과) — 300 VU 통과, 1,000 VU 에서 HTTP 503 4,618건 = CloudWatch Target 5XX. 서비스는 정상 복귀(Pod 재시작 0, Redis HIT 5/5).
+
+**코드에서 확인한 원인 추정** — Redis 풀 `maxTotal=8`·`maxWait=100ms` 가 포화되면 `JedisExhaustedException` 을 Redis 장애로 보고 10초 동안 모든 요청을 DB 로 보냄 → DB 는 요청마다 `DriverManager` 로 새 연결(상한 없음) → RDS 연결 한도·지연 → `notice.jsp` DB 오류 시 503. (RDS `DatabaseConnections`·Pod 로그로 확정 필요)
+
+**바꾼 것** (`app/`, 아직 실행·배포 안 함)
+- Redis: 풀 포화는 그 요청만 DB 로(10초 차단 없음), 실제 연결 실패만 10초 차단. 풀 기본 32·대기 200ms (`REDIS_POOL_MAX`·`REDIS_POOL_WAIT_MS`)
+- DB: HikariCP 커넥션 풀 `kr.smoke.site.Db` — Pod 당 기본 15개·대기 2초 (`DB_POOL_MAX`·`DB_POOL_WAIT_MS`), H2(CI)는 그대로
+- `ensureSchema` 는 준비된 뒤 잠금 없이 통과 (요청마다 synchronized 진입 제거)
+- 단위 테스트 5개 추가 (풀 포화·즉시 복귀·설정 범위·풀 기본값)
+
+**다음 작업** — 이우빈: RDS 인스턴스·`max_connections`, Blue+Green 최대 Pod 수 → `DB_POOL_MAX` 확정 / 강찬영: 병합·배포 후 같은 k6 시나리오(300·1,000 VU) 재시험 / 이준호: 재시험 결과로 값 조정·기록
+
+---
+
 ## 2026-12-02 (수) · 홈페이지 3인 체제 반영 (네트워크 사업 문구 제거, 배포 전)
 
 `app/` 홈페이지에서 네트워크 파트(망 분리·ASA·pfSense·IPsec·Snort·VLAN) 문구를 빼고 실제 구성으로 고침. 사업분야 “네 가지 → 세 가지 전문성”, 첫 타일을 서버 보안·운영 자동화로, 운영 알림은 슬랙으로, 인프라 구성도 왼쪽을 mgmt·web·data Linux 서버 구성으로, 문의 분야 “보안 네트워크 → 서버 · 보안”. 이관 기준값이 걸린 `app/sql/sample_data.sql` 은 손대지 않음. 구성도 SVG 는 로컬 브라우저로 그려 확인, 실제 사이트 반영은 배포 후.

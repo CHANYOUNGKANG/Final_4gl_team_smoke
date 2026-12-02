@@ -106,4 +106,13 @@ class SiteUtilTest {
         assertEquals("abc…", SiteUtil.cut("abcdef", 3));
         assertEquals("abc", SiteUtil.cut("abc", 3));
     }
+
+    @Test
+    void intSettingUsesDefaultAndClamps() {
+        assertEquals(15, SiteUtil.intSetting(null, 15, 2, 100));
+        assertEquals(15, SiteUtil.intSetting("abc", 15, 2, 100));
+        assertEquals(20, SiteUtil.intSetting(" 20 ", 15, 2, 100));
+        assertEquals(2, SiteUtil.intSetting("0", 15, 2, 100));
+        assertEquals(100, SiteUtil.intSetting("999", 15, 2, 100));
+    }
 }

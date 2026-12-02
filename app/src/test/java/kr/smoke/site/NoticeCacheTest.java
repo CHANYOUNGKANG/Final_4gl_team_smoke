@@ -48,5 +48,29 @@ class NoticeCacheTest {
         assertDoesNotThrow(()->c.store(r.marker(),page()));assertDoesNotThrow(c::invalidate);
         assertEquals(NoticeCache.Status.FALLBACK,c.read().status());
     }
+    @Test void poolBusyDoesNotTripTenSecondFallback(){
+        var f=new Fake();
+        var busy=new NoticeCache.Backend(){
+            public String get(){throw new redis.clients.jedis.exceptions.JedisExhaustedException("pool busy");}
+            public void reserve(String m){get();} public void store(String m,String v){get();} public void invalidate(String m){get();}
+        };
+        var b=new NoticeCache(true,busy);
+        assertEquals(NoticeCache.Status.FALLBACK,b.read().status());           // 이번 요청만 DB 로
+        var c2=new NoticeCache(true,f);var r=c2.read();c2.store(r.marker(),page());
+        assertEquals(NoticeCache.Status.HIT,c2.read().status());
+        assertTrue(NoticeCache.busy(new redis.clients.jedis.exceptions.JedisExhaustedException("x")));
+        assertFalse(NoticeCache.busy(new IllegalStateException("offline")));
+    }
+    @Test void busyThenRecoversImmediately(){
+        var f=new Fake();var flag=new boolean[]{true};
+        var b=new NoticeCache.Backend(){
+            public String get(){if(flag[0])throw new redis.clients.jedis.exceptions.JedisExhaustedException("busy");return f.get();}
+            public void reserve(String m){f.reserve(m);} public void store(String m,String v){f.store(m,v);} public void invalidate(String m){f.invalidate(m);}
+        };
+        var c=new NoticeCache(true,b);
+        assertEquals(NoticeCache.Status.FALLBACK,c.read().status());
+        flag[0]=false;                                                          // 바로 다음 요청은 다시 Redis 사용
+        assertEquals(NoticeCache.Status.MISS,c.read().status());
+    }
     @Test void bypass(){assertEquals(NoticeCache.Status.BYPASS,NoticeCache.Read.bypass().status());}
 }
