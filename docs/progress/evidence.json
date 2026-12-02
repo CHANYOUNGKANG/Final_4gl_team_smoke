@@ -43,6 +43,10 @@
     "implementation": {
       "file": "aws/operations/1201-https-worker-descheduler.md",
       "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 ACM 발급 실제캡처, HTTP301→HTTPS200·OpenSSL hostname/certificate Verify return code0, 팀 Ansible/Jenkins VERIFY와 직접 listener조회 확인. 상세 aws/infrastructure/1201-https-and-rbac.md 및 실제캡처 aws/evidence/1201-alb-https-redirect-tls-masked.png. 현재 HTTPS443 전환·자동복귀와 실제역할 ModifyListener는 미검증으로 verification 미등록."
+    },
+    "verification": {
+      "file": "aws/operations/1202-load-cost-and-https.md",
+      "observed": "12/02 실제 ALB HTTPS443 전환·자동복귀 팀 공동 검증: cicd/verification/1202-https-rollback-continuity.csv 270/270, 1202-guard-rollback-continuity.csv 274/274, 1202-deploy-continuity.csv 154/154, 각 HTTP200/PASS 및 /health 슬롯·버전 응답. 실제 Jenkins 발췌 전환22.52/23.38/23.55초, 합성실패후 자동복귀25.02/25.09초. 단위시험0초 출력 제외; 측정구간698/698 성공. 기존 12/1 ACM/TLS 구현과 연결; 전체가동기간 SLA 아님. CI/CD 팀 기여 명시."
     }
   },
   "AWS3": {

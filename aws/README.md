@@ -12,7 +12,23 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
-## 최신 현황 — 2026-12-01 DAY 4
+## 최신 현황 — 2026-12-02 DAY 5
+
+[DAY5 작업일지](WORKLOG.md) · [운영 검증 상세](operations/1202-load-cost-and-https.md) · [실제 CloudWatch 발췌](verification/1202-cloudwatch-metrics.log) · [출처 색인](verification/1202-source-index.md).
+
+| 항목 | 확인 결과 | 남은 범위 |
+| --- | --- | --- |
+| HTTPS·전환·복귀 | 실제 443의 세 시험 698/698 HTTP200/PASS, 두 합성 실패 자동 복귀 및 신규 전환 | 비예고 장애·전체 기간 SLA 아님 |
+| 배포 가드 | 실제 Ansible RBAC 7/7·3/3 및 guard suspend/restore 성공(팀 검증) | 강제 종료 복구·IAM 80 정책 원문 |
+| 고부하 | 1,000 VU 503 4,618→0, P95 1,550→200.73ms; 1,500 PASS, 2,000 FAIL. AWS 지표와 팀 결과 대조 | 초기 Pod 지연·status0 원인, 원시 JSON, 지속 용량 |
+| 저장소 | 별도 EFS 시험 파일 Blue/Green 및 CloudFront SHA 일치, S3 직접403 | 예약 재개·최종 운영 설정 |
+| 비용 | 12:06 Slack 비용 리포트 수신, CE 크레딧/환불 제외 | Scheduler 실제 호출 구분, 지원 환불·임시 IAM |
+
+AWS2의 기존 구현과 실제 443 전환·복귀 근거를 함께 등록한다. 기존 AWS1/3/4 및 타 파트의 기록·공식 산정 기준은 보존한다. 병합 후 공식 집계는 [Issue #1](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)에서 확인한다.
+
+대표 기존 팀 실측: [HTTPS 전환/롤백](../cicd/verification/1202-final-release.md), [CloudWatch RDS 화면](../cicd/evidence/2026-12-02-performance/02-cloudwatch-rds-masked.webp), [전체 성능 화면 색인](../cicd/evidence/1202-afternoon-screenshot-index.md). 새 AWS 이미지 파일은 미게시; 실제 원본 대조 범위는 색인 참조.
+
+## 이전 현황 — 2026-12-01 DAY 4
 
 [작업일지](WORKLOG.md) · [DAY4 전체 경과](operations/1201-https-worker-descheduler.md) · [HTTPS·권한](infrastructure/1201-https-and-rbac.md) · [워커·Descheduler 상세](operations/1201-worker-and-descheduler.md) · [원본·시각 색인](verification/1201-source-index.md)
 
