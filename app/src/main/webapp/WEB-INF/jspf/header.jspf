@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= esc(pageTitle) %> | <%= esc(COMPANY_KO) %></title>
-<meta name="description" content="<%= esc(COMPANY_KO) %> — 보안 네트워크 구축, 클라우드 마이그레이션, 무중단 배포와 운영 자동화">
+<meta name="description" content="<%= esc(COMPANY_KO) %> — 서버 보안·운영 자동화, 클라우드 마이그레이션, 무중단 배포와 운영 알림">
 <link rel="icon" href="<%= ctx %>/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
