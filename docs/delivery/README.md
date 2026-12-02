@@ -90,3 +90,16 @@
 [출처·시각 색인](../../aws/verification/1201-source-index.md) · [HTTPS·권한](../../aws/infrastructure/1201-https-and-rbac.md) · [워커·Descheduler 상세](../../aws/operations/1201-worker-and-descheduler.md). 기존 CSV·Green/PDB를 재사용하고 실제 캡처 14장·Blue 시험 values·초기 dry-run/오전 오류를 보완했다. 최종 각 슬롯 2/2·2AZ·PDB 각 1, Forbid/5분/AsiaSeoul/suspend False/dry-run False, 조회된 성공 Job 06:00·06:05·06:15 UTC 각 0 eviction 확인. 워커 교체부터 예약 재분산까지 한 번의 전체 연쇄 시험은 아니다.
 
 HTTPS 현재 경로의 실제 전환/롤백, 실제 Ansible 주체 권한, CI/CD 공유 lock·suspend 복원은 [인계 #11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)에서 이어간다. 공식 AWS 7/8(87.5%) 유지, 타 파트 점수·기준 변경 없음.
+
+## 12/02 DAY5 AWS 후속 검증·인계
+
+[권한·HTTPS공동검증](../../aws/infrastructure/1202-permissions-and-release.md) · [성능/CPU/DB](../../aws/operations/1202-performance-and-cpu.md) · [비용·예산경보](../../aws/operations/1202-cost-monitoring.md) · [스토리지·백업](../../aws/operations/1202-storage-and-recovery.md) · [원본색인](../../aws/verification/1202-source-index.md).
+
+| 항목 | 실제 후속 결과 | 남은 인계 |
+| --- | --- | --- |
+| 권한·HTTPS | 실제Ansible7yes/3no·IAM 443 allowed/80 implicitDeny, RequestedRegion 제공·MissingContextValues=[]. 팀HTTPS전환·복귀698/698, guard정상복원 | 개인임시권한회수·최종RBAC/values·강제종료복원 [#11](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11) |
+| 성능 | AWS461지표/SQL한도30/CPU333초, 팀최종1000/1500VU PASS·2000VU응답미수신636FAIL | 단일원인미확정, NFR-05첨부/캐시우회·장기부하 별도 |
+| 알림·비용 | Lambda수동리포트·Budgets ACTUAL80% Slack수신. 문의#13수신은 서버PR67 | Scheduler 실제 자동실행·v3 배포본 동일성·지원 요금 처리, 공용알림설계 [#45](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45) |
+| 첨부·백업 | EFS공유파일SHA·Job23초·S3직접403/CloudFront200·동일SHA·시험prefix정리. RDS백업1일·snapshot3개 | 정기동기화중지·RedisHA비활성은운영합의필요. 당일복원성공주장없음 |
+
+AWS2에현재HTTPS실제전환/복귀근거등록, AWS8/8판정. 타파트기록·산식보존. 위DAY2~DAY4의미확인표현은당시이력이며이후결과는이날짜항목에누적한다.

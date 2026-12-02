@@ -42,11 +42,11 @@
   "AWS2": {
     "implementation": {
       "file": "aws/operations/1201-https-worker-descheduler.md",
-      "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 ACM 발급 실제캡처, HTTP301→HTTPS200·OpenSSL hostname/certificate Verify return code0, 팀 Ansible/Jenkins VERIFY와 직접 listener조회 확인. 상세 aws/infrastructure/1201-https-and-rbac.md 및 실제캡처 aws/evidence/1201-alb-https-redirect-tls-masked.png. 현재 HTTPS443 전환·자동복귀와 실제역할 ModifyListener는 미검증으로 verification 미등록."
+      "observed": "11/27 HTTP ALB 두 TG Healthy2 및 11/30 실제 HTTP 전환·복귀 유지. 12/1 ACM 발급 실제캡처, HTTP301→HTTPS200·OpenSSL hostname/certificate Verify return code0, 팀 Ansible/Jenkins VERIFY와 직접 listener조회 확인. 상세 aws/infrastructure/1201-https-and-rbac.md 및 실제캡처 aws/evidence/1201-alb-https-redirect-tls-masked.png. 현재 HTTPS443 전환·자동복귀와 실제역할 ModifyListener는 미검증으로 verification 미등록. 위 미검증은12/1당시상태이며12/2현재HTTPS443실제전환/복귀·실제Ansible권한·guard정상복원을아래verification에서추가확인했다."
     },
     "verification": {
-      "file": "aws/operations/1202-load-cost-and-https.md",
-      "observed": "12/02 실제 ALB HTTPS443 전환·자동복귀 팀 공동 검증: cicd/verification/1202-https-rollback-continuity.csv 270/270, 1202-guard-rollback-continuity.csv 274/274, 1202-deploy-continuity.csv 154/154, 각 HTTP200/PASS 및 /health 슬롯·버전 응답. 실제 Jenkins 발췌 전환22.52/23.38/23.55초, 합성실패후 자동복귀25.02/25.09초. 단위시험0초 출력 제외; 측정구간698/698 성공. 기존 12/1 ACM/TLS 구현과 연결; 전체가동기간 SLA 아님. CI/CD 팀 기여 명시."
+      "file": "aws/infrastructure/1202-permissions-and-release.md",
+      "observed": "예약 PR #68의 기존 검증(aws/operations/1202-load-cost-and-https.md)을 보존·상세 보완한다. 2026-12-02 실제Ansible RBAC7yes/3no·IAM443allowed/80implicitDeny(context누락없음)과 팀 HTTPS443 실제 전환/복귀 공동검증. CI/CD원본3로그/3CSV 재집계:09:50~09:52 전환22.52초/복귀25.02초·270/270,10:22~10:24 guard전환23.38초/복귀25.09초·274/274,신규Green9409522전환23.55초·154/154. 합계698/698HTTP200·PASS,버전별응답과복귀확인. 합성실패주입뒤실제라우팅복귀이며AWS개인CI구현실적·자연장애·오후배포시간·전체NFR완료로확대하지않음. 기존cicd실제로그와CSV상대경로연결. 점수는 이미 등록된2점을 유지하며 추가 가산하지 않는다."
     }
   },
   "AWS3": {

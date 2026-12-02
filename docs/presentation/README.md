@@ -152,11 +152,46 @@
 부하 개선 전후(503 4,618 → 0)는 CI/CD 측정 결과이므로 [cicd/verification/1202-performance-final.md](../../cicd/verification/1202-performance-final.md)를 그대로 인용한다.
 
 
-## AWS · 12/02 발표 후보 (이우빈)
+
+## 12/02 DAY5 AWS 발표 후보 — 이우빈
+
+핵심 메시지는 실제Ansible최소권한인계→HTTPS공동전환/복귀검증, DB/CPU지표에근거한성능한계설명, 비용리포트와예산경보의실제수신, EFS/S3단일객체무결성이다. 팀의부하시험/배포는강찬영, 앱Redis/HikariCP개선은이준호, AWS지표/DB한도/CPU/권한·저장소관찰은이우빈으로구분한다.
+
+[상세WORKLOG](../../aws/WORKLOG.md) · [원본/시각/한계](../../aws/verification/1202-source-index.md) · [신규21캡처색인](../../aws/evidence/1202-evidence-index.md).
+
+| 번호 | 실제 화면·후보 | 설명·증명 범위 |
+| --- | --- | --- |
+| 1 | [Ansible EC2의 STS assumed-role과 notice Pod 4개 Running 확인](../../aws/evidence/1202-ansible-sts-pods-masked.png) | smoke-ansible-role 주체와 시점별 4개 Pod 1/1 Running·재시작 0. 다른 API의 권한이나 이후 배포까지 증명하지 않음. |
+| 2 | [Ansible 실행 주체에서 Kubernetes 최소 권한 허용 7건·차단 3건 확인](../../aws/evidence/1202-ansible-rbac-allow7-deny3-masked.png) | CronJob 개별 get/patch, Job get/list/watch, PDB get/list yes. CronJob 전체 patch·개별 delete·Job create no. 명시된 요청만 검증. |
+| 3 | [Descheduler 실제 실행 옵션·완료 Job·PDB 상태 확인](../../aws/evidence/1202-descheduler-jobs-pdb-masked.png) | CronJob */5·Asia/Seoul·Suspend False, dry-run=false, Job 3개 Complete 1/1, 두 PDB minAvailable1/allowedDisruptions1. 장애 복구 실험 자체를 증명하지 않음. |
+| 4 | [RequestedRegion 문맥을 넣은 HTTPS Listener ModifyListener IAM 시뮬레이션](../../aws/evidence/1202-iam-https-listener-allowed-masked.png) | elasticloadbalancing:ModifyListener allowed와 MissingContextValues=[]. IAM 정책 시뮬레이션이며 실제 리스너 변경 실행 결과가 아님. 포트 매핑은 앞선 002142 원본과 대조. |
+| 5 | [HTTP Listener의 ModifyListener 차단 시뮬레이션](../../aws/evidence/1202-iam-http-listener-denied-masked.png) | HTTP 대상 implicitDeny와 MissingContextValues=[]. 정책 시뮬레이션 결과로서 실제 변경 요청 실패까지 증명하지 않음. 포트 매핑은 앞선 002142 원본과 대조. |
+| 6 | [Webhook 값을 출력하지 않고 Kubernetes Secret 생성](../../aws/evidence/1202-slack-secret-created-masked.png) | read -s와 임시파일을 사용한 Secret 생성 및 Opaque/data1 확인. 값은 화면에 나타나지 않음. Secret 데이터 원문은 저장하지 않음. |
+| 7 | [Blue/Green 모두 Secret 참조와 실행 컨테이너 환경 변수 존재 확인](../../aws/evidence/1202-slack-env-blue-green-masked.png) | 두 Deployment 2/2, 네 Pod 1/1 Running·재시작0, SLACK_WEBHOOK_URL→smoke-slack/SLACK_WEBHOOK_URL, 네 컨테이너 값 존재 OK. 알림 전송 기능 전체 성공과는 구분. |
+| 8 | [Pod에서 Slack 도메인 outbound와 공개 앱 health/notices 응답 확인](../../aws/evidence/1202-slack-egress-public-health-masked.png) | hooks.slack.com 루트 HTTP302와 공개 /health·/notices HTTP200. Webhook 실제 메시지 수신이나 부하 시험 성공을 증명하지 않음. |
+| 9 | [비용 리포트 Lambda 수동 테스트 및 Slack HTTP200](../../aws/evidence/1202-lambda-cost-manual-success-masked.png) | Test Event Succeeded, ok=true/slack_status200/ce_pages1, total80.24/support29.97. 정기 Scheduler 자동 실행 성공이 아님. 11:15 확보 ZIP과 최종 실행 코드의 버전 차이는 별도 명시. |
+| 10 | [비용 리포트 Scheduler 활성 상태와 반복 주기 확인](../../aws/evidence/1202-cost-scheduler-enabled-masked.png) | smoke-cost-report-4h 활성, rate(4 hours), Asia/Seoul, 생성 12:06:01KST. 자동 트리거의 실행 성공·재시도·DLQ 검증은 이 화면으로 확인 불가. |
+| 11 | [AWS Budgets 알림 세 종류의 SNS 구독 확인](../../aws/evidence/1202-budgets-sns-three-notifications-masked.png) | ACTUAL80%, FORECASTED100%, ACTUAL100% 각각 SNS smoke-alerts 등록 조회. 세 종류 모두 실제 발생했다고 뜻하지 않음. |
+| 12 | [실제 AWS Budgets Slack 알림 수신](../../aws/evidence/1202-budgets-slack-alert-received-masked.png) | 12:14 Slack Amazon Q 메시지: 예산20USD/알림임계16USD/실제33.52USD. 예산 조정·자동 비용 절감·환불은 증명하지 않음. |
+| 13 | [지원 요금 분리 후 실제 수신한 비용 Slack 메시지](../../aws/evidence/1202-cost-report-slack-corrected-masked.png) | 12:06KST 메시지: 누적80.24/Support29.97/제외비용50.27/평균6.28/설정크레딧160/추정잔여79.76USD. Cost Explorer 기반 추정으로 실제 크레딧 잔액이나 환불 확정이 아님. |
+| 14 | [MariaDB 실제 SQL로 연결 제한과 누적 상태 조회](../../aws/evidence/1202-rds-sql-limits-counters-masked.png) | MariaDB10.11.19, max_connections30, max_user_connections0, connect_timeout10, wait_timeout28800. 누적 Aborted_connects4732/Connection_errors_max_connections2500/Max_used_connections33, 현재 Threads_connected3/Threads_running1. 특정 시험 구간의 증가량·원인으로 단정하지 않음. |
+| 15 | [SQL UTC 측정 시각과 연결 누적값 보존](../../aws/evidence/1202-rds-sql-measured-at-masked.png) | 2026-12-02 03:47:56UTC, Connections412811·Threads_connected3, 오류누적2500/4732. 누적 집계의 시각 보완용이며 부하 구간 delta는 아님. |
+| 16 | [RDS 자동 백업 보존과 사용 가능한 스냅샷 확인](../../aws/evidence/1202-rds-backups-snapshots-masked.png) | 자동 백업 활성화1Day, 최근 복원 가능 시각12/2 14:05KST, 자동 스냅샷3개 사용 가능. 실제 복원 리허설 성공·Multi-AZ는 이 화면으로 증명하지 않음. |
+| 17 | [Redis 실제 엔진·노드 수와 HA 미구현 상태 확인](../../aws/evidence/1202-redis-single-node-ha-disabled-masked.png) | Redis7.1.0/cache.t3.micro/Available/샤드1·노드1, 다중AZ·자동장애조치 비활성화, 전송·저장암호화 활성화. Redis HA 완성으로 기록하지 않음. |
+| 18 | [Blue/Green에서 동일 EFS 테스트 파일과 SHA256 확인](../../aws/evidence/1202-efs-blue-green-sha256-masked.png) | 두 Deployment 실행 컨테이너가 같은37byte 문자열 파일을 읽고 동일 SHA256. S3/CloudFront는 후속 검증 이미지와 연결하며 동기화 예약 실행까지 의미하지 않음. |
+| 19 | [EFS→S3 단발 검증 Job 완료와 정기 CronJob 중지 상태](../../aws/evidence/1202-s3-oneoff-job-cron-suspended-masked.png) | smoke-s3-sync-role 인계, 지정 테스트 파일 upload, Job Complete1/1·23s, 기존 CronJob Suspend=True. CronJob 재개/자동실행 성공을 주장하지 않음. |
+| 20 | [S3 직접 접근 차단과 CloudFront 콘텐츠 동일성 확인](../../aws/evidence/1202-s3-private-cloudfront-sha256-masked.png) | S3 직접HTTP403·CloudFrontHTTP200, 37byte 테스트 문자열과 EFS 동일 SHA256. 이 단일 객체에 대한 경로/무결성 검증. |
+| 21 | [S3 테스트 객체 삭제 후 올바른 리전으로 목록 재조회](../../aws/evidence/1202-storage-test-object-cleanup-masked.png) | 객체 삭제 후 초기 KeyCount None과 명시 리전·no-paginate 재조회 KeyCount0 모두 보존. CloudFront 캐시 무효화나 모든 데이터 정리를 뜻하지 않음. |
+
+팀의 [성능32캡처](../../cicd/evidence/1202-afternoon-screenshot-index.md)와 [문의#13실제수신](../../server/evidence/2026-12-02/1202-aws-contact-slack-masked.png)은기존경로를재사용한다. 698건은세시험합계,1500VU는단기캐시경로조건의PASS,2000VU는FAIL,CPU7.46%는333초누적기간비율이다. AWS8/8은대표구축이정표점수이며전체NFR완료로발표하지않는다. 후속 제공 v3 코드 전문은 추가 확보했으며 실행 화면과 부합한다. 실제 배포본 동일성·자동스케줄 실행은 미확인으로 표시한다.
+
+
+
+## AWS · 12/02 예약 PR #68 발표 후보 (이력)
 
 | 자료 | 발표에 사용할 확인 범위 |
 | --- | --- |
 | [실제 HTTPS 팀 로그](../../cicd/verification/1202-final-release.md) | 3시험 698/698, 실제 443 전환·합성 실패 자동 복귀 |
 | [RDS CloudWatch 팀 마스킹 화면](../../cicd/evidence/2026-12-02-performance/02-cloudwatch-rds-masked.webp) | 최종 부하 연결 관측, 초기 37은 AWS CLI 발췌와 비교 |
 | [AWS 지표 원문 발췌](../../aws/verification/1202-cloudwatch-metrics.log) | 11:30~12:05 초기 장애 구간의 실제 수치 |
-| [DAY5 캡처 출처 색인](../../aws/verification/1202-source-index.md) | ZIP에서 확인한 EFS/CloudFront/비용·부하 화면 및 증명 한계. 새 이미지 미게시 |
+| [DAY5 캡처 출처 색인](../../aws/verification/1202-source-index.md) | ZIP에서 확인한 EFS/CloudFront/비용·부하 화면 및 증명 한계. 예약 게시 당시 새 이미지 미게시; 후속21장 보완 |

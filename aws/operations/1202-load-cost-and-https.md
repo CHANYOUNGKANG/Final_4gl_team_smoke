@@ -1,5 +1,7 @@
 # 2026-12-02 DAY5 — AWS 운영 검증과 고부하 대응
 
+> 이 문서는 예약 [PR #68](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/68)의 최초 수집 기록이다. 원문은 아래에 보존한다. 후속 검토에서 실제 Ansible/IAM·SQL·Budgets 수신·단발 Job/중지 CronJob의 캡처21장, CloudWatch 전체 표461행, Lambda 코드 아카이브를 추가 확보했다. 최신 결과는 [권한·HTTPS](../infrastructure/1202-permissions-and-release.md), [성능·CPU](1202-performance-and-cpu.md), [비용](1202-cost-monitoring.md), [스토리지](1202-storage-and-recovery.md), [자료 색인](../verification/1202-source-index.md)을 따른다. 아래 `미확보`·405행·새 이미지0장 등은 당시 수집 범위이며 새 실적이나 현재의 접근 제한으로 반복 사용하지 않는다.
+
 담당 이우빈 · AWS. 팀원의 배포·부하 시험 및 앱 수정은 공동 결과로 명시한다. 이번 기록은 AWS에 직접 재접속하거나 인프라를 변경한 작업이 아니다.
 
 ## 실제 환경 및 목적
