@@ -195,3 +195,7 @@
 | [RDS CloudWatch 팀 마스킹 화면](../../cicd/evidence/2026-12-02-performance/02-cloudwatch-rds-masked.webp) | 최종 부하 연결 관측, 초기 37은 AWS CLI 발췌와 비교 |
 | [AWS 지표 원문 발췌](../../aws/verification/1202-cloudwatch-metrics.log) | 11:30~12:05 초기 장애 구간의 실제 수치 |
 | [DAY5 캡처 출처 색인](../../aws/verification/1202-source-index.md) | ZIP에서 확인한 EFS/CloudFront/비용·부하 화면 및 증명 한계. 예약 게시 당시 새 이미지 미게시; 후속21장 보완 |
+
+## 12/03 DAY6 AWS 발표 구성 및 검토 — 이우빈
+
+[발표 검토·장별 근거와 확인 한계](../../aws/operations/1203-presentation-review.md). 발표 연습본은 표지와 본문 AWS-01~09, 질의응답 상세 9개, 권장 7분30초다. 원본 PDF/ZIP 및 개별 슬라이드 PNG는 신규 AWS 증빙으로 올리지 않고 기존 마스킹 화면과 로그를 재사용한다. AWS-08은 CloudWatch 감시·경보 중심, Slack 수신·전달은 팀 공통 발표로 분리한다. 11/27 원본 대조, 12/01 통제된 워커 교체·재분산, 11/30 DB/S3 복원, 12/02 단발 공유 파일 및 공동 배포 검증은 각각 기존 실행일의 결과다. 발표 범위 변경으로 공용 요구사항·타인 기록·점수를 변경하지 않는다.

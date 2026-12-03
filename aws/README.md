@@ -12,6 +12,10 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
+## 2026-12-03 DAY 6 — 발표 자료 구성·검토
+
+[발표 검토 및 기존 실측 근거 연결](operations/1203-presentation-review.md) · [공동 일지](../docs/daily/1203.md). 본문 AWS-01~09, 질의응답 상세 9개, 권장 7분30초 발표 연습 자료를 확인했다. Slack 전달·수신은 팀 공통 발표 항목으로 분리하되 기존 비용·알림 검증 기록은 유지한다. 이번 수집에서 당일 신규 AWS 실행은 확인되지 않았으며 공식 점수는 기존 8/8 유지(새 가산 없음). 기존 마스킹 증빙을 재사용하고 보안 검수되지 않은 발표 원본은 게시하지 않는다. 아래는 최신 **인프라 실측**인 DAY5 기록이다.
+
 ## 최신 현황 — 2026-12-02 DAY 5
 
 [작업일지](WORKLOG.md) · [권한·HTTPS·문의](infrastructure/1202-permissions-and-release.md) · [성능·CPU](operations/1202-performance-and-cpu.md) · [비용 알림](operations/1202-cost-monitoring.md) · [스토리지·백업](operations/1202-storage-and-recovery.md) · [출처·시각](verification/1202-source-index.md)
