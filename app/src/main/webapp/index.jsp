@@ -1,7 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/jspf/config.jspf" %>
 <%
-    String pageTitle = "보안 인프라 · 클라우드 전문기업";
+    String pageTitle = "보안 인프라 · 클라우드 전문기업 (reparing)";
     String navActive = "home";
 
     // ---- 최신 공지 5건 (DB) ----
