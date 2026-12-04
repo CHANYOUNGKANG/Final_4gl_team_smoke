@@ -2,6 +2,12 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-12-03 · DAY6 — CI/CD 발표 자료 및 공동 부하 시험 정리
+
+- **확인한 결과** — CI/CD 발표는 배포 중 서비스 유지, 운영 버전 추적, 후보 기능 검사, HTTPS 전환·자동 복귀 순으로 구성했다. 공동 부하 시험은 시험 설계·장애 분석·개선 배포·재검증(강찬영), AWS 지표·DB 연결 한도 확인(이우빈), 앱 코드 개선 PR #63(이준호)으로 기여를 표시했다.
+- **남은 확인** — 팀 결과보고서에서 Slack 수신·전달을 공통 운영 알림 항목으로 모으기로 했다. 팀 통합본 적용 상태와 Fedora 시연의 실제 원격 커밋은 확인 대기다.
+- **근거** — [발표 구성·수치 대조](../docs/presentation/cicd-day6-presentation-review.md) · [12/03 일지](../docs/daily/1203.md) · [마스킹 캡처 색인](evidence/1202-afternoon-screenshot-index.md). 배포·부하 수치는 이전 실측 기록에서 인용했다.
+
 ## 2026-12-02 · DAY5 오후 — 대표 트러블슈팅 및 부하 시험 종료
 
 - [상세](verification/1202-performance-final.md) · [CSV](verification/1202-performance-observed.csv) · [CI50](verification/1202-ci50-excerpt.log) · [발표 가이드](../docs/presentation/cicd-day5-storyboard.md). PR63 병합, 25/25 테스트, ECR digest, Blue 72c29ee 운영; Redis env 복구 및 양쪽 DB_POOL_MAX=4. 500m/1000m A/B 및 500m 복원. 1,000 VU 503 4,618→0, P95 1550→200.73ms, 1,500 VU 60초 PASS(83,183건), 2,000 VU 12초 FAIL(636 status0), 최종 health UP/Pod4 restart0. 원인 미확정/팀원 보고/실측을 구분. 설정 정합성 사전 검사 미구현, 추가 시험 종료. 점수 임의 변경 없음.
