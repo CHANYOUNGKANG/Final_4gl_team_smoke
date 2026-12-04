@@ -199,3 +199,7 @@
 ## 12/03 DAY6 AWS 발표 구성 및 검토 — 이우빈
 
 [발표 검토·장별 근거와 확인 한계](../../aws/operations/1203-presentation-review.md). 발표 연습본은 표지와 본문 AWS-01~09, 질의응답 상세 9개, 권장 7분30초다. 원본 PDF/ZIP 및 개별 슬라이드 PNG는 신규 AWS 증빙으로 올리지 않고 기존 마스킹 화면과 로그를 재사용한다. AWS-08은 CloudWatch 감시·경보 중심, Slack 수신·전달은 팀 공통 발표로 분리한다. 11/27 원본 대조, 12/01 통제된 워커 교체·재분산, 11/30 DB/S3 복원, 12/02 단발 공유 파일 및 공동 배포 검증은 각각 기존 실행일의 결과다. 발표 범위 변경으로 공용 요구사항·타인 기록·점수를 변경하지 않는다.
+
+## 12/04 DAY7 합본·시연 준비 — 이우빈
+
+[장면별 계획과 기존 근거](../../aws/operations/1204-demo-preparation.md): 93장 합본 AWS 35~46 및 12개 담당 장면 계획. W03은 [12/03 공개 다운로드 실제 화면 전사](../../aws/operations/1203-public-download-recheck.md), W07은 [기존 워커·Pod 재배치](../../aws/operations/1201-worker-and-descheduler.md), W09는 [CloudWatch 감시](../../aws/operations/1130-monitoring-and-budget.md), W12는 [AWS 성능 지표](../../aws/operations/1202-performance-and-cpu.md) 연결. 촬영 완료의 새 증거는 아니며 공개 검수 전 원본 영상·PPT·PDF·캡처는 게시하지 않는다.
