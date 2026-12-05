@@ -28,15 +28,15 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 <!-- smoke-activity:start -->
 | 최근 커밋 | 작성자 | 시각 (KST) |
 | --- | --- | ---: |
+| [`ac5b12b`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/ac5b12b1c50dff1ad1a7cdec3048228f120eb7b1) demo: verify Blue Green deployment 02 | CHANYOUNGKANG | 12/6 01:57 |
 | [`41dfcfc`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/41dfcfcc93330950cef9b7aa3ba6e88aee1d203d) demo: verify Blue Green deployment | CHANYOUNGKANG | 12/6 00:19 |
 | [`fd47714`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/fd47714ae7b21bfd1998323d641c1e6731bf0f61) Merge pull request #73 from CHANYOUNGKANG/aws/woobin-day1-jenkins-ec2 | woobin6318-dot | 12/4 17:31 |
-| [`8be6fd2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/commit/8be6fd2c2ba5525dfadbde19ece6f9c0077a2814) docs(aws): 2026-12-04 DAY7 시연 준비 및 12/03 다운로드 증빙 보완 | woobin6318-dot | 12/4 17:29 |
 
 **열린 이슈·PR**　[#56 [인계] AWS 사이트 문의 → 슬랙 알림: Secret·환경 변수·외부](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/56)　·　[#45 [인계] 운영 알림 슬랙 통합에 맞춘 요구사항·구성도 문구 변경 (SQS](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/45)　·　[#29 [인계] 운영 알림 SNS → SQS 수신 경로 (배포·롤백·CloudW](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/29)　·　[#11 [인계] 온프레미스 DB 주소 대역 확정 및 AWS 공지 앱 배포 조건 ](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/11)　·　[#1 팀 구축 진행률 · 구현 근거와 시연 기록](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/issues/1)
 
 **작업 브랜치 49개**　[`aws/eks-day1-handoff-record`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/eks-day1-handoff-record)　[`aws/woobin-day1-jenkins-ec2`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/woobin-day1-jenkins-ec2)　[`aws/1202-load-test-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/aws/1202-load-test-evidence)　[`chore/security-automation`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/chore/security-automation)　[`cicd/alb-release-integration`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/alb-release-integration)　[`cicd/auto-handoff-image-revision`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/auto-handoff-image-revision)　[`cicd/chanyoung-day1-first-build`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/chanyoung-day1-first-build)　[`cicd/day2-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-evidence)　[`cicd/day2-final-records`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day2-final-records)　[`cicd/day3-jsp-live-evidence`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day3-jsp-live-evidence)　[`cicd/day6-presentation-review`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day6-presentation-review)　[`cicd/day7-final-presentation-and-demo`](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/tree/cicd/day7-final-presentation-and-demo)
 
-<sub>12/6 00:19 KST 기준 · main push와 매일 00:05에 갱신</sub>
+<sub>12/6 01:58 KST 기준 · main push와 매일 00:05에 갱신</sub>
 <!-- smoke-activity:end -->
 
 <details>
