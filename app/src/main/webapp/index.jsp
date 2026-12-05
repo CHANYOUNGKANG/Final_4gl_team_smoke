@@ -51,7 +51,7 @@
       <img src="<%= ctx %>/assets/img/hero.svg" alt="밤의 도시 위로 데이터 연결선이 이어진 일러스트">
       <div class="stage-cap">
         <div><b>본사 전산실에서 AWS 서울 리전까지.</b><span>Seoul HQ · ap-northeast-2</span></div>
-        <span class="stage-live"><i></i>서비스 정상 운영 중 · DEMO 01</span>
+        <span class="stage-live"><i></i>서비스 정상 운영 중 · DEMO 02</span>
       </div>
     </div>
   </div>
