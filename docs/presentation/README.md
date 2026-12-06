@@ -203,3 +203,7 @@
 ## 12/04 DAY7 합본·시연 준비 — 이우빈
 
 [장면별 계획과 기존 근거](../../aws/operations/1204-demo-preparation.md): 93장 합본 AWS 35~46 및 12개 담당 장면 계획. W03은 [12/03 공개 다운로드 실제 화면 전사](../../aws/operations/1203-public-download-recheck.md), W07은 [기존 워커·Pod 재배치](../../aws/operations/1201-worker-and-descheduler.md), W09는 [CloudWatch 감시](../../aws/operations/1130-monitoring-and-budget.md), W12는 [AWS 성능 지표](../../aws/operations/1202-performance-and-cpu.md) 연결. 촬영 완료의 새 증거는 아니며 공개 검수 전 원본 영상·PPT·PDF·캡처는 게시하지 않는다.
+
+## 12/05 개인 시연 합본 — 이우빈 (12/06 회수)
+
+[115초 합본 장면·검증 한계](../../aws/operations/1205-demo-final-review.md) 및 [파일 비교 실제 결과 표시줄](../../aws/evidence/1205-demo-download-hash-status-masked.png). 12/05 후속 화면은 원래 작업일로 보완하고, 12/01 워커·11/27 이관 등은 과거 실측과 구분한다. 원본 영상은 공개 검수 전 게시하지 않는다.
