@@ -12,6 +12,12 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
+## 2026-12-05 — 개인 시연 합본 및 공개 첨부 재확인 (12/06 회수)
+
+[시연 원본 분석·화면 전사](operations/1205-demo-final-review.md) · [공동 일지](../docs/daily/1205.md). 115초 합본 실제 파일 확인, 두 AZ 앱 서브넷과 Blue/Green 각 READY 2/2 표시, 과거 재분산·이관 기록 활용, 12/05 23:53:28 파일 크기·SHA-256 일치 화면 확인. 신규 AWS 구축이나 운영 전환 실적 아님. 기존 8/8 유지.
+
+![12/05 첨부파일 비교 결과 표시줄](evidence/1205-demo-download-hash-status-masked.png)
+
 ## 2026-12-04 DAY 7 — 합본 및 시연 영상 준비
 
 [장면별 근거](operations/1204-demo-preparation.md) · [공동 일지](../docs/daily/1204.md). 팀 합본 93장의 AWS 35~46 및 담당 12장면 계획을 확인했다. 신규 AWS 실행·실제 촬영 완료 미확인, 기존 8/8 유지. [12/03 저녁 공개 다운로드 재검증](operations/1203-public-download-recheck.md)은 실제 화면을 회수해 원래 날짜로 보완했다(189,525 bytes 및 원본 SHA-256 일치). 신규 마스킹 이미지 게시 없음.
