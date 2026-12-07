@@ -895,6 +895,30 @@ body.sc-on{overflow:hidden}
   <div class="sc-btns"><button class="sc-b" id="scAddEnd" type="button">맨 아래에 칸 추가</button><button class="sc-b pri" id="scPlay" type="button">발표 보기 (모바일)</button></div>
 </div>
 <p class="sc-note">최종 PPT 89장 기준입니다. 발표 순서: 이준호 1~32쪽(도입·Linux 서버) → 이우빈 33~50쪽(개발망·AWS) → 강찬영 51~61쪽(CI/CD·전환 멘트) → 이우빈 62~71쪽(Slack 통합 운영 알림) → 강찬영 72~89쪽(부하 시험·마무리). 이준호의 서버 파트는 PPT 기반 참고 대본입니다. 대괄호 안의 진행 안내는 읽지 않습니다. 휴대폰에서 <b>발표 보기</b>를 누르면 한 장씩 크게 보여요. 공개 페이지이며 수정은 현재 브라우저에만 저장됩니다. 기존 기기별 수정 내용은 유지하며, 이번 발표 순서 변경은 기존 기본값에 해당하는 항목에 반영됩니다.</p>
+<div class="sc-note" style="margin:14px 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><strong style="color:var(--ink);font-size:16px">최종 발표 자료 · PowerPoint</strong><div style="margin-top:4px">89장 · 시연 영상 5편 포함 · 발표 대본과 동일한 페이지 순서</div></div>
+    <a class="sc-b pri" id="scPptDownload" href="presentation/SMOKE_Final.pptx" download="SMOKE_Final.pptx" hidden style="text-decoration:none">최종 PPT 다운로드</a>
+  </div>
+  <div id="scPptStatus" role="status" style="margin-top:8px">PPT 파일 등록 상태 확인 중…</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+    <a class="sc-b" style="text-decoration:none" href="presentation/소개영상.mp4" target="_blank" rel="noopener">팀 소개 영상</a>
+    <a class="sc-b" style="text-decoration:none" href="presentation/cicd.mp4" target="_blank" rel="noopener">CI/CD 시연</a>
+    <a class="sc-b" style="text-decoration:none" href="presentation/부하테스트.mp4" target="_blank" rel="noopener">부하 시험 시연</a>
+  </div>
+</div>
+<script>
+(function(){
+  const a=document.getElementById("scPptDownload"),status=document.getElementById("scPptStatus");
+  if(!a||!status)return;
+  a.style.display="none";
+  fetch(a.href,{method:"HEAD",cache:"no-store"}).then(r=>{
+    if(!r.ok || (r.headers.get("content-type")||"").includes("text/html"))throw Error("unavailable");
+    a.hidden=false;a.style.display="inline-flex";
+    status.textContent="다운로드 후 PowerPoint에서 열면 포함된 시연 영상까지 재생할 수 있습니다.";
+  }).catch(()=>{status.textContent="최종 PPT 원본 등록 전입니다. 아래 기존 시연 영상과 발표 대본은 바로 이용할 수 있습니다.";});
+})();
+</script>
 <div class="sc-tabs" id="scTabs" role="tablist" aria-label="발표자별 보기"></div>
 <div class="sc-nav" id="scPartNav"></div>
 <div class="sc-list" id="scList"></div>
