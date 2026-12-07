@@ -17,6 +17,22 @@ KDT 최종 프로젝트　·　스모커 팀 4인　·　2026.11.21 – 12.09
 
 </div>
 
+## 최종 프로젝트 통합 시연 영상
+
+[![SMOKE 최종 프로젝트 통합 시연 영상](https://img.youtube.com/vi/oy39zR8fQdY/hqdefault.jpg)](https://www.youtube.com/watch?v=oy39zR8fQdY)
+
+**[▶ YouTube에서 전체 영상 시청 (17분 49초)](https://www.youtube.com/watch?v=oy39zR8fQdY)**
+
+프로젝트 소개부터 온프레미스 서버 구축, AWS 클라우드 이관, CI/CD 및 공동 성능 검증까지 실제 시연과 내레이션을 하나의 영상으로 정리했다.
+
+| 챕터 | 내용 |
+| --- | --- |
+| [00:00](https://www.youtube.com/watch?v=oy39zR8fQdY&t=0s) | 프로젝트 소개 |
+| [01:53](https://www.youtube.com/watch?v=oy39zR8fQdY&t=113s) | 온프레미스 서버 및 서비스 구축 |
+| [04:56](https://www.youtube.com/watch?v=oy39zR8fQdY&t=296s) | 네트워크 및 AWS 클라우드 인프라 |
+| [07:36](https://www.youtube.com/watch?v=oy39zR8fQdY&t=456s) | CI/CD 및 운영 자동화 |
+| [12:37](https://www.youtube.com/watch?v=oy39zR8fQdY&t=757s) | 공동 부하 테스트 및 성능 검증 |
+
 ## 지금 우리 팀
 
 > 아래 두 패널과 활동 표는 **main에 push할 때마다, 그리고 매일 00:05(KST)** GitHub Actions가 다시 그린다. 손으로 고치지 않는다.
