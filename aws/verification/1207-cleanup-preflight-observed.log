@@ -1,0 +1,87 @@
+# 2026-12-07 사용자 첨부 실제 출력 선별 발췌 (공개용)
+# 원본 전체가 아님. 등록 시각 KST: 12:17:03 / 12:19:41.
+# 호스트 프롬프트, 계정/자원 ID, 주소, ARN, 상태/변수 파일 내용 제외.
+# 최종 삭제 완료 로그가 아니라 삭제 전 환경 점검.
+
+# 출처 1: 붙여넣은 텍스트(1)(20261207-031706).txt
+# root, EKS 디렉터리 진입 실패
+cd ~/tf-smoke-eks
+pwd
+-bash: cd: /root/tf-smoke-eks: No such file or directory
+/root
+terraform workspace show
+default
+terraform state list
+No state file was found!
+terraform plan -destroy
+No changes. No objects need to be destroyed.
+
+# root, Ansible 디렉터리도 동일
+cd ~/tf-smoke-ansible
+-bash: cd: /root/tf-smoke-ansible: No such file or directory
+/root
+terraform state list
+No state file was found!
+terraform plan -destroy
+No changes. No objects need to be destroyed.
+
+kubectl config current-context
+error: current-context is not set
+# 반복된 API 연결 오류 및 주소 제외
+
+# 출처 2: 붙여넣은 텍스트(1)(20261207-031944).txt
+# ec2-user, 올바른 EKS 경로
+cd /home/ec2-user/tf-smoke-eks
+terraform workspace show
+default
+terraform state list
+aws_eks_cluster.smoke
+aws_eks_node_group.workers
+terraform plan -destroy
+Error: Inconsistent dependency lock file
+- provider registry.terraform.io/hashicorp/helm: required by this configuration but no version is selected
+# 아래는 Terraform 오류 출력의 안내이며 실행한 명령이 아님:
+# terraform init -upgrade
+
+cd /home/ec2-user/tf-smoke-ansible
+terraform workspace show
+default
+terraform state list
+aws_instance.ansible
+terraform plan -destroy
+Plan: 0 to add, 0 to change, 1 to destroy.
+# 실제 plan 필드의 공개용 발췌 (동일 원문)
+instance_type = "t3.micro" -> null
+associate_public_ip_address = false -> null
+availability_zone = "ap-northeast-2a" -> null
+instance_state = "running" -> null
+region = "ap-northeast-2" -> null
+http_tokens = "required" -> null
+volume_size = 15 -> null
+volume_type = "gp3" -> null
+# root_block_device의 delete_on_termination = true -> null
+
+kubectl auth can-i list nodes
+Warning: resource 'nodes' is not namespace scoped
+yes
+kubectl get nodes
+# 두 행의 호스트명 제거 후 관찰값만 표시
+Ready  <none>  10d    v1.37.1-eks-9adbfea
+Ready  <none>  5d23h  v1.37.1-eks-9adbfea
+kubectl get ingress -A
+No resources found
+kubectl get svc -A
+# 클러스터 IP와 불필요한 필드 제외; 업무 서비스 행 발췌
+notice  notice-blue-svc   ClusterIP
+notice  notice-green-svc  ClusterIP
+kubectl get targetgroupbinding -A
+notice  smoke-blue-tgb   notice-blue-svc   8080  ip  10d
+notice  smoke-green-tgb  notice-green-svc  8080  ip  10d
+kubectl get cronjob -A
+kube-system  smoke-descheduler  */5 * * * *  Asia/Seoul  True  0  9m20s  5d21h
+notice       smoke-s3-sync      * * * * *    Asia/Seoul  True  0  7d1h   9d
+kubectl get pvc -A
+notice  smoke-attachments-pvc  Bound  smoke-attachments-pv  5Gi  RWX
+kubectl get pv
+smoke-attachments-pv  5Gi  RWX  Retain  Bound  notice/smoke-attachments-pvc
+# 위 출력은 삭제 전 상태를 증명한다. destroy apply / 최종 CLI 전문은 별도.
