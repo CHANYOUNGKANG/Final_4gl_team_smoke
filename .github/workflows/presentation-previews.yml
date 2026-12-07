@@ -1,0 +1,49 @@
+name: Presentation previews
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - docs/presentation/SMOKE_Final.pptx
+      - .github/workflows/presentation-previews.yml
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: presentation-previews
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install render tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-impress poppler-utils fonts-noto-cjk fonts-nanum python3-pil
+      - name: Export slides
+        run: |
+          mkdir -p /tmp/smoke-preview docs/presentation/slides
+          libreoffice -env:UserInstallation=file:///tmp/smoke-lo --headless --convert-to pdf --outdir /tmp/smoke-preview docs/presentation/SMOKE_Final.pptx
+          pdftoppm -scale-to 1440 -png /tmp/smoke-preview/SMOKE_Final.pdf /tmp/smoke-preview/slide
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          pages=sorted(Path('/tmp/smoke-preview').glob('slide-*.png'),key=lambda p:int(p.stem.split('-')[-1]))
+          assert len(pages)==89, len(pages)
+          for i,p in enumerate(pages,1):
+              with Image.open(p) as img:
+                  img.convert('RGB').save(f'docs/presentation/slides/slide-{i:03}.webp',quality=87,method=3)
+          PY
+      - name: Publish images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/presentation/slides
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: render final presentation slide previews"
+          git pull --rebase origin main
+          git push origin main
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build request unavailable; next normal push will publish previews."
