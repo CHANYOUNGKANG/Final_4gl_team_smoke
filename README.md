@@ -39,7 +39,7 @@
 | 프로젝트 아키텍처 대시보드 · 이준호 | 시나리오, 전체 구성도, 요구사항, 팀 인계 및 프로젝트 설계 자료 | [웹에서 열기](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#scenario) · [HTML 원본](docs/showcase.html) |
 | Blue/Green 배포 시뮬레이터 · 강찬영 | 후보 검증, 정상 전환, 실패 시 자동 롤백 흐름 | [웹에서 열기](https://smoke-release-lab.chanyoungcplus.chatgpt.site) · [오프라인 소스](docs/demo/) |
 
-아키텍처 대시보드는 Claude Artifact의 정적 보존본이다. GitHub Pages 활성화 후 웹에서 열 수 있다. 내부 체크리스트와 비용 기록은 브라우저별 로컬 저장이며, 기존 설계 및 발표 준비 당시 내용은 최종 실측 결과와 구분한다. 최종 프로젝트 결과는 이 README와 통합 시연 영상을 기준으로 한다.
+아키텍처 대시보드는 Claude Artifact를 GitHub Pages에 배포한 정적 보존본이다. 내부 체크리스트와 비용 기록은 브라우저별 로컬 저장이며, 기존 설계 및 발표 준비 당시 내용은 최종 실측 결과와 구분한다. 최종 프로젝트 결과는 이 README와 통합 시연 영상을 기준으로 한다.
 
 ## 프로젝트 개요
 
@@ -78,6 +78,24 @@
 | **팀 공동** | Slack 통합 운영 알림, 연결 구조 개선, 성능 및 안정성 검증 |
 
 ## 시스템 아키텍처
+
+[![SMOKE 최종 아키텍처 — 서비스 요청 · CI/CD · 이관 · 통합 알림 흐름 애니메이션](docs/images/final-architecture-flow.svg)](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#architecture)
+
+**[▶ 인터랙티브 전체 구성도 열기](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#architecture)** · [SVG 원본](docs/images/final-architecture-flow.svg) · [프로젝트 시나리오](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#scenario) · [요구사항 명세서](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#srs)
+
+움직이는 선은 서비스 요청(파랑), 배포(보라), 데이터·첨부(주황), 운영 알림(초록)의 논리 흐름을 표현한다. 실시간 운영 상태가 아닌 최종 구성의 설명용 애니메이션이다. 그림을 클릭하면 전체 대시보드가 열린다.
+
+### 설계·검증 문서 바로가기
+
+| 구분 | 문서 |
+| --- | --- |
+| Linux 서버 | [서버 3대 재구축 가이드](server/docs/1127-rebuild-guide.md) · [서버 운영 기록](server/README.md) |
+| AWS 및 이관 | [RDS·EFS·S3 원본 대조](aws/migration/1127-source-and-target-evidence.md) · [워커 교체·Pod 재분산](aws/operations/1201-worker-and-descheduler.md) |
+| CI/CD | [HTTPS 전환·자동 롤백 검증](cicd/verification/1202-final-release.md) · [배포 시뮬레이터 (GitHub Pages)](https://chanyoungkang.github.io/Final_4gl_team_smoke/demo/index.html) |
+| 성능 검증 | [503 장애 분석 및 개선 결과](cicd/verification/1202-performance-final.md) · [성능 실측 CSV](cicd/verification/1202-performance-observed.csv) |
+| 통합 운영 | [Slack 알림 구축](server/docs/1130-slack-alerts-guide.md) · [AWS 비용 관리](aws/operations/1202-cost-monitoring.md) |
+
+### 논리 구성도
 
 ```mermaid
 flowchart LR

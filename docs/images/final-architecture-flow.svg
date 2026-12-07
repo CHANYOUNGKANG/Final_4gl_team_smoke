@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="828" viewBox="0 0 1280 828" role="img" aria-labelledby="title desc">
+<title id="title">SMOKE 최종 아키텍처 — 서비스·배포·이관·운영 알림 흐름</title>
+<desc id="desc">최종 3인 프로젝트의 논리 구성도. 두 AZ의 EKS Blue와 Green, RDS, Redis, EFS, S3와 CloudFront, GitHub Jenkins ECR Ansible, 온프레미스 서버 및 Slack 알림을 나타낸다. 움직이는 선은 설계 흐름이며 실시간 상태가 아니다. Blue가 운영 중인 예시.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1422"/><stop offset="1" stop-color="#17263e"/></linearGradient>
+<marker id="request" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#55d9ff"/></marker><marker id="deploy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#c4a0ff"/></marker><marker id="data" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffc575"/></marker><marker id="alert" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#65e4b3"/></marker><marker id="storage" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffc575"/></marker>
+</defs>
+<style>
+text{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Noto Sans KR','Malgun Gothic',sans-serif;fill:#e8f0ff}.node{font-size:15px;font-weight:650}.sub{font-size:11.5px;fill:#a5b7ce}.zone{font-size:17px;font-weight:700}.small{font-size:12px;fill:#a5b7ce}.flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 14;animation:move 1.4s linear infinite}@keyframes move{to{stroke-dashoffset:-42}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect width="1280" height="828" rx="20" fill="url(#bg)"/>
+<text x="36" y="48" font-size="29" font-weight="750" letter-spacing="1">SMOKE <tspan fill="#55d9ff">/</tspan> FINAL ARCHITECTURE</text>
+<text x="37" y="76" class="small">ON-PREMISES → AWS · 2 AZ · BLUE/GREEN · OBSERVABILITY</text>
+<text x="1244" y="48" text-anchor="end" font-size="13" font-weight="700" fill="#65e4b3">FINAL PROJECT · 3 MEMBERS</text>
+<rect x="28" y="104" width="1224" height="300" rx="14" fill="#0e1b2d" stroke="#304660"/><text x="48" y="131" class="zone">01  사용자 서비스 · AWS 서울 리전</text><text x="1232" y="131" class="small" text-anchor="end">Blue 운영 / Green 대기 예시</text>
+<rect x="28" y="422" width="1224" height="180" rx="14" fill="#0e1b2d" stroke="#304660"/><text x="48" y="449" class="zone">02  CI/CD 파이프라인</text><text x="1232" y="449" class="small" text-anchor="end">검증 및 승인 후 전환 · 실패 시 복귀</text>
+<rect x="28" y="620" width="1224" height="156" rx="14" fill="#0e1b2d" stroke="#304660"/><text x="48" y="647" class="zone">03  온프레미스 · 이관 및 통합 운영</text><text x="1232" y="647" class="small" text-anchor="end">서버 3대 · Slack</text>
+<!-- service and storage paths -->
+<path d="M190 190H220" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M190 190H220" class="flow" stroke="#55d9ff"/>
+<path d="M395 190H425" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M395 190H425" class="flow" stroke="#55d9ff"/>
+<path d="M590 190H622" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M590 190H622" class="flow" stroke="#55d9ff"/>
+<path d="M792 190H827V170H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M792 190H827V170H860" class="flow" stroke="#55d9ff"/>
+<path d="M827 190V242H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M827 190V242H860" class="flow" stroke="#55d9ff"/>
+<path d="M827 190V314H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/><path d="M827 190V314H860" class="flow" stroke="#55d9ff"/>
+<path d="M792 278H810V170H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/>
+<path d="M810 278V242H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/>
+<path d="M810 278V314H860" fill="none" stroke="#55d9ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#request)"/>
+<path d="M126 220V348H220" fill="none" stroke="#ffc575" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#data)"/><path d="M126 220V348H220" class="flow" stroke="#ffc575"/>
+<path d="M395 348H425" fill="none" stroke="#ffc575" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#data)"/><path d="M395 348H425" class="flow" stroke="#ffc575"/>
+<!-- CI/CD -->
+<path d="M188 514H218" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M188 514H218" class="flow" stroke="#c4a0ff"/>
+<path d="M405 514H435" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M405 514H435" class="flow" stroke="#c4a0ff"/>
+<path d="M312 543V575H665V543" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M312 543V575H665V543" class="flow" stroke="#c4a0ff"/>
+<path d="M602 514H632" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/>
+<path d="M722 485V410H605V278H622" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M722 485V410H605V278H622" class="flow" stroke="#c4a0ff"/>
+<path d="M812 514H853" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M812 514H853" class="flow" stroke="#c4a0ff"/>
+<path d="M1035 485V458H610V235H508V220" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M1035 485V458H610V235H508V220" class="flow" stroke="#c4a0ff"/>
+<!-- data and alert -->
+<path d="M576 698H602" fill="none" stroke="#ffc575" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#data)"/><path d="M576 698H602" class="flow" stroke="#ffc575"/>
+
+<path d="M1006 698H1030" fill="none" stroke="#65e4b3" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#alert)"/><path d="M1006 698H1030" class="flow" stroke="#65e4b3"/>
+<!-- nodes -->
+<g><rect x="62" y="160" width="128" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="71" y="171" width="4" height="38" rx="2" fill="#55d9ff"/><text x="83" y="185" class="node">사용자</text><text x="83" y="204" class="sub">HTTPS</text></g>
+<g><rect x="220" y="160" width="175" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="229" y="171" width="4" height="38" rx="2" fill="#55d9ff"/><text x="241" y="185" class="node">Route 53</text><text x="241" y="204" class="sub">DNS</text></g>
+<g><rect x="425" y="160" width="165" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="434" y="171" width="4" height="38" rx="2" fill="#55d9ff"/><text x="446" y="185" class="node">ALB</text><text x="446" y="204" class="sub">ACM · HTTPS</text></g>
+<g><rect x="622" y="160" width="170" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="631" y="171" width="4" height="38" rx="2" fill="#55d9ff"/><text x="643" y="185" class="node">EKS Blue</text><text x="643" y="204" class="sub">운영 · Pod 2</text></g>
+<g><rect x="622" y="248" width="170" height="60" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="631" y="259" width="4" height="38" rx="2" fill="#c4a0ff"/><text x="643" y="273" class="node">EKS Green</text><text x="643" y="292" class="sub">대기 · Pod 2</text></g>
+<text x="624" y="339" class="small">2AZ · ASG · PDB · Descheduler</text>
+<g><rect x="860" y="140" width="181" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="869" y="151" width="4" height="38" rx="2" fill="#55d9ff"/><text x="881" y="165" class="node">RDS MariaDB</text><text x="881" y="184" class="sub">원본 데이터</text></g>
+<g><rect x="860" y="212" width="181" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="869" y="223" width="4" height="38" rx="2" fill="#55d9ff"/><text x="881" y="237" class="node">ElastiCache Redis</text><text x="881" y="256" class="sub">Cache-Aside</text></g>
+<g><rect x="860" y="284" width="181" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="869" y="295" width="4" height="38" rx="2" fill="#55d9ff"/><text x="881" y="309" class="node">EFS</text><text x="881" y="328" class="sub">공유 첨부</text></g>
+<g><rect x="220" y="318" width="175" height="60" rx="9" fill="#13243a" stroke="#ffc575" stroke-opacity=".65"/><rect x="229" y="329" width="4" height="38" rx="2" fill="#ffc575"/><text x="241" y="343" class="node">CloudFront</text><text x="241" y="362" class="sub">첨부 다운로드</text></g>
+<g><rect x="425" y="318" width="165" height="60" rx="9" fill="#13243a" stroke="#ffc575" stroke-opacity=".65"/><rect x="434" y="329" width="4" height="38" rx="2" fill="#ffc575"/><text x="446" y="343" class="node">Private S3</text><text x="446" y="362" class="sub">OAC · 버전 관리</text></g>
+<rect x="1060" y="140" width="167" height="204" rx="10" fill="#152339" stroke="#415570"/><text x="1075" y="165" class="zone">2 AZ</text><rect x="1075" y="180" width="137" height="60" rx="8" fill="#203955"/><text x="1090" y="203" class="node">AZ A · Worker</text><text x="1090" y="222" class="sub">Blue 1 · Green 1</text><rect x="1075" y="250" width="137" height="60" rx="8" fill="#203955"/><text x="1090" y="273" class="node">AZ C · Worker</text><text x="1090" y="292" class="sub">Blue 1 · Green 1</text>
+<g><rect x="62" y="485" width="126" height="58" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="71" y="496" width="4" height="36" rx="2" fill="#c4a0ff"/><text x="83" y="510" class="node">GitHub</text><text x="83" y="529" class="sub">Poll SCM</text></g>
+<g><rect x="218" y="485" width="187" height="58" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="227" y="496" width="4" height="36" rx="2" fill="#c4a0ff"/><text x="239" y="510" class="node">Jenkins</text><text x="239" y="529" class="sub">Maven · WAR · Docker</text></g>
+<g><rect x="435" y="485" width="167" height="58" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="444" y="496" width="4" height="36" rx="2" fill="#c4a0ff"/><text x="456" y="510" class="node">ECR</text><text x="456" y="529" class="sub">이미지 · digest</text></g>
+<g><rect x="632" y="485" width="180" height="58" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="641" y="496" width="4" height="36" rx="2" fill="#c4a0ff"/><text x="653" y="510" class="node">Ansible</text><text x="653" y="529" class="sub">승인 · 후보 배포</text></g>
+<g><rect x="853" y="485" width="182" height="58" rx="9" fill="#13243a" stroke="#c4a0ff" stroke-opacity=".65"/><rect x="862" y="496" width="4" height="36" rx="2" fill="#c4a0ff"/><text x="874" y="510" class="node">검증 · ALB 제어</text><text x="874" y="529" class="sub">전환 / 자동 복귀</text></g>
+<text x="447" y="590" class="small">Jenkins가 Ansible 배포 호출 · ECR 이미지 참조</text>
+<g><rect x="62" y="668" width="160" height="60" rx="9" fill="#13243a" stroke="#65e4b3" stroke-opacity=".65"/><rect x="71" y="679" width="4" height="38" rx="2" fill="#65e4b3"/><text x="83" y="693" class="node">mgmt</text><text x="83" y="712" class="sub">Ansible · 로그 · 감시</text></g>
+<g><rect x="238" y="668" width="160" height="60" rx="9" fill="#13243a" stroke="#65e4b3" stroke-opacity=".65"/><rect x="247" y="679" width="4" height="38" rx="2" fill="#65e4b3"/><text x="259" y="693" class="node">web</text><text x="259" y="712" class="sub">Nginx · Tomcat · Mail</text></g>
+<g><rect x="414" y="668" width="162" height="60" rx="9" fill="#13243a" stroke="#ffc575" stroke-opacity=".65"/><rect x="423" y="679" width="4" height="38" rx="2" fill="#ffc575"/><text x="435" y="693" class="node">data</text><text x="435" y="712" class="sub">MariaDB · NFS</text></g>
+<g><rect x="602" y="668" width="178" height="60" rx="9" fill="#13243a" stroke="#ffc575" stroke-opacity=".65"/><rect x="611" y="679" width="4" height="38" rx="2" fill="#ffc575"/><text x="623" y="693" class="node">이관 검증</text><text x="623" y="712" class="sub">RDS · S3 · SHA-256</text></g>
+<g><rect x="807" y="668" width="199" height="60" rx="9" fill="#13243a" stroke="#65e4b3" stroke-opacity=".65"/><rect x="816" y="679" width="4" height="38" rx="2" fill="#65e4b3"/><text x="828" y="693" class="node">운영 알림</text><text x="828" y="712" class="sub">Grafana · Jenkins · AWS</text></g>
+<g><rect x="1030" y="668" width="194" height="60" rx="9" fill="#13243a" stroke="#65e4b3" stroke-opacity=".65"/><rect x="1039" y="679" width="4" height="38" rx="2" fill="#65e4b3"/><text x="1051" y="693" class="node">Slack</text><text x="1051" y="712" class="sub">공용 운영 채널</text></g>
+<text x="63" y="752" class="small">GNS3 개발망 / 방문자망 분리 · GitHub 전송 검증</text>
+<text x="37" y="807" class="small">설계 흐름 애니메이션 · 실시간 운영 상태 아님</text>
+<circle cx="620" cy="803" r="5" fill="#55d9ff"/><text x="632" y="807" class="small">서비스 요청</text><circle cx="766" cy="803" r="5" fill="#c4a0ff"/><text x="778" y="807" class="small">배포</text><circle cx="912" cy="803" r="5" fill="#ffc575"/><text x="924" y="807" class="small">데이터 / 첨부</text><circle cx="1058" cy="803" r="5" fill="#65e4b3"/><text x="1070" y="807" class="small">운영 알림</text>
+</svg>
