@@ -121,11 +121,14 @@ def render(root, base_url, update_readme=False):
         content = path.read_text()
         begin = "<!-- smoke-progress:start -->"
         end = "<!-- smoke-progress:end -->"
-        if content.count(begin) != 1 or content.count(end) != 1:
-            raise ValueError("README progress markers must each appear once")
-        before, middle = content.split(begin)
-        _, after = middle.split(end)
-        path.write_text(before + begin + "\n" + "\n".join(summary) + "\n" + end + after)
+        # A finished-project README may opt out of the live panel entirely.
+        # Keep the official report / Issue #1 calculation unchanged.
+        if begin in content or end in content:
+            if content.count(begin) != 1 or content.count(end) != 1:
+                raise ValueError("README progress markers must each appear once")
+            before, middle = content.split(begin)
+            _, after = middle.split(end)
+            path.write_text(before + begin + "\n" + "\n".join(summary) + "\n" + end + after)
     return "\n".join(summary + ["", "구현 신호 또는 구성 증적 1점 + 팀이 등록한 실행 결과 1점. 설계 준비는 별도다.", "", "| ID | 측정 항목 | 점수 | 근거 |", "| --- | --- | ---: | --- |", *rows]) + "\n"
 
 
