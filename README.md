@@ -32,6 +32,15 @@
 | [07:36](https://www.youtube.com/watch?v=oy39zR8fQdY&t=456s) | CI/CD 및 운영 자동화 |
 | [12:37](https://www.youtube.com/watch?v=oy39zR8fQdY&t=757s) | 공동 부하 테스트 및 성능 검증 |
 
+## 인터랙티브 프로젝트 자료
+
+| 자료 | 내용 | 바로가기 |
+| --- | --- | --- |
+| 프로젝트 아키텍처 대시보드 · 이준호 | 시나리오, 전체 구성도, 요구사항, 팀 인계 및 프로젝트 설계 자료 | [웹에서 열기](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#scenario) · [HTML 원본](docs/showcase.html) |
+| Blue/Green 배포 시뮬레이터 · 강찬영 | 후보 검증, 정상 전환, 실패 시 자동 롤백 흐름 | [웹에서 열기](https://smoke-release-lab.chanyoungcplus.chatgpt.site) · [오프라인 소스](docs/demo/) |
+
+아키텍처 대시보드는 Claude Artifact의 정적 보존본이다. GitHub Pages 활성화 후 웹에서 열 수 있다. 내부 체크리스트와 비용 기록은 브라우저별 로컬 저장이며, 기존 설계 및 발표 준비 당시 내용은 최종 실측 결과와 구분한다. 최종 프로젝트 결과는 이 README와 통합 시연 영상을 기준으로 한다.
+
 ## 프로젝트 개요
 
 기존 공지·자료실 서비스의 비정상 접근, 디스크 부족, 단일 서버 장애 및 배포 중단 위험을 해결하기 위해 온프레미스 환경을 재정비하고 AWS로 이관했다. 제한된 인프라 비용 안에서 운영 버전을 보호하는 배포 구조, 데이터 무결성 검증, 통합 운영 알림과 부하 시험 기반 개선을 구현했다.
