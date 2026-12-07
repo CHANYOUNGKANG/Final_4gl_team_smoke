@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>㈜스모크 프로젝트 아키텍처 구성도 (3인)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 차분하고 정돈된 설계 문서. IDEA 건축 도면집: 흰 종이, 가는 선, 절제된 색.
+   COLOUR 따뜻한 흰색 바탕 · 먹색 글자 · 담당자 색은 점과 글자에만. TYPE Inter(숫자·영문) + Noto Sans KR.
+   LAYOUT 넓은 여백, 큰 제목, 카드 대신 가는 구분선 위주 */
+:root{
+  --ink:#141414;--sub:#4a4a4a;--muted:#8a8780;--line:#e8e5df;--line2:#f0eee9;--paper:#f4f2ee;--bg:#f8f7f4;--card:#fff;
+  --net:#2b4fbf;--srv:#0f7a5a;--aws:#c45a1c;--cicd:#7b4a9e;--mig:#b83268;--teal:#0f7a6c;--ok:#1f8a4c;
+  --f:"Inter","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;letter-spacing:-.01em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0}
+.wrap{max-width:1440px;margin:0 auto;padding:24px 40px 120px;display:flex;flex-direction:column;gap:30px}
+.view{display:flex;flex-direction:column;gap:30px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+
+/* 내비 */
+.nav{position:sticky;top:0;z-index:5;background:rgba(248,247,244,.86);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1440px;margin:0 auto;padding:12px 40px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.nav .brand{font-weight:700;font-size:15px;margin-right:auto;letter-spacing:-.02em}
+.nav a{font-size:14.5px;font-weight:500;color:var(--muted);text-decoration:none;border-radius:999px;padding:7px 16px;display:inline-flex;gap:8px;align-items:center}
+.nav a span{font-size:12px;font-weight:600;color:#b5b1a8;font-variant-numeric:tabular-nums}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current="page"]{color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--line)}
+.nav a[aria-current="page"] span{color:var(--ink)}
+.nav a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 히어로 */
+header{padding:64px 0 10px}
+.eyebrow{font-size:14px;font-weight:500;color:var(--muted)}
+h1{font-size:clamp(32px,4vw,58px);font-weight:700;line-height:1.12;letter-spacing:-.045em;margin:14px 0 0;max-width:22em;text-wrap:balance}
+.hchips{display:flex;flex-wrap:wrap;gap:0;margin-top:22px}
+.hchips span{font-size:14.5px;font-weight:500;color:var(--muted);padding:0 14px}
+.hchips span:first-child{padding-left:0}
+.hchips span+span{border-left:1px solid var(--line)}
+.hteam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:48px;border-top:1px solid var(--ink)}
+.hteam div{padding:22px 28px 6px 0;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}
+.hteam div+div{padding-left:28px;border-left:1px solid var(--line)}
+.hteam i{width:8px;height:8px;border-radius:50%;background:var(--c);font-size:0;align-self:center}
+.hteam b{font-size:20px;font-weight:700;letter-spacing:-.03em}
+.hteam small{grid-column:2;font-size:14px;font-weight:600;color:var(--c)}
+.hteam p{grid-column:2;margin:10px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
+body:not([data-v="scenario"]) header{display:none}
+
+/* 섹션 제목 */
+.sec{display:grid;grid-template-columns:88px 1fr;gap:4px 0;align-items:baseline;padding-top:40px;border-top:1px solid var(--line)}
+.sec .no{grid-row:span 2;font-family:"Inter",sans-serif;font-size:40px;font-weight:200;color:#b5b1a8;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sec h2{margin:0;font-size:clamp(26px,2.5vw,34px);font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.sec p{margin:0;color:var(--muted);font-size:16px}
+.view>.sec:first-child{border-top:0;padding-top:48px}
+
+/* 시나리오 */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px;align-items:start}
+.brief{padding:32px;display:flex;flex-direction:column;gap:18px}
+.brief .one{font-size:24px;font-weight:700;line-height:1.45;letter-spacing:-.035em;text-wrap:balance}
+.brief .one em{font-style:normal;color:var(--net)}
+.brief p{margin:0;font-size:16px;color:var(--sub)}
+.brief h4{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.conds{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.conds div{display:flex;gap:14px;align-items:baseline;font-size:16px;font-weight:600;padding:12px 0;border-bottom:1px solid var(--line)}
+.conds span{flex:none;font-family:"Inter",sans-serif;font-size:13px;font-weight:500;color:var(--muted);min-width:18px}
+.rows{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.15fr) 130px;gap:0;padding:20px 24px;border:0;border-radius:0;background:transparent}
+.row+.row{border-top:1px solid var(--line)}
+.row .prob,.row .sol{padding:0}
+.row .tag{font-size:12.5px;font-weight:600;margin-bottom:4px;color:var(--muted)}
+.row .sol .tag{color:var(--c)}
+.row .txt{font-size:15.5px;line-height:1.6;color:var(--sub)}
+.row .sol .txt{color:var(--ink)}
+.row .ar{display:grid;place-items:center;color:#c9c5bc;font-size:18px}
+.row .who{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding-left:20px;border-left:1px solid var(--line);font-size:16px;font-weight:700}
+.row .who i{font-style:normal;width:8px;height:8px;border-radius:50%;background:var(--c);font-size:0;margin-bottom:8px}
+.row .who small{font-size:12.5px;color:var(--muted);font-weight:500}
+
+/* 팀 연결도 */
+.team{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.team>.card{padding:20px;overflow-x:auto}
+.team svg{display:block;width:100%;min-width:640px;height:auto}
+.hand{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px}
+.h{padding:20px 22px;display:grid;grid-template-columns:30px 1fr;gap:6px 12px;border:0;border-radius:0;background:transparent}
+.h+.h{border-top:1px solid var(--line)}
+.h .n{grid-row:span 2;font-family:"Inter",sans-serif;font-size:14px;font-weight:500;color:var(--muted)!important;background:none!important;line-height:1.7}
+.h .pair{font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.h .pair b{color:var(--c1)} .h .pair u{text-decoration:none;color:var(--c2)}
+.h .pair span{color:#c9c5bc;font-weight:400}
+.h .what{font-size:15px;color:var(--sub);line-height:1.6}
+
+/* 메일 활용 */
+.mail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:24px;align-items:start}
+.mail .brief .one em{color:var(--teal)}
+.pipe{padding:28px;display:grid;grid-template-columns:minmax(0,1.25fr) 22px minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr);gap:12px;align-items:center}
+.pipe .ar{color:#c9c5bc;font-size:18px;text-align:center}
+.src{display:flex;flex-direction:column;gap:0}
+.src div{padding:10px 0 10px 16px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--sub);position:relative}
+.src div::before{content:"";position:absolute;left:0;top:16px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.src b{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+.src small{color:var(--c);font-weight:600;font-size:12.5px}
+.src .gh{padding:14px 0 4px;border:0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.src .gh:first-child{padding-top:0}
+.src .gh::before{display:none}
+.hub{border:1px solid var(--line);border-radius:12px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;gap:4px;background:#fff}
+.hub:not([style]){border-color:var(--teal);box-shadow:inset 0 2px 0 var(--teal)}
+.hub b{font-size:17px;font-weight:700}
+.hub span{font-size:14px;color:var(--sub)}
+.hub small{font-size:12.5px;font-weight:600;color:var(--teal)}
+.demo2{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px;font-size:14.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--sub)}
+.demo2 b{font-size:13px;font-weight:600;color:var(--teal)}
+.demo2 span{font-weight:600;color:var(--ink)}
+.demo2 i{font-style:normal;color:#c9c5bc}
+
+/* 아키텍처 컨트롤 */
+.bar{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;padding:18px 22px}
+.bar .lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.group{display:flex;flex-wrap:wrap;gap:6px}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+button.f{font:inherit;font-size:14.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 15px 6px 7px;cursor:pointer;display:inline-flex;align-items:center;gap:9px;color:var(--ink);min-height:38px;letter-spacing:-.01em}
+button.f:hover{border-color:#c9c5bc}
+button.f .n{min-width:24px;height:24px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;padding:0 6px}
+button.f[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.say{width:100%;font-size:15.5px;border-top:1px solid var(--line);padding:14px 2px 2px;display:none;color:var(--sub)}
+.say.on{display:block}
+.say b{margin-right:10px;font-weight:700}
+.board{overflow-x:auto;padding:18px;border-radius:16px}
+.cobar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:12px 18px;border-radius:14px;background:#1f1f1f;color:#fff}
+.cobar b{font-size:16px}.cobar span{font-size:13.5px;color:#d6d3cc;flex:1 1 auto}
+.cobar i{font-style:normal;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--c)}
+.board svg{display:block;width:100%;min-width:1200px;height:auto}
+svg text{font-family:var(--f)}
+.el{transition:opacity .25s}
+.dim .el{opacity:.1}
+.dim .el.hl{opacity:1}
+.fl{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 7;animation:run 1.1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+.node .bg{transition:stroke .15s}
+.node:hover .bg{stroke:#9a958b}
+#tip{position:fixed;pointer-events:none;background:#141414;color:#fff;font-size:14px;line-height:1.55;padding:11px 14px;border-radius:10px;max-width:320px;opacity:0;transition:opacity .12s;z-index:10}
+#tip.on{opacity:1}
+#tip b{display:block;font-size:15px;font-weight:700}
+#tip span{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:999px;color:#fff}
+.nrow{width:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--sub)}
+.nchip{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.nchip i{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}
+.lg{display:inline-flex;gap:10px}
+.lg b{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--sub)}
+.lg b::before{content:"";width:9px;height:9px;border-radius:50%}
+.lg .ok::before{background:var(--ok)}.lg .part::before{background:#d99a1c}
+.nrow label{display:inline-flex;gap:7px;align-items:center;font-weight:600;cursor:pointer}
+.nrow label input{accent-color:var(--ink)}
+.nrow button,.nrow a{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer;text-decoration:none}
+.nmsg{flex-basis:100%;display:none;font-weight:500;border-radius:10px;padding:10px 14px;background:var(--paper);color:var(--sub)}
+.nmsg.on{display:block}.nmsg.warn{background:#fbf3e2;color:#7a4b06}
+.nmsg button{margin-left:10px;background:var(--ink);color:#fff;border-color:var(--ink)}
+.done-ov{pointer-events:none}
+#arch .el.isdone .bg{fill:#f2faf5;stroke:var(--ok);stroke-width:2}
+#arch .el.ispart .bg{stroke:#d99a1c;stroke-width:2;stroke-dasharray:5 4}
+#arch.onlydone .el:not(.isdone){opacity:.18}
+#arch.onlydone .el.isdone{opacity:1}
+#arch .el.pulse .bg{stroke:#141414;stroke-width:3}
+#arch .el.pulse{animation:pl 1s ease-in-out 3}
+@keyframes pl{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#arch .el.pulse{animation:none}}
+
+
+/* 마우스 올리면 파트 강조 */
+#arch .zn .zbg{transition:fill .3s,stroke .3s,stroke-width .3s,filter .3s}
+#arch .zn .zic{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+#arch .zn.hot .zbg{stroke:var(--zc);stroke-width:2.6;fill:var(--zf);filter:drop-shadow(0 0 14px var(--zg))}
+#arch .zn.hot .zic{transform:scale(1.18)}
+#arch .zn.hot .zname{fill:var(--zc)}
+#arch .zn{transition:opacity .3s}
+#arch.hov:not(.dim) .el{opacity:.22;transition:opacity .3s}
+#arch.hov:not(.dim) .el.hot{opacity:1}
+#arch.hov:not(.dim) .zn:not(.hot){opacity:.45}
+#arch .el.node{transform-box:fill-box;transform-origin:center;transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+#arch .el.node .bg{transition:stroke .2s,stroke-width .2s,filter .2s}
+#arch .el.node.hot .bg{stroke:var(--oc)}
+#arch .el.node:hover{transform:translateY(-4px) scale(1.04)}
+#arch .el.node:hover .bg{stroke:var(--oc);stroke-width:2.4;filter:drop-shadow(0 8px 14px var(--og))}
+#arch .el.node.hot:not(:hover) .bg{animation:hb 1.8s ease-in-out infinite}
+@keyframes hb{50%{stroke-width:2}}
+@media (prefers-reduced-motion:reduce){#arch .el.node,#arch .zn .zic{transition:none}#arch .el.node:hover{transform:none}#arch .el.node.hot .bg{animation:none}}
+
+
+/* ====== 5 AWS 비용 ====== */
+.pb{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer;color:var(--ink)}
+.pb:hover{border-color:#c9c5bc}
+.pb.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpi4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.kpi4>div{padding:22px 26px}.kpi4>div+div{border-left:1px solid var(--line)}
+.kpi4 small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.kpi4 b{display:block;font-size:30px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:4px}
+.kpi4 i{display:block;font-style:normal;font-size:13.5px;color:var(--sub);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi4 .live b{color:var(--aws)}
+.cset{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:16px 26px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.cset label{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.cset input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:#fff}
+.who4{display:inline-flex;gap:4px}
+.who4 button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
+.who4 button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.rlist{display:flex;flex-direction:column}
+.rr{display:grid;grid-template-columns:minmax(0,1.5fr) 120px minmax(0,1.25fr) 130px 120px;gap:16px;align-items:center;padding:16px 24px;border-top:1px solid var(--line)}
+.rr:first-child{border-top:0}
+.rr .nm b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.rr .nm small{font-size:13px;color:var(--muted)}
+.rr .rate{font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1.5}
+.rr .note{font-size:13px;color:var(--sub);line-height:1.5}
+.rr .note.warn{color:#b4231b;font-weight:600}
+.rr .acc{text-align:right;font-variant-numeric:tabular-nums}
+.rr .acc b{display:block;font-size:17px;font-weight:700}
+.rr .acc small{font-size:12.5px;color:var(--muted)}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:#fff}
+.sw button{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.sw button[aria-pressed="true"].on{background:var(--ok);color:#fff}
+.sw button[aria-pressed="true"].off{background:#d99a1c;color:#fff}
+.sw button[aria-pressed="true"].no{background:#e9e6e0;color:var(--ink)}
+.sw button:disabled{opacity:.5;cursor:default}
+.rr .since{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.clog{padding:8px 24px 16px}
+.clog div{display:flex;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid var(--line2);color:var(--sub)}
+.clog div:first-child{border-top:0}
+.clog time{flex:none;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;min-width:92px}
+.clog em{font-style:normal;font-weight:700;color:var(--c)}
+.cln{padding:8px 24px 16px}
+.cln label{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line2);cursor:pointer;font-size:15px}
+.cln label:first-of-type{border-top:0}
+.cln input{accent-color:var(--ok);width:17px;height:17px;margin-top:3px}
+.cln small{display:block;color:var(--muted);font-size:13px}
+.cln input:checked+span{color:var(--muted);text-decoration:line-through}
+.chd{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px 6px}
+.chd b{font-size:17px;font-weight:700}
+.chd span{font-size:13px;color:var(--muted)}
+.cmsg{font-size:14px;padding:12px 24px;border-top:1px solid var(--line);color:var(--sub);display:none}
+.cmsg.on{display:block}.cmsg.warn{color:#b4231b}
+.disc{font-size:13px;color:var(--muted);padding:14px 24px;border-top:1px solid var(--line);line-height:1.6}
+.ur{display:grid;grid-template-columns:minmax(0,2fr) 130px 170px 120px;gap:16px;align-items:center;padding:14px 24px;border-top:1px solid var(--line)}
+.ur:first-child{border-top:0}
+.ur .nm b{display:block;font-size:15.5px;font-weight:700}.ur .nm small{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.ur .rate{font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ur .q{font-size:13.5px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.ur .q input{font:inherit;font-size:15px;width:76px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
+.ur .acc{text-align:right;font-variant-numeric:tabular-nums}.ur .acc b{display:block;font-size:16px}.ur .acc small{font-size:12.5px;color:var(--muted)}
+@media (max-width:1100px){.ur{grid-template-columns:minmax(0,1fr) 120px}.ur .rate,.ur .q{grid-column:auto}}
+
+/* ====== IP 표 ====== */
+.ipdet{margin:0 0 28px}
+.ipdet>summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 26px;margin-bottom:16px}
+.ipdet>summary::-webkit-details-marker{display:none}
+.ipdet>summary b{font-size:19px;letter-spacing:-.03em}.ipdet>summary b::before{content:"▸ ";color:var(--muted)}
+.ipdet[open]>summary b::before{content:"▾ "}
+.ipdet>summary span{font-size:14px;color:var(--muted)}
+.iph{font-size:18px;font-weight:700;margin:26px 4px 10px;letter-spacing:-.03em}.iph span{font-size:14px;font-weight:500;color:var(--muted);margin-left:8px}
+.ipmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.ipz{padding:20px 22px;border-top:4px solid var(--c)}.ipz+.ipz{border-left:1px solid var(--line)}
+.ipz b{display:block;font-size:14px;color:var(--muted);font-weight:600}
+.ipz code{display:block;font-size:19px;font-weight:700;color:var(--ink);margin:6px 0 4px;background:none;padding:0}
+.ipz small{font-size:13px;color:var(--sub)}
+.ipnote{font-size:15px;color:var(--sub);line-height:1.75;margin:14px 4px 6px;max-width:110ch}
+.srs-t code{font-size:13.5px;background:var(--line2);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ipflow tr.g td{background:#f8f7f4;font-size:13px;font-weight:700;color:var(--muted);padding:9px 16px}
+@media (max-width:1100px){.ipmap{grid-template-columns:repeat(2,minmax(0,1fr))}.ipz+.ipz{border-left:0}}
+#arch:not(.ipm) .ipx{display:none}#arch.ipm .noip{display:none}
+/* ====== 6 블루그린 ====== */
+.bgw{padding:26px}
+.bgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.bgbar .sp{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
+.bgsteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.bgsteps div{font-size:13.5px;font-weight:600;text-align:center;padding:9px 6px;border-radius:10px;background:var(--line2);color:var(--muted);transition:background .3s,color .3s}
+.bgsteps div.cur{background:var(--cicd);color:#fff}
+.bgsteps div.ok{background:#e6f2ea;color:var(--ok)}
+.bgsteps div.bad{background:#fbe9e7;color:#b4231b}
+.bgsvg{width:100%;height:auto;display:block}
+.bgsvg text{font-family:var(--f)}
+.bgsvg .trans{transition:opacity .5s,stroke-width .5s}
+.bglog{margin-top:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:#141414;color:#e8e5df;border-radius:12px;padding:16px 18px;min-height:150px;line-height:1.8}
+.bglog .t{color:#8a8780}.bglog .g{color:#7fd19b}.bglog .r{color:#ff8a80}.bglog .y{color:#f2c46d}
+.bgexp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.bgexp>div{padding:22px 24px}.bgexp>div+div{border-left:1px solid var(--line)}
+.bgexp b{display:block;font-size:16px;margin-bottom:6px}
+.bgexp p{margin:0;font-size:14.5px;color:var(--sub)}
+@media (max-width:1100px){.kpi4,.bgexp{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi4>div:nth-child(3),.bgexp>div:nth-child(3){border-left:0;border-top:1px solid var(--line)}.kpi4>div:nth-child(4){border-top:1px solid var(--line)}.rr{grid-template-columns:minmax(0,1fr) 130px;row-gap:8px}.rr .rate,.rr .note{grid-column:1/-1}.cgrid{grid-template-columns:1fr}.bgsteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.kpi4,.bgexp{grid-template-columns:1fr}.kpi4>div+div,.bgexp>div+div{border-left:0;border-top:1px solid var(--line)}}
+
+/* 이관·알림 상세 */
+.mig{padding:36px;display:flex;flex-direction:column;gap:18px;--mc:var(--mig)}
+.mig.teal{--mc:var(--teal)}
+.mig h3{margin:0;font-size:26px;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;gap:12px}
+.mig h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mc)}
+.mig .lead{margin:0;font-size:16px;color:var(--sub);max-width:80ch}
+.mig h4{margin:14px 0 0;font-size:18px;font-weight:700;display:flex;gap:12px;align-items:baseline;letter-spacing:-.03em}
+.mig h4 span{font-family:"Inter",sans-serif;font-size:14px;font-weight:600;color:var(--mc)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:st;border-top:1px solid var(--ink)}
+.steps.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st{background:transparent;border:0;border-radius:0;padding:18px 18px 4px 0;display:flex;flex-direction:column;gap:8px;position:relative}
+.st+.st{padding-left:18px;border-left:1px solid var(--line)}
+.st::before{counter-increment:st;content:"0" counter(st);font-family:"Inter",sans-serif;font-size:13px;font-weight:500;color:var(--mc)}
+.st b{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.03em}
+.st .who{align-self:flex-start;font-size:13px;font-weight:600;color:var(--c);display:inline-flex;align-items:center;gap:6px}
+.st .who::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.st p{margin:0;font-size:14.5px;color:var(--sub)}
+.st code,.prep code{font-size:12.5px;background:#191919;color:#ece9e2;border-radius:10px;padding:11px 12px;display:block;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+.st .path{font-size:13px;font-weight:600;color:var(--teal);line-height:1.5}
+.st .chk{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var(--sub)}
+.st .chk::before{content:"확인  ";font-weight:700;color:var(--ink)}
+.mig .note{font-size:14.5px;color:var(--sub);border-left:2px solid var(--mc);padding:4px 0 4px 14px}
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.prep div{padding:18px 18px 4px 0;font-size:14.5px;color:var(--sub)}
+.prep div+div{padding-left:18px;border-left:1px solid var(--line)}
+.prep b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px;font-weight:700}
+.prep code{margin-top:10px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--ink)}
+.opt div{padding:18px 20px 4px 0;font-size:15px;color:var(--sub)}
+.opt div+div{padding-left:20px;border-left:1px solid var(--line)}
+.opt b{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--ink);margin-bottom:6px;font-weight:700}
+.opt code{display:block;margin-top:10px;font-size:12.5px;background:#191919;color:#ece9e2;border-radius:10px;padding:11px 12px;white-space:pre;overflow-x:auto;line-height:1.6}
+.opt b i{font-style:normal;font-size:12.5px;font-weight:600;color:#fff;border-radius:999px;padding:1px 10px}
+.chain{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14.5px;font-weight:600}
+.chain span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px}
+.chain em{font-style:normal;color:var(--teal);font-weight:600}
+.script{border-radius:12px;overflow:hidden;background:#191919}
+.script .sh{border-bottom:1px solid #2c2c2c;color:#a8a49b;font-size:13px;font-weight:600;padding:11px 18px}
+.script code{display:block;color:#ece9e2;font-size:13.5px;line-height:1.7;padding:16px 18px;white-space:pre;overflow-x:auto}
+details{padding:22px 28px}
+summary{cursor:pointer;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.cost{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:18px;border-top:1px solid var(--line)}
+.cost div{font-size:15px;color:var(--sub);padding:16px 18px 4px 0}
+.cost div+div{padding-left:18px;border-left:1px solid var(--line)}
+.cost b{display:block;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px}
+
+.mig.gold{--mc:#a16207}
+.ptbox{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;overflow-x:auto}
+.ptbox svg{display:block;width:100%;min-width:900px;height:auto}
+.bar{flex-direction:column;align-items:stretch;gap:12px}
+.brow{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px}
+.brow>.group{align-items:center}
+@media (max-width:620px){.brow{grid-template-columns:1fr}}
+.route{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.rchip{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:3px 11px;cursor:pointer}
+.rchip:hover{background:var(--c);color:#fff}
+.rflow{font-weight:700}
+.rar{font-weight:700}
+#arch .el.node{cursor:pointer}
+#arch .el.sel .bg{stroke:#141414;stroke-width:2.5}
+/* 요구사항 명세서 */
+.srs-top{padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.srs-lead{font-size:15px;color:var(--sub)}
+.mat{border-collapse:collapse;width:100%;font-size:14.5px}
+.mat th,.mat td{border-bottom:1px solid var(--line);padding:11px 12px;text-align:center;white-space:nowrap}
+.mat th{font-size:13px;font-weight:600;color:var(--muted)}
+.mat th.p{color:var(--c);font-weight:700}
+.mat td:first-child,.mat th:first-child{text-align:left}
+.mat td:first-child b{font-family:Inter,sans-serif;font-weight:600;margin-right:8px}
+.mat .m{color:var(--c);font-size:18px}
+.mat .s{color:var(--c);font-size:16px;opacity:.75}
+.srs-acts{display:flex;gap:12px;align-items:center;font-size:13.5px;color:var(--muted)}
+.srs-acts button{font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}
+.srs-list{display:flex;flex-direction:column;gap:16px}
+.req{padding:0;overflow:hidden}
+.req .rh{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.req .rid{font-family:Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.req .rcat{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.req .rown{display:flex;gap:6px;flex-wrap:wrap}
+.ochip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c);border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--c) 9%,#fff)}
+.ochip.co{font-weight:600;background:#fff;border:1px dashed color-mix(in srgb,var(--c) 45%,#fff)}
+.ochip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.req .rprog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.req .rprog .pgb{width:120px;height:4px;border-radius:4px;background:#ebe8e2;overflow:hidden}
+.req .rprog .pgb div{height:100%;background:var(--ok)}
+.req .rb{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+.req .rcol{padding:18px 24px}
+.req .rcol+.rcol{border-left:1px solid var(--line);background:#fbfaf8}
+.req .rcol h4{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.req .it{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;margin-bottom:14px}
+.req .it:last-child{margin-bottom:0}
+.req .it .k{font-family:Inter,sans-serif;font-weight:600;color:var(--muted)}
+.req .it .d{font-size:15.5px;line-height:1.6;color:var(--ink)}
+.req .it .w{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.req .vt{font-size:15px;line-height:1.6;color:var(--sub)}
+.req .rf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.req .rf a{text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:3px 11px}
+.req .rf a:hover{background:var(--c);color:#fff}
+.srs-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.srs-t th,.srs-t td{border-bottom:1px solid var(--line);padding:13px 16px;text-align:left;vertical-align:top}
+.srs-t th{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.srs-t td:first-child{font-family:Inter,sans-serif;font-weight:600;white-space:nowrap}
+.srs-t td.n{font-weight:700;white-space:nowrap}
+.srs-t td .ochip{margin:0 4px 4px 0}
+@media (max-width:900px){.req .rb{grid-template-columns:1fr}.req .rcol+.rcol{border-left:0;border-top:1px solid var(--line)}.req .rprog{margin-left:0}}
+/* 진행도 */
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:20px}
+.total{padding:28px;display:flex;gap:24px;align-items:center}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ink) calc(var(--p)*1%),#ebe8e2 0)}
+.ring span{width:110px;height:110px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:"Inter",sans-serif;font-size:26px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.total .big{font-family:"Inter",sans-serif;font-size:36px;font-weight:300;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.total .cap{font-size:14.5px;color:var(--muted);font-weight:500}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:14px;padding:24px;box-shadow:inset 0 2px 0 var(--c)}
+.pc .phd{display:flex;align-items:center;gap:10px}
+.pc .av{width:8px;height:8px;border-radius:50%;background:var(--c);font-size:0;flex:none}
+.pc .nm{font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.03em}
+.pc .rl{font-size:13.5px;font-weight:500;color:var(--muted)}
+.pc .pct{margin-left:auto;font-family:"Inter",sans-serif;font-size:36px;font-weight:300;letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pc .cnt{font-size:14px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.pc .pgb,.stg .pgb{height:4px;border-radius:999px;background:#ebe8e2;overflow:hidden}
+.pc .pgb div,.stg .pgb div{height:100%;border-radius:999px;background:var(--c);transition:width .4s}
+.stages{padding:28px 32px}
+.stages h3{margin:0 0 14px;font-size:20px;font-weight:700;letter-spacing:-.03em}
+.stg{display:grid;grid-template-columns:130px 1fr 120px;gap:18px;align-items:center;padding:10px 0;font-size:15.5px;font-weight:600;border-top:1px solid var(--line2)}
+.stg span{color:var(--muted);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.ctool{display:flex;gap:12px;align-items:center;padding:0;background:transparent;border:0}
+.ctool .lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;padding:6px 16px;cursor:pointer;color:var(--muted);border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.cl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.col{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col .ch{padding:20px 22px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.03em;border-bottom:1px solid var(--ink);margin:0 22px;padding-left:0;padding-right:0}
+.col .ch::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.col .ch span{margin-left:auto;font-family:"Inter",sans-serif;font-size:14px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.col .sg{font-size:12.5px;font-weight:600;color:var(--muted);padding:16px 22px 4px}
+.tk{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:10px 22px;font-size:15px;line-height:1.5;border-top:1px solid var(--line2)}
+.col .sg+.tk{border-top:0}
+.tk input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.tk input:disabled{cursor:not-allowed}
+.tk.done .tt{color:#b0aca3;text-decoration:line-through;text-decoration-color:#d6d2c9}
+.tk.busy{opacity:.55}
+.tk .loc{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 8px;cursor:pointer;line-height:1.5;filter:grayscale(1)}
+.tk .loc:hover{border-color:#9a958b;filter:none}
+.empty{padding:14px 22px;font-size:14px;color:var(--muted)}
+
+@media (max-width:1100px){.wrap{padding:20px 24px 90px}.story,.team,.mail,.kpi{grid-template-columns:1fr}.cost,.steps,.steps.s4{grid-template-columns:repeat(2,minmax(0,1fr))}.st+.st,.cost div+div{border-left:0;padding-left:0}.st,.cost div{border-top:1px solid var(--line)}.prep,.opt{grid-template-columns:1fr}.prep div+div,.opt div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}.pipe{grid-template-columns:1fr}.pipe .ar{transform:rotate(90deg)}.people,.cl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.hteam{grid-template-columns:1fr}.hteam div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}.row{grid-template-columns:1fr;gap:10px}.row .ar{transform:rotate(90deg);justify-self:start}.row .who{border-left:0;padding-left:0;flex-direction:row;gap:8px;align-items:center}.row .who i{margin:0}.sep{display:none}.sec{grid-template-columns:56px 1fr}.sec .no{font-size:28px}}
+@media (max-width:620px){.wrap{padding:16px 16px 70px}.steps,.steps.s4,.people,.cl,.cost{grid-template-columns:1fr}.stg{grid-template-columns:90px 1fr 84px}}
+
+/* ====== 3인 구성 (복사본에서 추가) ====== */
+.copynote{font-size:13.5px;color:#7a4b06;background:#fbf3e2;border-radius:10px;padding:10px 14px;margin:0 0 18px}
+.acts{display:flex;flex-direction:column}
+.act{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:0 16px;padding:18px 22px;align-items:start}
+.act+.act{border-top:1px solid var(--line)}
+.act .an{font:300 30px/1 Inter,sans-serif;color:#b5b1a8}
+.act h3{margin:0;font-size:18px;letter-spacing:-.03em}.act p{margin:4px 0 0;font-size:15px;color:var(--sub)}
+.act .show{margin-top:8px;font-size:14px;color:var(--ink)}.act .show::before{content:"보여 줄 장면  ";font-weight:700;color:var(--muted);font-size:12.5px}
+.act .awho{display:flex;flex-direction:column;gap:2px;padding-left:16px;border-left:1px solid var(--line);font-size:15px;font-weight:700}
+.act .awho span{display:flex;align-items:center;gap:7px;color:var(--c)}.act .awho span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.vtbl{width:100%;border-collapse:collapse;font-size:15px}
+.vtbl th,.vtbl td{border-bottom:1px solid var(--line);padding:13px 16px;text-align:left;vertical-align:top}
+.vtbl th{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.vtbl td:first-child{font:600 14px Inter,sans-serif;white-space:nowrap}
+.vtbl td small{color:var(--muted);font-size:13.5px}
+.vst{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.vst.ok{background:#e6f2ea;color:var(--ok)}.vst.part{background:#fbf3e2;color:#8a5a06}.vst.todo{background:var(--line2);color:var(--muted)}
+.vown{font-size:13.5px;font-weight:700;color:var(--c);white-space:nowrap}
+.hand3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.hand3 div{padding:18px 22px;border-top:1px solid var(--line)}
+.hand3 b{font-size:16px}.hand3 em{font-style:normal;color:#c9c5bc;margin:0 6px}
+.hand3 p{margin:6px 0 0;font-size:14.5px;color:var(--sub)}
+.vout{padding:22px 26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.vout div{padding:0 20px}.vout div:first-child{padding-left:0}.vout div+div{border-left:1px solid var(--line)}
+.vout b{display:block;font-size:16px;margin-bottom:4px}.vout p{margin:0;font-size:14.5px;color:var(--sub)}
+#arch .el.hl .bg{stroke-width:1.5}
+@media (max-width:1000px){.vout{grid-template-columns:1fr}.vout div{padding:12px 0!important;border-left:0!important;border-top:1px solid var(--line)}.steps.s3{grid-template-columns:1fr}}
+@media (max-width:700px){.act{grid-template-columns:34px minmax(0,1fr)}.act .awho{grid-column:2;border-left:0;padding:8px 0 0;flex-direction:row;gap:12px}
+ .vtbl{font-size:13.5px}.vtbl thead{display:none}.vtbl tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.vtbl td{border:0;padding:3px 0}}
+</style>
+<script>
+/*
+ * Optional starting data for the GitHub Pages build.
+ * Shape: { <collection>: { <docId>: { ...fields } } }
+ * Collections used by the page: checks, cost, costlog, costclean, script.
+ *
+ * At export time (2026-12-07) the artifact's shared data was:
+ *   checks    : 9 records, all done=false (same as an empty checklist)
+ *   cost, costlog, costclean : empty
+ *   script    : presenter scripts — NOT included on purpose. In the artifact
+ *               they were readable only by the page owner (admin), and a
+ *               GitHub Pages site is public. Start them from the
+ *               "PPT 순서대로 기본 칸 만들기" button on the 발표 대본 view.
+ */
+window.__SMOKE_SEED = {};
+
+</script>
+<script>
+/*
+ * SMOKE static adapter
+ * --------------------------------------------------------------
+ * The original page ran inside a Claude Artifact and stored team
+ * data (progress checklist, cost tracker, presenter scripts) in the
+ * artifact's shared database through `claude.use("db")`.
+ *
+ * GitHub Pages has no backend, so this file provides a small object
+ * with the same shape (collection().doc().set/update/delete and
+ * collection().onSnapshot) that keeps the data in this browser's
+ * localStorage. Nothing is sent anywhere.
+ *
+ * - Only loaded by site/index.html (the GitHub Pages build).
+ * - If a real `window.claude` exists (inside claude.ai), it is left alone.
+ * - Optional starting data can be put in window.__SMOKE_SEED
+ *   (see data/seed.js); browser edits are layered on top of it.
+ */
+(function () {
+  "use strict";
+  if (window.claude && typeof window.claude.use === "function") return;
+  window.__SMOKE_STATIC = true;
+
+  var KEY = "smoke-static-db-v1";
+  var seed = window.__SMOKE_SEED || {};
+  var over = {};
+  try { over = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { over = {}; }
+  var listeners = {};
+
+  function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(over)); } catch (e) {} }
+  function current(name) {
+    var out = {}, s = seed[name] || {}, o = over[name] || {}, k;
+    for (k in s) out[k] = clone(s[k]);
+    for (k in o) { if (o[k] === null) delete out[k]; else out[k] = clone(o[k]); }
+    return out;
+  }
+  function snapshot(name) {
+    var docs = current(name), ids = Object.keys(docs).sort();
+    return {
+      docs: ids.map(function (id) { var d = docs[id]; return { id: id, exists: true, data: function () { return clone(d); } }; }),
+      size: ids.length, empty: ids.length === 0,
+      metadata: { fromCache: false, hasPendingWrites: false }
+    };
+  }
+  function notify(name) {
+    (listeners[name] || []).forEach(function (fn) { setTimeout(function () { try { fn(snapshot(name)); } catch (e) { console.error(e); } }, 0); });
+  }
+  function write(name, id, value) {
+    over[name] = over[name] || {};
+    over[name][id] = value;
+    persist(); notify(name);
+    return Promise.resolve();
+  }
+  function collection(name) {
+    return {
+      doc: function (id) {
+        return {
+          id: id,
+          set: function (v) { return write(name, id, clone(v)); },
+          update: function (p) { var c = current(name)[id] || {}; for (var k in p) c[k] = clone(p[k]); return write(name, id, c); },
+          delete: function () { return write(name, id, null); },
+          get: function () { var d = current(name)[id]; return Promise.resolve({ id: id, exists: !!d, data: function () { return clone(d); } }); }
+        };
+      },
+      onSnapshot: function (next) {
+        (listeners[name] = listeners[name] || []).push(next);
+        setTimeout(function () { next(snapshot(name)); }, 0);
+        return function () { listeners[name] = (listeners[name] || []).filter(function (f) { return f !== next; }); };
+      }
+    };
+  }
+  var db = { collection: collection };
+  window.claude = {
+    use: function (cap) {
+      if (cap === "db") return Promise.resolve(db);
+      return Promise.reject({ code: "unavailable", message: "Not available outside claude.ai: " + cap });
+    }
+  };
+  // Clear all browser-saved data (also exposed for the README).
+  window.__SMOKE_RESET = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    try { over = JSON.parse(e.newValue || "{}") || {}; } catch (x) { over = {}; }
+    Object.keys(listeners).forEach(notify);
+  });
+})();
+
+</script>
+</head>
+<body>
+<nav class="nav" aria-label="페이지 이동"><div class="in"><span class="brand">㈜스모크 · KDT 최종 프로젝트</span><a href="#scenario" data-v="scenario"><span>1</span>시나리오 · 팀 협업</a><a href="#architecture" data-v="architecture"><span>2</span>전체 아키텍처</a><a href="#progress" data-v="progress"><span>3</span>진행도 · 체크리스트</a><a href="#srs" data-v="srs"><span>4</span>요구사항 명세서</a><a href="#cost" data-v="cost"><span>5</span>AWS 비용</a><a href="#bg" data-v="bg"><span>6</span>블루그린 배포</a><a href="#script" data-v="script"><span>7</span>발표 대본</a></div></nav>
+<div class="wrap">
+
+<header>
+  <p class="copynote">4인 구성도를 그대로 복사한 <b>3인 버전</b>이에요. 원본은 바꾸지 않았어요. 네트워크 파트를 빼고 시나리오·구성도·요구사항·체크리스트를 3인 기준으로 고쳤고, 공개 자료라 IP 주소는 지웠어요.</p>
+  <div class="eyebrow">KDT 최종 프로젝트 · 수행사 ㈜스모크 · 3인 팀</div>
+  <h1>온프레미스 장애를 백업으로 AWS에서 복구하고, 무중단 배포와 자동 롤백을 부하 속에서 검증한 장애 대응 체계 구축</h1>
+  <div class="hchips"><span>VMware · Rocky Linux</span><span>AWS EKS · RDS · S3</span><span>Jenkins · Docker · Ansible</span><span>Prometheus · Grafana</span></div>
+  <div class="hteam">
+    <div style="--c:#0f7a5a"><i>준</i><b>이준호</b><small>Linux 서버 · 메일 · 운영</small><p>온프레미스 3대 운영 · 서버 접근 통제 · 백업·복구 · 데이터 대조 · 운영 알림(슬랙)</p></div>
+    <div style="--c:#c45a1c"><i>빈</i><b>이우빈</b><small>AWS 클라우드</small><p>VPC·EKS 2개 AZ · RDS·S3 복구 · CloudWatch · 복구 시간·가용성 측정</p></div>
+    <div style="--c:#7b4a9e"><i>찬</i><b>강찬영</b><small>CI/CD</small><p>Jenkins·Docker·ECR·Ansible 파이프라인 · 블루그린 배포 · 부하 중 전환·자동 롤백 검증</p></div>
+  </div>
+</header>
+
+
+<section class="view" id="v-scenario">
+
+<div class="sec"><span class="no">01</span><h2>우리 팀 시나리오</h2><p>서버가 망가져도 데이터는 살리고, 배포 중에도 멈추지 않는다는 걸 숫자로 증명해요</p></div>
+<div class="story">
+  <div class="card brief">
+    <div class="one">사내 서버 한 대가 고장 나도 <em>어젯밤 백업으로 AWS에서 그대로 살려 내고</em>, 그 뒤로는 <em>배포 중에도 끊기지 않는</em> 구조로 운영한다.</div>
+    <p>고객사는 사내 서버에서 회사 홈페이지와 공지·자료실, 사내 메일을 함께 운영해 왔어요. 서버가 멈추면 서비스도 멈추고, 백업이 제대로 되는지도 아무도 확인하지 않았어요.</p>
+    <p>우리는 구축에서 끝내지 않고 <b>검증 과정</b>을 넣어요. 복구한 데이터가 원본과 같은지, 부하 속에서 배포를 반복해도 실패가 0건인지, 문제가 생기면 자동으로 되돌아가는지를 측정해 기술적 근거로 남겨요.</p>
+    <h4>고객이 제시한 조건</h4>
+    <div class="conds">
+      <div><span>1</span>기존 공지와 첨부파일을 하나도 잃지 않을 것</div>
+      <div><span>2</span>새 버전 배포 중에도 자료를 조회할 수 있을 것</div>
+      <div><span>3</span>장애를 바로 알고, 소규모 팀이 감당할 절차로 복구할 것</div>
+    </div>
+  </div>
+  <div class="card acts" id="acts"></div>
+</div>
+
+<div class="sec"><span class="no">02</span><h2>검증 계획</h2><p>"된다"가 아니라 "몇 번 해서 몇 건 실패"로 말할 수 있게, 항목마다 측정 기준을 정했어요</p></div>
+<div class="card scroll"><table class="vtbl" id="vt"><thead><tr><th>번호</th><th>무엇을 검증하나</th><th>방법</th><th>통과 기준</th><th>담당</th><th>상태</th></tr></thead><tbody></tbody></table></div>
+<div class="card vout">
+  <div><b>왜 검증을 넣나</b><p>구축 캡처만으로는 "동작한다"까지만 보여 줄 수 있어요. 횟수·실패 건수·걸린 시간을 남기면 발표와 면접에서 근거로 말할 수 있어요.</p></div>
+  <div><b>어떻게 기록하나</b><p>각 검증은 실행 명령, 결과 숫자, 캡처를 담당 파트의 verification 문서에 남기고 진행률 근거로 등록해요.</p></div>
+  <div><b>숨기지 않는 한계</b><p>백업이 하루 한 번이라 마지막 백업 이후 데이터는 잃을 수 있어요. AWS 이후에는 RDS 자동 백업과 2개 AZ로 이 범위를 줄인 것까지 보여 줘요.</p></div>
+</div>
+
+<div class="sec"><span class="no">03</span><h2>팀원 간 인계</h2><p>누가 누구에게 무엇을 넘기는지, 인계 5가지</p></div>
+<div class="card hand3" id="hand3"></div>
+
+<div class="sec"><span class="no">04</span><h2>메일 · 슬랙 운영 시나리오</h2><p>메일은 사내 업무·문의 창구, 운영 알림은 팀 슬랙 채널로</p></div>
+<div class="mail">
+  <div class="card brief">
+    <div class="one">사내 메일 서버는 <em>업무 메일 · 홈페이지 문의</em>에만 쓰고, 운영 알림은 <em>슬랙 #smoke-alerts</em> 한 채널로 모아 팀 3명이 바로 알아채게 한다.</div>
+    <p>백업 결과·서버 장애·배포 결과가 생겨도 알려 주는 통로가 없어 담당자가 서버를 직접 열어봐야 했어요. 이준호가 구축한 메일 서버(Postfix·Dovecot·Roundcube)로 모든 알림을 smoke@ 한 곳에 모으고, 운영팀은 웹메일로 확인해요.</p>
+    <h4>VPN 없이도 되는 이유</h4>
+    <div class="conds">
+      <div><span>✔</span>온프레미스 알림(백업·Grafana)은 슬랙 웹훅으로 바로 보냄 (나가는 HTTPS)</div>
+      <div><span>✔</span>AWS 알림은 SNS → Amazon Q 가 슬랙으로 보냄 (SQS 불필요)</div>
+      <div><span>✖</span>밖에서 사내 메일 서버로 들어오는 포트는 열지 않음</div>
+    </div>
+  </div>
+  <div class="card pipe">
+    <div class="src">
+      <div class="gh">온프레미스 · 슬랙 웹훅</div>
+      <div style="--c:#0f7a5a"><b>백업 · 해시 리포트</b>cron 백업 결과, 실패 시 로그 첨부<br><small>이준호</small></div>
+      <div style="--c:#0f7a5a"><b>서버 장애 · 부하</b>Grafana 알림 (FIRING · RESOLVED)<br><small>이준호</small></div>
+      <div class="gh">AWS · SNS → Amazon Q / Jenkins 웹훅</div>
+      <div style="--c:#c45a1c"><b>장애 알림</b>CloudWatch 알람<br><small>이우빈</small></div>
+      <div style="--c:#7b4a9e"><b>배포 결과</b>Jenkins 성공 · 자동 롤백 (슬랙 웹훅)<br><small>강찬영</small></div>
+    </div>
+    <div class="ar">→</div>
+    <div class="hub"><b>슬랙 #smoke-alerts</b><span>팀 3명 공용 채널</span><span>메일은 업무·문의 전용</span><small>이준호 구축 · 운영</small></div>
+    <div class="ar">→</div>
+    <div class="hub" style="background:#fff"><b>운영팀</b><span>슬랙 알림으로 확인</span><small>알림 = 장애 감지</small></div>
+    <div class="ar">→</div>
+    <div class="hub" style="background:#fff"><b>인계된 대응 절차</b><span>장애 감지 → 백업으로 복구 → 데이터 대조</span><small>운영팀이 직접 재현</small></div>
+    <div class="demo2"><b>시연</b><span>data 서버 중지</span><i>→</i><span>슬랙 장애 알림 시각 기록</span><i>→</i><span>백업으로 AWS 복구</span><i>→</i><span>건수·해시 대조</span><i>→</i><span>[배포] 메일 · 공지 조회 정상</span></div>
+  </div>
+</div>
+</section>
+
+<section class="view" id="v-architecture" hidden>
+<div class="sec"><span class="no">01</span><h2>전체 아키텍처</h2><p>버튼을 누르면 해당 흐름만 강조돼요. 구성 요소에 마우스를 올리면 설명이 보여요.</p></div>
+<div class="card bar" aria-label="구성도 보기 설정">
+  <div class="brow"><span class="lbl">연결 흐름</span><div class="group" id="flows"></div></div>
+  <div class="brow"><span class="lbl">담당자</span><div class="group"><div class="group" id="owners"></div></div></div>
+  <div class="nrow" id="nrow">
+    <span class="nchip"><i>체크리스트</i><span class="pstamp">불러오는 중…</span></span>
+    <span class="lg"><b class="ok">완료</b><b class="part">진행 중 1/2</b></span>
+    <label><input type="checkbox" id="showDone" checked>완료 표시</label>
+    <label><input type="checkbox" id="onlyDone">완료된 곳만 강조</label>
+    <a href="#progress">진행도 · 체크리스트 →</a>
+    <span class="nmsg"></span>
+  </div>
+  <div class="say" id="say"></div>
+</div>
+<div class="cobar"><b>㈜스모크 인프라 운영팀</b><span>본사 전산실(온프레미스) → AWS 서울 리전 이전 · 한 회사, 팀 3명이 함께 운영</span><i style="--c:#0f7a5a">이준호 · 서버·운영</i><i style="--c:#c45a1c">이우빈 · AWS</i><i style="--c:#7b4a9e">강찬영 · 배포</i></div>
+<div class="card board"><svg id="arch" viewBox="0 0 1710 1262" role="img" aria-label="온프레미스 서버 3대, AWS, CI/CD 세 구역의 구성도와 장애 복구·배포·알림 흐름"></svg></div>
+
+<p style="margin:0;font-size:14px;color:var(--muted)">구성 요소 이름만 적었어요. 실제 주소·계정·키는 각 담당자의 비공개 설정에만 두고, 저장소에는 <code>WEB_HOST</code>·<code>MAIL_RELAY_HOST</code>·<code>ALERT_QUEUE_URL</code> 같은 변수 이름만 써요.</p>
+
+
+<div class="card mig">
+  <h3>데이터 이관 · 백업은 이렇게 연결해요</h3>
+  <p class="lead">RDS는 사설 서브넷에 있어 밖에서 바로 접속할 수 없어요. 그래서 mgmt에 남아 있는 백업(덤프)을 우리 IP만 SSH를 허용한 Bastion EC2로 한 번 옮기고, Bastion에서만 RDS 3306 포트로 복원해요. RDS 엔진은 기존과 같은 MariaDB로 맞춰 호환 문제를 줄여요.</p>
+  <h4><span>A</span>게시글 · MariaDB → RDS</h4>
+  <div class="steps s4">
+    <div class="st" style="--c:#0f7a5a"><b>덤프 만들기</b><span class="who">이준호 · 온프레미스 MariaDB</span><code>mysqldump --single-transaction \
+  --routines board &gt; board.sql
+sha256sum board.sql</code><p>서비스를 멈추지 않고 일관된 시점으로 백업하고, 파일 해시를 남겨요.</p></div>
+    
+    <div class="st" style="--c:#0f7a5a"><b>파일 전송</b><span class="who">이준호 → 이우빈</span><code>scp -i smoke.pem board.sql \
+  ec2-user@&lt;bastion&gt;:/tmp/
+sha256sum /tmp/board.sql</code><p>SSH로 암호화해 옮기고, 받은 쪽 해시가 같은지 확인해요.</p></div>
+    <div class="st" style="--c:#c45a1c"><b>RDS에 복원</b><span class="who">이우빈 · Bastion EC2</span><code>mysql -h &lt;rds-endpoint&gt; \
+  -u admin -p board &lt; board.sql</code><p>보안 그룹은 Bastion → RDS 3306만 허용해요.</p></div>
+    <div class="st" style="--c:#c45a1c"><b>대조 · 백업 유지</b><span class="who">이준호 · 이우빈</span><code>SELECT COUNT(*) FROM post;</code><p>양쪽 건수와 대표 글 본문이 같으면 주소 전환. 이후 RDS 자동 백업·스냅샷으로 보관하고 복원 시간을 측정해요.</p></div>
+  </div>
+  <h4><span>B</span>첨부파일 · NFS → 인터넷(NAT) → S3</h4>
+  <p class="lead">S3는 인터넷에서 HTTPS(443)로 접근하는 저장소라 Bastion을 거칠 필요가 없어요. 온프레미스에서 밖으로 나가는 연결(NAT)만으로 바로 S3에 올리고, 업로드 전용 권한만 가진 IAM 키를 써요. 상시 연결(VPN)은 필요 없어요.</p>
+  <div class="steps s4">
+    <div class="st" style="--c:#0f7a5a"><b>해시 목록 만들기</b><span class="who">이준호 · NFS 서버</span><code>cd /data/attach
+find . -type f -exec \
+  sha256sum {} + &gt; ~/attach.sha256
+wc -l ~/attach.sha256</code><p>원본 파일 수와 파일별 해시를 남겨요.</p></div>
+    
+    <div class="st" style="--c:#c45a1c"><b>버킷 · 권한 준비</b><span class="who">강찬영 · AWS</span><code>퍼블릭 액세스 차단
+기본 암호화 SSE-S3
+IAM: Put·Get·ListBucket
+  (smoke-attach 버킷만)</code><p>이 버킷만 다룰 수 있는 IAM 키를 이준호에게 전달해요.</p></div>
+    <div class="st" style="--c:#0f7a5a"><b>업로드</b><span class="who">이준호 → S3</span><code>aws s3 sync /data/attach \
+  s3://smoke-attach/ \
+  --sse AES256</code><p>중간에 끊겨도 다시 실행하면 빠진 파일만 올라가요.</p></div>
+    <div class="st" style="--c:#c45a1c"><b>내려받아 대조</b><span class="who">이준호 · 이우빈</span><code>aws s3 sync s3://smoke-attach/ \
+  /tmp/verify
+cd /tmp/verify
+sha256sum -c ~/attach.sha256</code><p>모든 파일이 OK면 이관 완료. 이후 S3 버전 관리로 실수 삭제에 대비해요.</p></div>
+  </div>
+  <div class="note">테이블 이름(post), 경로(/data/attach), 버킷 이름(smoke-attach)은 예시라 실제 환경에 맞춰 바꿔 주세요.</div>
+</div>
+
+<div class="card mig teal">
+  <h3>운영 알림을 슬랙 한 채널로 받는 방법 (11/30 적용)</h3>
+  <p class="lead">사내 메일 서버는 <b>업무 메일 · 홈페이지 문의</b> 전용으로 쓰고, 백업·장애·배포·AWS 경보는 팀 3명이 함께 보는 <b>슬랙 #smoke-alerts</b> 로 모아요. 온프레미스와 AWS 모두 밖으로 나가는 HTTPS(443)만 쓰기 때문에 VPN·SQS 없이 바로 돼요.</p>
+  <div class="steps s4">
+    <div class="st" style="--c:#0f7a5a"><b>백업 결과</b><span class="who">이준호 · data</span><div class="path">cron 래퍼 → 슬랙 웹훅</div><code>0 2 * * * smoke-backup-notify.sh
+웹훅: /root/.slack_webhook (root 600)</code><div class="chk">[백업] data 성공 · 폴더·크기, 실패 시 로그 10줄</div></div>
+    <div class="st" style="--c:#0f7a5a"><b>서버 장애 · 부하</b><span class="who">이준호 · mgmt</span><div class="path">Prometheus → Grafana 알림 → 슬랙 웹훅</div><code>서버 다운 · 디스크 80%
+CPU 80% · 메모리 90%</code><div class="chk">FIRING(발생) · RESOLVED(복구) 둘 다 수신</div></div>
+    <div class="st" style="--c:#7b4a9e"><b>배포 결과 · 롤백</b><span class="who">강찬영 · Jenkins</span><div class="path">Jenkins → 슬랙 웹훅 (Credentials)</div><code>[배포] 성공 / 실패 · ROLLBACK</code><div class="chk">빌드·전환 결과가 바로 채널에</div></div>
+    <div class="st" style="--c:#c45a1c"><b>AWS 경보 · 비용</b><span class="who">이우빈 · 이준호</span><div class="path">CloudWatch · Budgets → SNS → Amazon Q → 슬랙</div><code>경보 7개 AlarmActions · OKActions
+→ SNS smoke-alerts (서울)</code><div class="chk">ALARM · OK 를 한 메시지(스레드)로</div></div>
+  </div>
+  <div class="note">웹훅 주소는 출처마다 따로 만들고 저장소·캡처에 남기지 않아요 (<b>SLACK_WEBHOOK_URL</b> 이름만). 사내 메일 서버로 들어오는 포트는 여전히 열지 않아요.</div>
+</div>
+
+<details class="card">
+  <summary>가성비 설계 판단 4가지 보기</summary>
+  <div class="cost">
+    <div><b>다운로드 부하 분리</b>첨부파일 원본은 S3로, 반복 요청이 많은 공개 자료만 CloudFront로 제공. 게시판 조회는 캐시 안 되는 경로로 따로 측정.</div>
+    <div><b>클러스터 하나로 블루그린</b>EKS 하나에서 관찰 시간 동안만 두 버전을 함께 운영하고, 검증 후 이전 버전 복제본 축소. 겹치는 동안의 워커 용량도 견적에 포함.</div>
+    <div><b>EFS · Redis 용도 축소</b>EFS는 Pod 간 공유 파일에만, Redis는 공지 목록 캐시에만. Redis가 끊기면 RDS에서 조회.</div>
+    <div><b>RDS Multi-AZ는 선택</b>자동 전환이 필요하면 Multi-AZ 비용 반영, 단일 AZ면 스냅샷 복원에 걸린 실제 시간 제시. 예상 비용과 실제 비용 병기.</div>
+  </div>
+</details>
+</section>
+
+<section class="view" id="v-progress" hidden>
+<div class="sec"><span class="no">01</span><h2>진행 현황</h2><p>아래 체크리스트에서 체크하면 바로 계산되고, 2페이지 구성도에 완료로 표시돼요.</p></div>
+<div class="card nrow" style="border-top:0;padding:10px 12px">
+  <span class="nchip"><i>체크리스트</i><span class="pstamp">불러오는 중…</span></span>
+  <span class="nmsg"></span>
+</div>
+<div class="kpi">
+  <div class="card total"><div class="ring" id="ring"><span id="ringPct">0%</span></div><div><div class="big" id="totNum">0 / 0</div><div class="cap">전체 작업 완료</div><div class="cap" id="totLeft"></div></div></div>
+  <div class="people" id="people"></div>
+</div>
+<div class="card stages"><h3>단계별 진행</h3><div id="stages"></div></div>
+
+<div class="sec"><span class="no">02</span><h2>팀원별 체크리스트</h2><p>체크하면 팀원 모두에게 저장되고 구성도의 해당 부분이 완료로 바뀌어요. 📍를 누르면 구성도에서 위치를 보여줘요.</p></div>
+<div class="card ctool">
+  <span class="lbl">보기</span>
+  <div class="seg" role="group" aria-label="체크리스트 보기"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="todo" aria-pressed="false">남은 작업만</button><button type="button" data-f="done" aria-pressed="false">완료만</button></div>
+</div>
+<div class="cl" id="cl"></div>
+</section>
+<section class="view" id="v-srs" hidden>
+<div class="sec"><span class="no">01</span><h2>요구사항 명세서 (SRS)</h2><p>RFP 요구사항을 기능·보안, 비기능, 제약사항으로 나누고 담당자를 지정했어요.</p></div>
+<div class="card srs-top">
+  <div class="srs-lead">기능 및 보안 요구사항 5개를 누가 맡는지 한눈에 보는 표예요. <b>●</b>는 주 담당, <b>○</b>는 함께 하는 사람이에요.</div>
+  <div class="scroll"><table class="mat" id="srsMat"></table></div>
+  <div class="srs-acts"><button type="button" id="srsCopy">표 복사 (구글 문서에 붙여넣기)</button><span id="srsMsg"></span></div>
+</div>
+<div class="sec"><span class="no">02</span><h2>기능 및 보안 요구사항</h2><p>요구사항마다 담당자, 검증 기준, 관련 흐름과 체크리스트 진행률을 붙였어요.</p></div>
+<div id="srsList" class="srs-list"></div>
+<div class="sec"><span class="no">03</span><h2>비기능 요구사항</h2><p>시나리오와 고객 조건에서 뽑은 품질 기준이에요. 팀이 합의한 뒤 문서에 옮기세요.</p></div>
+<div class="card"><div class="scroll"><table class="srs-t" id="nfr"></table></div></div>
+<div class="sec"><span class="no">04</span><h2>제약사항</h2><p>설계와 시연 범위를 정하는 조건이에요.</p></div>
+<div class="card"><div class="scroll"><table class="srs-t" id="cons"></table></div></div>
+</section>
+
+
+<section class="view" id="v-cost" hidden>
+<div class="sec"><span class="no">01</span><h2>AWS 비용 · 켜고 끄기 기록</h2><p>리소스를 켜거나 중지할 때 여기서도 같이 눌러 주세요. 누른 시각부터 금액이 계산되고 팀 전체에 바로 반영돼요.</p></div>
+<div class="card">
+  <div class="kpi4">
+    <div><small>지금 켜져 있는 리소스</small><b id="kOn">-</b><i id="kOnSub">&nbsp;</i></div>
+    <div><small>지금 시간당</small><b id="kHr">-</b><i id="kHrW">&nbsp;</i></div>
+    <div class="live"><small>지금까지 누적</small><b id="kAcc">-</b><i id="kAccW">&nbsp;</i></div>
+    <div><small>이대로 종료일까지 가면</small><b id="kFc">-</b><i id="kFcW">&nbsp;</i></div>
+  </div>
+  <div class="cset">
+    <label>시작일 <input type="date" id="cStart"></label>
+    <label>종료일 <input type="date" id="cEnd"></label>
+    <label>환율 <input type="number" id="cFx" step="10" style="width:90px"> 원/달러</label>
+    <span style="font-size:13px;color:var(--muted)">11/17 기준 1,330원대 후반 · <a href="https://finance.naver.com/marketindex/exchangeDetail.naver?marketindexCd=FX_USDKRW" target="_blank" rel="noopener" style="color:var(--muted)">오늘 환율 확인</a></span>
+    <button type="button" class="pb" id="cReset" style="margin-left:auto">기록 초기화</button>
+    <span class="pstamp2" id="cStamp" style="font-size:13px;color:var(--muted)"></span>
+  </div>
+  <div class="cmsg" id="cMsg"></div>
+</div>
+<div class="card"><div class="rlist" id="cList"></div>
+  <div class="disc">요금은 서울 리전 온디맨드 기준 <b>대략값</b>이에요. ALB LCU는 빠져 있고, 전송량·저장 용량은 아래 "사용량만큼 나가는 것"에서 따로 계산해요. 실제 청구 금액은 결제 대시보드에서 하루 뒤쯤 확인하고, 이우빈이 AWS Budgets 알림(예: $20 초과 시 메일)을 걸어 두세요.</div>
+</div>
+<div class="card"><div class="chd"><b>사용량만큼 나가는 것</b><span id="uTot"></span></div>
+  <div class="rlist" id="uList"></div>
+  <div class="disc">켜고 끄는 게 아니라 저장한 용량·보낸 양만큼 나가는 항목이에요. 수량을 우리 프로젝트에 맞게 고치면 팀 전체에 반영되고, 위의 "종료일까지 가면" 금액에 합쳐져요. 이 페이지에 없는 것 중 VPC·서브넷·인터넷 게이트웨이·보안 그룹·IAM·ACM 인증서는 무료이고, SNS·SQS는 이 정도 사용량이면 무료 범위예요. DMS 복제 인스턴스는 계획에 없지만 테스트로 만들었다면 시간당 과금되니 꼭 지우세요.</div>
+</div>
+<div class="cgrid">
+  <div class="card"><div class="chd"><b>최근 기록</b><span>언제 켜고 껐는지</span></div><div class="clog" id="cLog"></div></div>
+  <div class="card"><div class="chd"><b>프로젝트 끝날 때 삭제 순서</b><span id="clnCnt"></span></div><div class="cln" id="cCln"></div></div>
+</div>
+</section>
+
+
+
+<section class="view" id="v-script" hidden>
+<style>
+body[data-v="script"] .wrap>header{display:none}
+#v-script{gap:16px}
+.sc-top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.sc-top h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.sc-meta{font-size:14px;color:var(--muted);margin-top:6px}
+#scSt{font-weight:600}
+.sc-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sc-b{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.sc-b.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sc-b.sm{font-size:13px;padding:6px 12px;min-height:38px}
+.sc-b.warn{color:#b4231b;border-color:#e9c4c0}
+.sc-note{font-size:14.5px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0}
+.sc-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.sc-tabs button{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.sc-tabs button i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.sc-tabs button[aria-selected=true]{background:var(--tc,var(--ink));border-color:var(--tc,var(--ink));color:#fff}
+.sc-tabs button[aria-selected=true] i{color:rgba(255,255,255,.8)}
+.sc-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.sc-nav a{flex:none;font-size:13px;font-weight:600;text-decoration:none;color:var(--c);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px}
+.sc-part{font-size:14px;font-weight:700;color:var(--c);margin:18px 0 2px;scroll-margin-top:80px}
+.sc-list{display:flex;flex-direction:column;gap:10px}
+.sc-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.sc-row{display:grid;grid-template-columns:72px minmax(0,1fr) 130px 96px;gap:8px}
+.sc-card label{font-size:12px;color:var(--muted);display:grid;gap:3px;font-weight:600}
+.sc-card input,.sc-card textarea,.sc-card select{font:inherit;font-size:16px;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);color:var(--ink);width:100%}
+.sc-card textarea{min-height:120px;resize:vertical;line-height:1.6}
+.sc-card input:focus,.sc-card textarea:focus{outline:2px solid var(--ink);outline-offset:0;background:#fff}
+.sc-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sc-act select{width:auto;font-size:13px;padding:7px 8px;min-height:38px}
+.sc-act .sp{flex:1}
+@media (max-width:700px){.sc-row{grid-template-columns:64px minmax(0,1fr) 84px}.sc-row label:nth-child(2){grid-column:1/-1;order:-1}.sc-top h2{font-size:24px}.sc-bar .g.nv{order:3;flex-basis:100%}.sc-bar .g.nv .big{flex:1}.sc-act .sp{display:none}}
+body.sc-on{overflow:hidden}
+.sc-pres{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.sc-pres[hidden]{display:none}
+.sc-deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.sc-deck::-webkit-scrollbar{display:none}
+.sc-sl{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:20px clamp(18px,5vw,64px) 28px}
+.sc-sl>*{max-width:880px;margin-left:auto;margin-right:auto}
+.sc-sh{display:flex;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);font-weight:600}
+.sc-sh .c{color:var(--c)}
+.sc-sl h3{font-size:clamp(21px,4.6vw,30px);line-height:1.25;margin:8px auto 16px;border-left:4px solid var(--c);padding-left:12px;letter-spacing:-.01em}
+.sc-tx{font-size:var(--fs,22px);line-height:1.7;white-space:pre-wrap;word-break:keep-all}
+.sc-mm{margin-top:18px;font-size:calc(var(--fs,22px)*.72);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--sub);white-space:pre-wrap}
+.sc-empty{color:var(--muted)}
+.sc-bar{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.sc-bar .g{display:flex;gap:6px;align-items:center}
+.sc-bar button{font:inherit;font-size:15px;font-weight:700;min-width:46px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;padding:0 12px}
+.sc-bar .big{min-width:64px;background:var(--ink);color:#fff;border-color:var(--ink)}
+.sc-n,.sc-tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;min-width:64px;text-align:center}
+</style>
+<div class="sc-top">
+  <div><h2>발표 대본</h2><div class="sc-meta"><span id="scMeta">불러오는 중…</span> · <span id="scSt"></span></div></div>
+  <div class="sc-btns"><button class="sc-b" id="scAddEnd" type="button">맨 아래에 칸 추가</button><button class="sc-b pri" id="scPlay" type="button">발표 보기 (모바일)</button></div>
+</div>
+<p class="sc-note">PC에서 칸을 채우면 자동 저장돼요. 휴대폰에서 이 페이지를 열고 <b>발표 보기</b>를 누르면 한 장씩 크게 보여요. 대본은 페이지 주인만 볼 수 있어요.</p>
+<div class="sc-tabs" id="scTabs" role="tablist" aria-label="발표자별 보기"></div>
+<div class="sc-nav" id="scPartNav"></div>
+<div class="sc-list" id="scList"></div>
+<div class="sc-pres" id="scPres" hidden>
+  <div class="sc-deck" id="scDeck"></div>
+  <div class="sc-bar">
+    <div class="g"><button type="button" id="scClose" aria-label="발표 보기 닫기">닫기</button><button type="button" id="scFm" aria-label="글자 작게">가-</button><button type="button" id="scFp" aria-label="글자 크게">가+</button></div>
+    <div class="g nv"><button type="button" class="big" id="scPrev" aria-label="이전">◀</button><span class="sc-n" id="scN">0 / 0</span><button type="button" class="big" id="scNext" aria-label="다음">▶</button></div>
+    <div class="g"><button type="button" id="scTm" aria-label="타이머 시작·정지"><span class="sc-tm" id="scTmT">00:00</span></button><button type="button" id="scTr" aria-label="타이머 초기화">↺</button></div>
+  </div>
+</div>
+</section>
+
+<section class="view" id="v-bg" hidden>
+<div class="sec"><span class="no">01</span><h2>블루그린 배포 · 자동 롤백</h2><p>강찬영 파트의 무중단 배포가 어떻게 움직이는지 재생해서 보여줘요. 발표 때 실제 시연 전에 흐름을 설명하는 용도예요.</p></div>
+<div class="card bgw">
+  <div class="bgbar">
+    <button class="pb dark" data-sc="ok">▶ 정상 배포</button>
+    <button class="pb" data-sc="pre">▶ 검증 실패 (전환 전 차단)</button>
+    <button class="pb" data-sc="post">▶ 전환 후 오류 → 자동 롤백</button>
+    <button class="pb" id="bgReset">처음으로</button>
+    <span class="sp">속도 <input type="range" id="bgSpd" min="0.5" max="2" step="0.5" value="1"> <b id="bgSpdO">1배</b></span>
+  </div>
+  <div class="bgsteps" id="bgSteps"></div>
+  <svg class="bgsvg" viewBox="0 0 1200 430" role="img" aria-label="사용자가 ALB를 거쳐 Blue 또는 Green 대상 그룹으로 가는 블루그린 배포 구조">
+    <defs><marker id="bgm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8a8780"/></marker></defs>
+    <g><rect x="20" y="22" width="1160" height="58" rx="12" fill="#f8f7f4" stroke="#e8e5df"/>
+      <text x="40" y="57" font-size="15" font-weight="700" fill="#7b4a9e">CI/CD</text>
+      <g id="bgPipe"></g></g>
+    <g><rect x="40" y="200" width="160" height="84" rx="14" fill="#fff" stroke="#e3e0d9"/><text x="120" y="236" font-size="19" font-weight="700" text-anchor="middle" fill="#141414">👥 사용자</text><text x="120" y="262" font-size="14" text-anchor="middle" fill="#7a766e">공지 사이트 접속</text></g>
+    <g><rect x="300" y="200" width="170" height="84" rx="14" fill="#fff" stroke="#e3e0d9"/><text x="385" y="236" font-size="19" font-weight="700" text-anchor="middle" fill="#141414">ALB</text><text x="385" y="262" font-size="14" text-anchor="middle" fill="#7a766e">HTTPS 443 리스너</text></g>
+    <line x1="200" y1="242" x2="294" y2="242" stroke="#8a8780" stroke-width="2.5" marker-end="url(#bgm)"/>
+    <path id="bgPB" class="trans" d="M470 230 C 560 230, 580 150, 680 150" fill="none" stroke="#2f6fd6" stroke-width="6"/>
+    <path id="bgPG" class="trans" d="M470 254 C 560 254, 580 334, 680 334" fill="none" stroke="#1f8a4c" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <g id="bgBlue" class="trans"><rect x="680" y="104" width="480" height="96" rx="14" fill="#eef4fd" stroke="#2f6fd6" stroke-width="1.5"/>
+      <text x="704" y="140" font-size="19" font-weight="700" fill="#1d4f9e">Blue · notice:v1</text><text x="704" y="168" font-size="14.5" fill="#2f6fd6" id="bgBT">운영 중</text>
+      <g id="bgBPods"></g></g>
+    <g id="bgGreen" class="trans" opacity=".45"><rect x="680" y="286" width="480" height="96" rx="14" fill="#eef7f1" stroke="#1f8a4c" stroke-width="1.5"/>
+      <text x="704" y="322" font-size="19" font-weight="700" fill="#16653a">Green · notice:v2</text><text x="704" y="350" font-size="14.5" fill="#1f8a4c" id="bgGT">비어 있음</text>
+      <g id="bgGPods"></g></g>
+    <text x="385" y="318" font-size="15" font-weight="700" text-anchor="middle" fill="#141414" id="bgPct">Blue 100% · Green 0%</text>
+    <text x="385" y="340" font-size="13" text-anchor="middle" fill="#7a766e" id="bgErr">5xx 오류율 0%</text>
+    <g id="bgDots"></g>
+  </svg>
+  <div class="bglog" id="bgLog" aria-live="polite"></div>
+</div>
+<div class="card bgexp">
+  <div><b>왜 무중단인가요</b><p>새 버전(Green)을 옆에 따로 띄워 검증까지 끝낸 뒤, ALB가 가리키는 대상 그룹만 바꿔요. 사용자는 전환 순간에도 끊기지 않아요.</p></div>
+  <div><b>롤백이 왜 빠른가요</b><p>이전 버전(Blue)을 지우지 않고 대기시켜 두기 때문에, 문제가 생기면 ALB를 다시 Blue로 돌리기만 하면 돼요. 재배포가 필요 없어요.</p></div>
+  <div><b>예전 방식과 비교</b><p>온프레미스는 WAR를 복사하고 Tomcat을 재시작하는 동안 접속이 끊겼고, 문제가 생기면 이전 파일을 찾아 수동으로 되돌렸어요.</p></div>
+</div>
+</section>
+
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const OWN={
+  srv:{c:"#0f7a5a",n:"이준호",r:"Linux 서버·메일",i:"준"},
+  aws:{c:"#c45a1c",n:"이우빈",r:"AWS 클라우드",i:"빈"},
+  cicd:{c:"#7b4a9e",n:"강찬영",r:"CI/CD",i:"찬"},
+  user:{c:"#3a3a3a",n:"",r:"",i:""}
+};
+const FLOW={
+  A:{n:1,c:"#1f1f1f",t:"사용자 요청",d:"복구 후 외부 사용자 → Route 53 → ALB → EKS 워커(Blue) → RDS·Redis. 공개 자료는 CloudFront가 S3에서 바로 제공해 웹 서버 부담을 덜어요.",ids:["u_user","r53","cf","s3","alb","eks","wA","wC","rds","redis","e_a"]},
+  B:{n:2,c:"#b83268",t:"백업으로 AWS 복구",d:"mgmt에 남아 있는 백업(덤프)을 SSH로 Bastion EC2에 한 번 옮겨 RDS에 복원하고, 첨부파일은 S3로 올려요. 상시 연결(VPN) 없이 밖으로 나가는 연결만 써요. 복원 후 게시글 건수·본문·파일 해시가 원본과 같으면 서비스 주소를 전환해요.",ids:["n_db","n_file","n_hash","n_bak","rds","s3","bastion","e_b"]},
+  C:{n:3,c:"#6a4fc8",t:"무중단 배포",d:"GitHub push → Jenkins 테스트·빌드 → Docker 이미지 → ECR → Ansible이 Green 배포 → 검사 통과 시 ALB 전환, 실패 시 Blue로 자동 롤백. 부하를 건 채 전환을 반복해 실패 0건을 검증해요.",ids:["ci","eks","wA","wC","alb","e_c"]},
+  D:{n:4,c:"#0f7a5a",t:"평소 운영 · 백업",d:"온프레미스 web(Nginx → Tomcat)이 data의 MariaDB·첨부(NFS)를 쓰고, data는 매일 02:00 백업, mgmt가 03:00에 사본을 가져가 따로 보관해요. 백업 결과는 슬랙으로 와요.",ids:["n_tomcat","n_nginx","n_db","n_file","n_bak","n_ssh","e_d"]},
+  E:{n:5,c:"#0f7a6c",t:"운영 알림 슬랙",d:"백업 결과·서버 장애(온프레미스)와 CloudWatch 경보·Jenkins 배포 결과(AWS)가 슬랙 #smoke-alerts 한 채널로 모여요. 온프레미스는 웹훅, AWS 경보는 SNS → Amazon Q 로 보내요. 사내 메일은 업무·홈페이지 문의 전용이에요.",ids:["n_log","n_bak","cw","ci1","ci6","e_e"]},
+  F:{n:6,c:"#b4231b",t:"장애 감지 · 복구",d:"data 서버가 멈추면 mgmt의 모니터링(Prometheus·Grafana)이 감지해 슬랙으로 [장애] 알림을 보내요. 운영팀은 mgmt에 남은 백업으로 AWS에 복구하고, 복구 시간과 데이터 대조 결과를 기록해요.",ids:["n_db","n_log","n_bak","e_f","rds","s3"]},
+};
+const G={
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ pc:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+ fw:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/>',
+ router:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12M9 9l3-3 3 3M9 15l3 3 3-3"/>',
+ switch:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 5h10l-2-2M17 19H7l2 2"/>',
+ server:'<rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+ db:'<ellipse cx="12" cy="5" rx="7" ry="2.6"/><path d="M5 5v14c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V5M5 12c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ bucket:'<ellipse cx="12" cy="6" rx="8" ry="2.5"/><path d="M4 6l2 14c.3 1.2 2.8 2 6 2s5.7-.8 6-2l2-14"/>',
+ box:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+ chart:'<path d="M4 4v16h16"/><path d="M8 15l4-5 3 3 5-6"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ git:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/>',
+ check:'<path d="M4 12.5l5 5L20 6"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ play:'<path d="M7 4l13 8-13 8z"/>',
+ pods:'<rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/>',
+ swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+ disk:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="16.5" cy="12" r="1.5"/><path d="M6 12h6"/>',
+ file:'<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h7M9 17h7"/>',
+ bug:'<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M7 9 4 8M17 9l3-1M7 14H3M17 14h4M7 18l-3 2M17 18l3 2"/>',
+ folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
+ term:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+ log:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+ cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.3-1.5A4.5 4.5 0 0 0 7 18z"/>',
+ plug:'<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ vm:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h4v4H7zM13 9h4"/>'
+};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const tw=(s,z)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x1100?z:z*.6),0);
+const tint=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+const TXT="#141414",SUB="#7a766e";
+let S="";
+const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="6.5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
+S+="<defs>"+Object.entries(FLOW).map(([k,f])=>mk("m"+k,f.c)).join("")+mk("mX","#c0392b")+
+  `<filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity=".04"/></filter></defs>`;
+S+=`<rect x="0" y="0" width="1710" height="1212" fill="#ffffff"/>`;
+
+/* 아이콘: 옅은 색 바탕 + 가는 선 */
+const icon=(g,x,y,s,c)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.26}" fill="${tint(c,.1)}"/><g transform="translate(${x+s*.2} ${y+s*.2}) scale(${s*.6/24})" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${G[g]}</g>`;
+const A=(id,o,tip)=>`id="${id}" data-o="${o}" data-tip="${esc(tip)}"`;
+const ZE={"본사 전산실 (온프레미스)":"🏢","사내 개발망 (GNS3)":"🌐","AWS 서울 리전":"☁️","배포 파이프라인":"🚀"};
+function zone(o,x,y,w,h,title,sub,attr,tx){
+  const c=OWN[o].c,emo=ZE[title]||"";tx=x+72;
+  S+=`<g class="zn" data-zo="${o}" style="--zc:${c};--zf:${tint(c,.05)};--zg:${tint(c,.35)}" ${attr||""}><rect class="zbg" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="#fbfaf8" stroke="#e6e3dc" stroke-width="1"/>`+
+     `<g class="zic"><rect x="${x+18}" y="${y+8}" width="42" height="42" rx="12" fill="#fff" stroke="${tint(c,.35)}" stroke-width="1.2"/><text x="${x+39}" y="${y+38}" font-size="24" text-anchor="middle">${emo}</text></g>`+
+     `<text class="zname" x="${tx}" y="${y+38}" font-size="22" font-weight="700" fill="${TXT}" letter-spacing="-0.6">${esc(title)}</text>`+
+     (sub?`<text x="${tx+12+tw(title,22)}" y="${y+37}" font-size="14" font-weight="500" fill="#9a958b">${esc(sub)}</text>`:"")+
+     `<line x1="${x+24}" y1="${y+60}" x2="${x+w-24}" y2="${y+60}" stroke="#e6e3dc"/>`;
+  if(OWN[o].n){const l=OWN[o].n;S+=`<text x="${x+w-26}" y="${y+37}" font-size="13" text-anchor="end"><tspan font-weight="500" fill="#9a958b">담당 </tspan><tspan font-weight="700" fill="${c}">${esc(l)}</tspan></text>`}
+  S+="</g>";
+}
+function block(x,y,w,h,label){
+  S+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="none" stroke="#e6e3dc" stroke-width="1" stroke-dasharray="3 4"/>`;
+  if(label)S+=`<text x="${x+16}" y="${y+26}" font-size="14" font-weight="600" fill="#9a958b">${esc(label)}</text>`;
+}
+function node(n){
+  const o=OWN[n.o],h=n.h||72,is=n.is||42;
+  S+=`<g class="el node" style="--oc:${o.c};--og:${tint(o.c,.28)}" ${A(n.id,n.o,`${n.t}|${n.tip||n.s||""}`)}><rect class="bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${h}" rx="12" fill="#fff" stroke="#e3e0d9" stroke-width="1"/>`+icon(n.g,n.x+13,n.y+(h-is)/2,is,o.c);
+  const tx=n.x+is+24;
+  S+=`<text x="${tx}" y="${n.y+(n.s?h/2-3:h/2+6)}" font-size="${n.fs||17.5}" font-weight="700" fill="${TXT}" letter-spacing="-0.4">${esc(n.t)}</text>`;
+  if(n.s)S+=`<text class="${n.ip?"noip":""}" x="${tx}" y="${n.y+h/2+17}" font-size="13.5" font-weight="400" fill="${SUB}">${esc(n.s)}</text>`;
+  if(n.ip)S+=`<text class="ipx" x="${tx}" y="${n.y+h/2+17}" font-size="12.5" font-weight="700" fill="${o.c}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" letter-spacing="-0.3">${esc(n.ip)}</text>`;
+  S+="</g>";
+}
+function tile(n){
+  const o=OWN[n.o],w=n.w,h=n.h||112;
+  S+=`<g class="el node" style="--oc:${o.c};--og:${tint(o.c,.28)}" ${A(n.id,n.o,`${n.t}|${n.tip||n.s}`)}><rect class="bg" x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="#e3e0d9" stroke-width="1"/>`+icon(n.g,n.x+w/2-22,n.y+14,44,o.c);
+  S+=`<text x="${n.x+w/2}" y="${n.y+h-33}" font-size="17" font-weight="700" fill="${TXT}" text-anchor="middle" letter-spacing="-0.4">${esc(n.t)}</text>`;
+  S+=`<text x="${n.x+w/2}" y="${n.y+h-12}" font-size="13.5" fill="${n.sc||SUB}" font-weight="${n.sc?700:400}" text-anchor="middle">${esc(n.s)}</text>`;
+  if(n.num)S+=`<text x="${n.x+14}" y="${n.y+25}" font-size="12.5" font-weight="500" fill="#b5b1a8">0${n.num}</text>`;
+  S+="</g>";
+}
+function flow(id,f,pts,opt={}){
+  const c=opt.deny?"#c0392b":FLOW[f].c,m=opt.deny?"mX":"m"+f;
+  S+=`<g class="el" ${A(id,"flow-"+f,"")}><path class="fl" d="M${pts.map(p=>p.join(" ")).join(" L")}" stroke="${c}" marker-end="url(#${m})"/>`;
+  if(opt.l){const w=tw(opt.l,13.5)+26;S+=`<rect x="${opt.lx-w/2}" y="${opt.ly-14}" width="${w}" height="28" rx="14" fill="#fff" stroke="${c}" stroke-width="1.2"/><text x="${opt.lx}" y="${opt.ly+5}" font-size="13.5" font-weight="700" fill="${c}" text-anchor="middle">${esc(opt.l)}</text>`}
+  S+="</g>";
+}
+function badge(f,x,y){const c=FLOW[f].c;S+=`<g class="el" ${A("e_"+f.toLowerCase()+"_bd","flow-"+f,"")}><circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5.3}" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${FLOW[f].n}</text></g>`}
+function tip_(x,y,s,c,anc,z){S+=`<text class="ipx" x="${x}" y="${y}" font-size="${z||12}" font-weight="700" fill="${c}" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" ${anc?`text-anchor="${anc}"`:""}>${esc(s)}</text>`}
+function t(x,y,s,c,z,w,anc){S+=`<text x="${x}" y="${y}" font-size="${z||14}" font-weight="${w||500}" fill="${c||SUB}" ${anc?`text-anchor="${anc}"`:''}>${esc(s)}</text>`}
+
+S+=`<g transform="translate(0,-428)">`;
+/* ============ VMware Linux (이준호) ============ */
+zone("srv",24,452,776,360,"본사 전산실 (온프레미스)","Linux 서버 3대",null,190);
+[["col_mgmt",44,"관리 서버 · mgmt","①","mgmt.smoke.local","Ansible·SSH·중앙 로그·백업 사본·모니터링"],["col_svc",300,"서비스 서버 · web","②","web.smoke.local","Nginx → Tomcat 회사 사이트·공지 자료실, 사내 메일"],["col_farm",556,"데이터 서버 · data","③","data.smoke.local","MariaDB · 첨부 NFS(LVM) · 매일 백업"]].forEach(([id,x,l,no,hn,d])=>{
+  S+=`<g class="el" ${A(id,"srv",`${l}|${d}`)}><line x1="${x}" y1="544" x2="${x+236}" y2="544" stroke="${OWN.srv.c}" stroke-opacity=".35"/><text x="${x}" y="535" font-size="14" font-weight="700" fill="${OWN.srv.c}">${l}</text>
+  <rect x="${x}" y="782" width="150" height="22" rx="11" fill="${tint(OWN.srv.c,.1)}"/><text x="${x+75}" y="797.5" font-size="12.5" font-weight="700" fill="${OWN.srv.c}" text-anchor="middle">${no} ${hn}</text></g>`});
+[
+ ["n_ssh",44,556,"term","SSH Bastion","키 인증 원격 접속","계정·SSH 키 인증·sudo 최소화"],
+ ["n_bak",44,632,"disk","Ansible·백업","원본 백업 자동화","rsync·cron 원본 백업, Ansible로 설정 자동화"],
+ ["n_log",44,708,"log","로그 · 모니터링","rsyslog · Grafana","중앙 로그(rsyslog: web·data → mgmt /var/log/remote, 30일 보관)와 리소스 모니터링(Prometheus가 node_exporter 9100에서 CPU·메모리·디스크 수집, Grafana 대시보드, Alertmanager → [장애] 메일). 멘토 의견 반영"],
+ ["n_tomcat",300,556,"web","Tomcat 웹","공지·첨부 서비스","기존 대외 공지·자료 배포 서비스 (Rocky Linux)"],
+ ["n_nginx",300,632,"swap","Nginx","리버스 프록시","Tomcat 앞단 프록시"],
+ ["n_mail",300,708,"mail","메일 서버","사내 메일 · 문의","Postfix·Dovecot + Roundcube 웹메일. 직원 업무 메일과 홈페이지 문의 수신 전용 (운영 알림은 슬랙으로 분리"],
+ ["n_file",556,556,"folder","첨부파일","NFS · LVM","S3로 이관할 첨부파일 원본"],
+ ["n_db",556,632,"db","MariaDB","기존 게시글","장애 시 백업으로 RDS에 복구할 게시글 DB"],
+ ["n_hash",556,708,"file","원본 검증","건수·sha256 해시","이관 전후 대조용 게시글 건수·파일 해시 목록"]
+].forEach(([id,x,y,g,tt,s,tip])=>node({id,x,y,w:236,h:66,is:42,g,t:tt,s,o:"srv",tip}));
+
+
+// 운영 알림 · 슬랙
+{const EC=FLOW.E.c;
+ S+=`<g class="el" ${A("e_e_box","flow-E","운영 알림 · 슬랙 #smoke-alerts|모든 운영 알림이 팀 슬랙 채널로 모여요. 사내 메일은 업무·홈페이지 문의 전용이에요.")}><rect x="24" y="830" width="776" height="122" rx="18" fill="#f6fbf9" stroke="${tint(EC,.35)}"/>`+
+   `<text x="44" y="857" font-size="16" font-weight="700" fill="${TXT}">💬 운영 알림 · 슬랙 #smoke-alerts <tspan font-weight="700" fill="#0f7a6c" font-size="13.5">팀 3명 공용</tspan><tspan font-weight="500" fill="#7a766e" font-size="13.5"> · 메일은 사내 업무·문의 전용</tspan></text></g>`;
+ const cards=[["e_e_c1","[백업]","백업 성공·실패","cron 래퍼 → 슬랙 웹훅","Linux · 이준호",OWN.srv.c],
+              ["e_e_c2","[장애]","서버 장애","Grafana 알림 → 슬랙","Linux · 이준호",OWN.srv.c],
+              ["e_e_c3","[배포]","배포 결과·롤백","Jenkins → 슬랙 웹훅","CI/CD · 강찬영",OWN.cicd.c],
+              ["e_e_c4","[장애]","AWS 장애 알람","CloudWatch → SNS → Q","AWS · 이우빈",OWN.aws.c]];
+ cards.forEach(([id,tag,tt,src,who,c],i)=>{const x=40+i*190,y=868,w=178;
+   S+=`<g class="el" ${A(id,"flow-E",`${tag} ${tt}|${src} · ${who}`)}><rect x="${x}" y="${y}" width="${w}" height="72" rx="11" fill="#fff" stroke="#e3e0d9"/>`+
+     `<rect x="${x+10}" y="${y+10}" width="${tw(tag,11.5)+14}" height="20" rx="10" fill="${c}"/><text x="${x+17}" y="${y+24.2}" font-size="11.5" font-weight="800" fill="#fff">${tag}</text>`+
+     `<text x="${x+18+tw(tag,11.5)+10}" y="${y+25}" font-size="14" font-weight="700" fill="${TXT}">${tt}</text>`+
+     `<text x="${x+12}" y="${y+48}" font-size="12" font-weight="500" fill="#4b5058">${src}</text><text x="${x+12}" y="${y+64}" font-size="11.5" font-weight="500" fill="#9a958b">${who}</text></g>`;});
+}
+
+flow("e_e4","E",[[250,778],[250,830]],{l:"웹훅",lx:278,ly:806});
+S+=`</g>`;
+
+S+=`<g transform="translate(0,0)">`;
+/* ============ AWS (강찬영) ============ */
+zone("aws",840,24,836,904,"AWS 서울 리전","이전 대상 · 2개 가용 영역");
+node({id:"u_user",x:860,y:104,w:180,g:"user",t:"외부 사용자",s:"조회 · 다운로드",o:"user"});
+node({id:"r53",x:1062,y:104,w:180,g:"globe",t:"Route 53",s:"도메인 · 인증서",o:"aws",tip:"Route 53 도메인 + ACM HTTPS 인증서"});
+node({id:"cf",x:1264,y:104,w:180,g:"bolt",t:"CloudFront",s:"공개 자료 캐시",o:"aws",fs:17,tip:"반복 요청이 많은 공개 자료·정적 자산만 캐시"});
+node({id:"s3",x:1478,y:104,w:178,g:"bucket",t:"S3",s:"첨부파일 원본",o:"aws",tip:"첨부파일 원본 저장"});
+node({id:"alb",x:900,y:206,w:460,g:"swap",t:"ALB 로드밸런서",s:"HTTPS 443 · Blue / Green 대상 그룹 전환",o:"aws",tip:"두 가용 영역의 워커로 분산, 대상 그룹 2개로 블루그린 전환"});
+node({id:"iam",x:1478,y:206,w:178,g:"lock",t:"IAM · SG",s:"최소 권한",o:"aws",tip:"VPC 보안 그룹과 IAM 역할로 접근 최소화"});
+S+=`<rect x="860" y="304" width="586" height="252" rx="16" fill="none" stroke="#d9d5cc" stroke-width="1" stroke-dasharray="3 4"/>`;
+S+=`<g class="el" ${A("eks","aws","Amazon EKS 클러스터|두 가용 영역에 워커 분산 · Node Group(ASG)")}>${icon("box",876,316,28,OWN.aws.c)}<text x="914" y="336" font-size="17" font-weight="700" fill="${TXT}">Amazon EKS  ☸️</text></g>`;
+t(1054,543,"장애 시에도 유지 · ASG 교체","#9a958b",13,500,"middle");
+[["wA",876,"워커 A · AZ-a"],["wC",1160,"워커 C · AZ-c"]].forEach(([id,x,l])=>{
+  S+=`<g class="el node" ${A(id,"aws",`${l}|EC2 워커 노드. 한 대가 멈추면 ALB가 다른 워커로 보내고 ASG가 대체 워커 투입`)}><rect class="bg" x="${x}" y="352" width="270" height="164" rx="12" fill="#fff" stroke="#e3e0d9" stroke-width="1"/>${icon("server",x+12,362,32,OWN.aws.c)}<text x="${x+54}" y="384" font-size="16.5" font-weight="700" fill="${TXT}">${l}</text>`;
+  [["Blue v1 · 운영","#2b4fbf","#f4f6fc"],["Green v2 · 검증","#1f8a4c","#f3faf6"]].forEach(([p,s,f],i)=>{const y=404+i*50;S+=`<rect x="${x+12}" y="${y}" width="246" height="42" rx="11" fill="${f}"/>${icon("pods",x+20,y+8,26,s)}<text x="${x+56}" y="${y+27}" font-size="15" font-weight="600" fill="${s}">공지 서비스 ${p}</text>`});
+  S+="</g>";
+});
+node({id:"rds",x:860,y:596,w:186,g:"db",t:"RDS",s:"MariaDB 엔진",o:"aws",tip:"Amazon RDS for MariaDB. 기존 게시글 저장, 자동 백업·스냅샷. Multi-AZ는 고객 요구에 따라 선택, 단일 AZ면 스냅샷 복원 시간 측정 · db.smoke.internal"});
+node({id:"redis",x:1062,y:596,w:186,g:"bolt",t:"Redis",s:"공지 목록 캐시",o:"aws",tip:"ElastiCache for Redis. 공지 목록만 캐시, 연결이 끊기면 RDS에서 직접 조회 · 데이터 서브넷 · cache.smoke.internal"});
+node({id:"efs",x:1264,y:596,w:186,g:"folder",t:"EFS",s:"Pod 공유 파일",o:"aws",tip:"Amazon EFS. 여러 Pod가 같은 파일을 읽어야 하는 공유 작업 경로 · 탑재 대상: 데이터 서브넷 a·c"});
+node({id:"cw",x:1478,y:596,w:178,g:"chart",t:"CloudWatch",s:"장애 측정 · 알람",o:"aws",fs:16.5,tip:"워커 장애 영향, ASG 교체 시간, 지표·로그·알람"});
+node({id:"bastion",x:860,y:690,w:186,h:70,g:"term",t:"Bastion EC2",s:"덤프 받아 복원",o:"aws",fs:17,tip:"우리 공인 IP만 SSH 허용. mgmt 백업에서 받은 덤프 파일을 mysql로 RDS에 복원 (Bastion → RDS 3306만 허용)"});
+S+=`<g class="el" ${A("e_b_steps","flow-B","")}><rect x="1062" y="690" width="390" height="70" rx="12" fill="#fff" stroke="${tint(FLOW.B.c,.45)}"/><text x="1080" y="717" font-size="15" font-weight="700" fill="${FLOW.B.c}">백업으로 RDS 복구</text><text x="1080" y="743" font-size="13" font-weight="500" fill="#6b675f">① mgmt 백업 ② SSH 전송 ③ mysql 복원 ④ 건수·해시 대조</text></g>`;
+t(862,792,"RDS Multi-AZ는 고객 요구에 따라 선택 · 단일 AZ면 스냅샷 복원 시간 측정","#9a958b",13,500);
+
+
+flow("e_a1","A",[[1040,140],[1058,140]]);
+flow("e_a2","A",[[1242,140],[1260,140]]);
+flow("e_a3","A",[[1444,140],[1474,140]]);
+flow("e_a4","A",[[1152,176],[1152,202]]);
+flow("e_a5","A",[[1090,278],[1090,348]]);
+flow("e_a6","A",[[1295,278],[1295,348]]);
+flow("e_a7","A",[[953,516],[953,592]]);
+flow("e_a8","A",[[1155,516],[1155,592]]);
+badge("A",1110,190);
+flow("e_b3","B",[[953,690],[953,672]]);
+S+=`</g>`;
+
+S+=`<g>`;
+/* ============ CI/CD (강찬영) ============ */
+zone("cicd",24,560,776,368,"배포 파이프라인","");
+const st=[["git","GitHub","코드 push"],["gear","Jenkins","테스트·WAR 빌드"],["box","Docker","이미지 빌드"],["layers","ECR","커밋 태그 저장"],["play","Ansible","Green 배포"],["check","Green 검증","글 작성·조회"],["swap","ALB 전환","실패 시 롤백"]];
+const CX=[44,232,420,608,608,420,232],CY=[636,636,636,636,796,796,796];
+st.forEach(([g,tt,s],i)=>tile({id:"ci"+i,x:CX[i],y:CY[i],w:168,h:112,g,t:tt,s,o:"cicd",num:i+1,sc:i===6?"#c0392b":null,tip:i===6?"강찬영이 ALB 전환·복귀 스크립트를 만들고 Jenkins에 연동. 전환 후 검사 실패 시 Blue로 자동 복귀":`${tt} 단계 · 강찬영 담당`}));
+for(let i=0;i<3;i++)flow("e_c"+i,"C",[[CX[i]+168,692],[CX[i+1]-4,692]]);
+flow("e_c3","C",[[692,748],[692,792]]);
+flow("e_c4","C",[[608,852],[592,852]]);
+flow("e_c5","C",[[420,852],[404,852]]);
+S+=`</g>`;
+
+/* ============ 흐름 (구역을 넘나드는 것) ============ */
+// 4 평소 운영 · 백업
+flow("e_d1","D",[[536,161],[552,161]]);
+flow("e_d2","D",[[556,237],[546,237],[546,199],[240,199],[240,201]]);
+S+=`<g class="el" ${A("e_d_lb","flow-D","")}><rect x="330" y="187" width="150" height="24" rx="12" fill="#fff" stroke="${FLOW.D.c}"/><text x="405" y="203.5" font-size="12.5" font-weight="700" fill="${FLOW.D.c}" text-anchor="middle">백업 02:00 → 사본 03:00</text></g>`;
+badge("D",44,24);
+// 6 장애 감지 · 복구
+S+=`<g class="el" ${A("e_f_x","flow-F","data 서버 고장|시연에서 data 서버를 일부러 멈춰요. 모니터링이 감지해 슬랙으로 [장애] 알림을 보내요")}><circle cx="786" cy="218" r="16" fill="#b4231b" stroke="#fff" stroke-width="3"/><path d="M779 211l14 14M793 211l-14 14" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>`;
+badge("F",786,182);
+// 2 백업으로 AWS 복구
+flow("e_b1","B",[[792,161],[820,161],[820,90],[1567,90],[1567,100]],{l:"첨부파일 → S3 · aws s3 sync (HTTPS) · 이준호 ↔ 이우빈",lx:1180,ly:90});
+flow("e_b2","B",[[792,237],[830,237],[830,725],[856,725]],{l:"덤프 SSH 전송 · 준호→우빈",lx:830,ly:543});
+badge("B",830,640);
+S+=`<g class="el" ${A("e_b_net","flow-B","")}><rect x="796" y="99" width="48" height="52" rx="10" fill="#fff" stroke="${FLOW.B.c}" stroke-width="1.2"/><text x="820" y="120" font-size="12" font-weight="700" fill="${FLOW.B.c}" text-anchor="middle">인터넷</text><text x="820" y="138" font-size="12" font-weight="700" fill="${FLOW.B.c}" text-anchor="middle">NAT</text></g>`;
+// 3 무중단 배포
+flow("e_cu","C",[[316,908],[316,958],[1696,958],[1696,430],[1450,430]],{l:"EKS 반영 · 찬영",lx:1636,ly:700});
+badge("C",1696,840);
+// 5 운영 알림
+flow("e_e2","E",[[1567,668],[1567,940],[814,940],[814,463],[804,463]],{l:"CloudWatch 경보 → SNS → Amazon Q → 슬랙",lx:1190,ly:940});
+flow("e_e3","E",[[316,632],[316,530]]);
+badge("E",786,430);
+
+
+/* ============ 사내 개발망 · GNS3 (이우빈) ============ */
+zone("aws",24,984,1662,262,"사내 개발망 (GNS3)","개발자 코드가 방화벽을 거쳐 GitHub로 → 배포 파이프라인으로 이어짐");
+[
+ ["g_git",48,1106,156,"git","GitHub","코드 저장소","개발망에서 HTTPS로 push → 배포 파이프라인 01 GitHub (강찬영 Jenkins가 감지)"],
+ ["g_nat",244,1106,176,"cloud","NAT1","GNS3 외부 연결","GNS3 실습망의 인터넷 출구 (ASAv outside 기본 경로)"],
+ ["g_asa",460,1106,262,"shield","ASAv1 방화벽","DNS·HTTPS 허용 · PAT","inside Gi0/1 10.0.0.1/30 · outside Gi0/0 DHCP. 개발망의 외부 통신은 DNS·HTTPS만 허용, PAT"],
+ ["g_r1",762,1106,272,"router","R1 라우터","VLAN 게이트웨이 · 방문자 차단","서브인터페이스 Gi0/0.10·Gi0/0.50, Gi0/1 10.0.0.2/30, 방문자망 → 개발망 차단"],
+ ["g_sw1",1074,1106,230,"layers","SW1 스위치","Access · 802.1Q Trunk","단말 VLAN 구분(Access)과 R1으로 가는 Trunk(Gi0/0)"],
+ ["g_dev",1388,1062,274,"term","DEV-VM","개발 VLAN 10 · 개발자 PC","개발자 PC 10.0.10.10/24. SW1 Gi0/1 Access 포트, 게이트웨이 R1 Gi0/0.10 (10.0.10.1)"],
+ ["g_guest",1388,1150,274,"user","GUEST-PC","방문자 VLAN 50 · 개발망 차단","방문자 PC 10.0.50.10/24. SW1 Gi0/2 Access 포트, 게이트웨이 R1 Gi0/0.50 (10.0.50.1)"]
+].forEach(([id,x,y,w,g,tt,ss,tip])=>node({id,x,y,w,h:72,g,t:tt,s:ss,o:"aws",tip,fs:16.5}));
+flow("g1","A",[[1388,1098],[1358,1098],[1358,1132],[1308,1132]]);
+flow("g2","A",[[1388,1186],[1358,1186],[1358,1152],[1308,1152]]);
+flow("g3","A",[[1074,1142],[1038,1142]]);
+flow("g4","A",[[762,1142],[726,1142]]);
+flow("g5","A",[[460,1142],[424,1142]]);
+flow("g6","A",[[244,1142],[208,1142]]);
+t(1054,1200,"802.1Q Trunk","#9a958b",12.5,600,"middle");
+t(742,1200,"10.0.0.0/30","#9a958b",12.5,600,"middle");
+t(440,1200,"outside → NAT","#9a958b",12.5,600,"middle");
+t(226,1200,"HTTPS","#9a958b",12.5,600,"middle");
+t(1662,1236,"개발망 10.0.10.0/24 · 방문자망 10.0.50.0/24 · R1↔ASAv 10.0.0.0/30 · ASAv outside DHCP (GNS3 NAT)","#9a958b",12.5,500,"end");
+flow("g7","C",[[48,1142],[34,1142],[34,692],[40,692]]);
+S+=`<g class="el"><rect x="52" y="804" width="160" height="96" rx="12" fill="${tint(FLOW.C.c,.06)}" stroke="${tint(FLOW.C.c,.4)}" stroke-dasharray="4 4"/><text x="132" y="836" font-size="13.5" font-weight="700" fill="${FLOW.C.c}" text-anchor="middle">↑ 개발망에서 git push</text><text x="132" y="860" font-size="13" font-weight="600" fill="#4b5058" text-anchor="middle">Jenkins 가 감지해 배포</text><text x="132" y="884" font-size="12.5" font-weight="700" text-anchor="middle"><tspan fill="${OWN.aws.c}">우빈</tspan><tspan fill="#9a958b"> → </tspan><tspan fill="${OWN.cicd.c}">찬영</tspan></text></g>`;
+
+document.getElementById("arch").innerHTML=S;
+
+/* ============ interaction ============ */
+const SVG=document.getElementById("arch"),els=[...SVG.querySelectorAll(".el")];
+let mode=null;
+const match=(id,ids)=>ids.some(p=>id===p||(p.endsWith("_")&&id.startsWith(p))||(p.length<=3&&!p.endsWith("_")&&id.startsWith(p)));
+const ROUTE={
+  A:[[["외부 사용자","u_user"],["Route 53","r53"],["ALB","alb"],["EKS 워커 (Blue)","wA"],["RDS · Redis","rds"]],[["공개 자료","u_user"],["CloudFront","cf"],["S3","s3"]]],
+  B:[[["mgmt 백업 사본","n_bak"],["덤프 SSH 전송","e_b2"],["Bastion EC2","bastion"],["RDS 복원","rds"]],[["첨부 원본","n_file"],["aws s3 sync","e_b1"],["S3","s3"]],[["원본 검증 목록","n_hash"],["건수·해시 대조","rds"]]],
+  C:[[["GitHub","ci0"],["Jenkins","ci1"],["Docker","ci2"],["ECR","ci3"],["Ansible → Green","ci4"],["Green 검증","ci5"],["ALB 전환","ci6"],["EKS","eks"]]],
+  D:[[["Nginx","n_nginx"],["Tomcat 웹","n_tomcat"],["첨부 · MariaDB","n_file"]],[["MariaDB 백업 02:00","n_db"],["사본 03:00","e_d2"],["Ansible·백업 (mgmt)","n_bak"]]],
+  E:[[["백업 결과","n_bak"],["슬랙 웹훅","e_e4"],["#smoke-alerts","e_e_box"]],[["Grafana 장애","n_log"],["슬랙 웹훅","e_e4"],["#smoke-alerts","e_e_box"]],[["CloudWatch","cw"],["SNS → Amazon Q","e_e2"],["#smoke-alerts","e_e_box"]],[["Jenkins","ci1"],["슬랙 웹훅","e_e3"],["#smoke-alerts","e_e_box"]]],
+  F:[[["data 서버 고장","n_db"],["모니터링 감지","n_log"],["[장애] 슬랙 알림","e_e_box"]],[["mgmt 백업","n_bak"],["AWS 복구","e_b2"],["RDS · S3","rds"]]]
+};
+const nodeName=id=>{const g=document.getElementById(id);return g&&g.dataset.tip?g.dataset.tip.split("|")[0]:id};
+function flowsOf(id){return Object.keys(FLOW).filter(k=>match(id,FLOW[k].ids)||ROUTE[k].some(r=>r.some(s=>s[1]===id)))}
+function routeHTML(k){const c=FLOW[k].c;return `<div class="route">`+ROUTE[k].map(r=>`<div class="rline">`+r.map((s,i)=>`${i?`<span class="rar" style="color:${c}">→</span>`:""}<button type="button" class="rchip" data-node="${s[1]}" style="--c:${c}">${s[0]}</button>`).join("")+`</div>`).join("")+`</div>`}
+function dots(){
+  SVG.querySelectorAll(".mdot").forEach(n=>n.remove());
+  if(!mode||mode.k!=="f"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  SVG.querySelectorAll(".el.hl path.fl").forEach((p,i)=>{
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("r","6");c.setAttribute("class","mdot");c.setAttribute("fill",p.getAttribute("stroke"));c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2");
+    const len=p.getTotalLength(),dur=Math.max(1.2,Math.min(4,len/160));
+    const a=document.createElementNS("http://www.w3.org/2000/svg","animateMotion");
+    a.setAttribute("dur",dur+"s");a.setAttribute("repeatCount","indefinite");a.setAttribute("path",p.getAttribute("d"));a.setAttribute("begin",(i%3)*0.25+"s");
+    c.appendChild(a);p.parentNode.appendChild(c);
+  });
+}
+function apply(){
+  SVG.classList.toggle("dim",!!mode);
+  const nf=mode?.k==="n"?flowsOf(mode.v):[];
+  els.forEach(e=>{
+    let on=false;const id=e.id||"",o=e.dataset.o||"";
+    if(mode?.k==="f")on=o==="flow-"+mode.v||match(id,FLOW[mode.v].ids);
+    
+    if(mode?.k==="o")on=o===mode.v;
+    if(mode?.k==="n")on=id===mode.v||nf.some(k=>o==="flow-"+k||match(id,FLOW[k].ids));
+    e.classList.toggle("hl",on);e.classList.toggle("sel",mode?.k==="n"&&id===mode.v);
+  });
+  document.querySelectorAll("button.f").forEach(b=>b.setAttribute("aria-pressed",String(!!mode&&b.dataset.v===mode.v)));
+  const say=document.getElementById("say");
+  if(mode?.k==="f"){const f=FLOW[mode.v];say.innerHTML=`<b style="color:${f.c}">${f.n}. ${f.t}</b>${f.d}${routeHTML(mode.v)}`;say.classList.add("on")}
+    else if(mode?.k==="n"){const nm=esc(nodeName(mode.v));
+    say.innerHTML=nf.length?`<b>${nm}</b>이(가) 지나가는 흐름이에요. 눌러서 어디서 어디로 가는지 보세요.<div class="route"><div class="rline">${nf.map(k=>`<button type="button" class="rchip rflow" data-flow="${k}" style="--c:${FLOW[k].c}">${FLOW[k].n}. ${FLOW[k].t}</button>`).join("")}</div></div>`
+      :`<b>${nm}</b>은(는) 지금 표시된 흐름에는 들어 있지 않아요.`;say.classList.add("on")}
+  else{say.innerHTML=`<b>사용법</b>위 흐름 버튼을 누르면 경로가 움직이는 점으로 보여요. 구성도의 장비를 누르면 그 장비가 어디와 이어지는지 알려줘요.`;say.classList.add("on")}
+  dots();
+}
+SVG.addEventListener("click",ev=>{const g=ev.target.closest(".el.node,.el[id='eks'],.el[id^='col_']");if(!g||!g.id)return;mode=mode?.k==="n"&&mode.v===g.id?null:{k:"n",v:g.id};apply()});
+document.getElementById("say").addEventListener("click",ev=>{
+  const b=ev.target.closest(".rchip");if(!b)return;
+  if(b.dataset.flow){mode={k:"f",v:b.dataset.flow};apply();return}
+  const el=document.getElementById(b.dataset.node);if(el){el.classList.remove("pulse");void el.getBBox();el.classList.add("pulse");setTimeout(()=>el.classList.remove("pulse"),3200)}
+});
+function btn(parent,v,html,k){const b=document.createElement("button");b.className="f";b.dataset.v=v;b.innerHTML=html;b.onclick=()=>{mode=mode?.v===v?null:{k,v};apply()};parent.appendChild(b)}
+Object.entries(FLOW).forEach(([k,f])=>btn(document.getElementById("flows"),k,`<span class="n" style="background:${f.c}">${f.n}</span>${f.t}`,"f"));
+["srv","aws","cicd"].forEach(k=>{const o=OWN[k];btn(document.getElementById("owners"),k,`<span class="n" style="background:${o.c}">${o.i}</span>${o.n}`,"o")});
+apply();
+
+
+/* 마우스 올리면 그 파트 강조 */
+(function(){
+  let cur=null;const zs=[...SVG.querySelectorAll(".zn")];
+  function set(o){
+    if(o===cur)return;cur=o;
+    SVG.classList.toggle("hov",!!o);
+    zs.forEach(z=>z.classList.toggle("hot",!!o&&z.dataset.zo===o));
+    els.forEach(e=>e.classList.toggle("hot",!!o&&(e.dataset.o===o||(e.parentNode&&e.parentNode.closest&&false))));
+  }
+  SVG.addEventListener("mouseover",ev=>{
+    const n=ev.target.closest(".el.node"),z=ev.target.closest(".zn");
+    const o=n?n.dataset.o:z?z.dataset.zo:null;
+    set(o&&OWN[o]?o:null);
+  });
+  SVG.addEventListener("mouseleave",()=>set(null));
+})();
+const tip=document.getElementById("tip");
+function tipOn(ev,g){
+  const [a,b]=g.dataset.tip.split("|"),o=OWN[g.dataset.o];
+  tip.innerHTML=`<b>${esc(a)}</b>${esc(b||"")}${o&&o.n?`<br><span style="background:${o.c}">담당 ${o.n} · ${o.r}</span>`:""}`;
+  tip.classList.add("on");
+  tip.style.left=Math.min(ev.clientX+14,innerWidth-320)+"px";tip.style.top=Math.min(ev.clientY+14,innerHeight-110)+"px";
+}
+document.querySelectorAll("svg").forEach(sv=>{
+  sv.addEventListener("mousemove",ev=>{const g=ev.target.closest("[data-tip]");if(!g||!g.dataset.tip){tip.classList.remove("on");return}tipOn(ev,g)});
+  sv.addEventListener("mouseleave",()=>tip.classList.remove("on"));
+});
+
+/* ============ 체크리스트 (이 페이지에 직접 저장 · 구성도 · 3페이지 공통) ============ */
+const CHECK=(function(){
+  const TASKS=[{"id": "t13", "작업": "Rocky Linux VM 구축 · 계정 · SSH 키 인증", "담당": "이준호", "단계": "1 구축", "구성요소": "n_bak"}, {"id": "t14", "작업": "Tomcat · Nginx 공지 서비스 정리", "담당": "이준호", "단계": "1 구축", "구성요소": "n_tomcat"}, {"id": "t15", "작업": "메일 서버 구축 (Postfix · Dovecot · Roundcube)", "담당": "이준호", "단계": "1 구축", "구성요소": "n_mail"}, {"id": "t16", "작업": "NFS · LVM 첨부파일 스토리지 정리", "담당": "이준호", "단계": "1 구축", "구성요소": "n_db"}, {"id": "t17", "작업": "MariaDB 게시글 DB 위치 · 권한 정리", "담당": "이준호", "단계": "1 구축", "구성요소": "n_db"}, {"id": "t18", "작업": "rsyslog 중앙 로그 서버 (호스트별 저장 · logrotate 30일)", "담당": "이준호", "단계": "1 구축", "구성요소": "n_bak"}, {"id": "t19", "작업": "Ansible · rsync · cron 원본 백업 자동화", "담당": "이준호", "단계": "1 구축", "구성요소": "n_bak"}, {"id": "t20", "작업": "Postfix mynetworks · relayhost 설정", "담당": "이준호", "단계": "2 연동", "구성요소": "n_mail"}, {"id": "t21", "작업": "sqs2mail.sh 작성 · cron 등록", "담당": "이준호", "단계": "2 연동", "구성요소": "n_mail"}, {"id": "t22", "작업": "백업 결과 · 해시 불일치 슬랙 알림", "담당": "이준호", "단계": "2 연동", "구성요소": "n_bak"}, {"id": "t23", "작업": "팀 표준 앱(app/) · 배포 계약 강찬영에게 인계", "담당": "이준호", "단계": "2 연동", "구성요소": ""}, {"id": "t24", "작업": "게시글 건수 · 대표 글 · sha256 해시 목록 작성", "담당": "이준호", "단계": "3 이관", "구성요소": "n_db"}, {"id": "t25", "작업": "백업 묶음(덤프·첨부·해시 목록)을 AWS로 1회 전달 (Bastion · S3)", "담당": "이준호", "단계": "3 이관", "구성요소": "n_db"}, {"id": "t26", "작업": "첨부파일 aws s3 sync 업로드", "담당": "이준호", "단계": "3 이관", "구성요소": "n_db"}, {"id": "t27", "작업": "이관 결과 대조 (건수 · 본문 · 해시)", "담당": "이준호", "단계": "3 이관", "구성요소": "n_db"}, {"id": "t28", "작업": "VPC · 서브넷 · 보안 그룹 · IAM", "담당": "이우빈", "단계": "1 구축", "구성요소": "alb"}, {"id": "t29", "작업": "Route 53 도메인 · ACM HTTPS 인증서", "담당": "이우빈", "단계": "1 구축", "구성요소": "alb"}, {"id": "t30", "작업": "ALB · 대상 그룹 2개 (Blue / Green)", "담당": "이우빈", "단계": "1 구축", "구성요소": "alb"}, {"id": "t31", "작업": "EKS 클러스터 · 2개 AZ 노드 그룹 (ASG)", "담당": "이우빈", "단계": "1 구축", "구성요소": "eks"}, {"id": "t32", "작업": "RDS for MariaDB · 자동 백업", "담당": "이우빈", "단계": "1 구축", "구성요소": "rds"}, {"id": "t33", "작업": "Bastion EC2 (우리 IP만 SSH 허용)", "담당": "이우빈", "단계": "1 구축", "구성요소": "rds"}, {"id": "t34", "작업": "S3 버킷 · 업로드 전용 IAM 키", "담당": "이우빈", "단계": "1 구축", "구성요소": "s3"}, {"id": "t35", "작업": "CloudFront 공개 자료 캐시", "담당": "이우빈", "단계": "1 구축", "구성요소": "s3"}, {"id": "t36", "작업": "EFS Pod 공유 작업 경로", "담당": "이우빈", "단계": "1 구축", "구성요소": "eks"}, {"id": "t37", "작업": "ElastiCache Redis 공지 목록 캐시", "담당": "이우빈", "단계": "1 구축", "구성요소": "rds"}, {"id": "t38", "작업": "CloudWatch 알람 → SNS → Amazon Q(슬랙) 연결", "담당": "이우빈", "단계": "2 연동", "구성요소": "cw"}, {"id": "t39", "작업": "ALB 전환 · 복귀 스크립트", "담당": "강찬영", "단계": "2 연동", "구성요소": "ci6"}, {"id": "t40", "작업": "Bastion에서 RDS로 덤프 복원", "담당": "이우빈", "단계": "3 이관", "구성요소": "rds"}, {"id": "t41", "작업": "S3 업로드 결과 확인 · 서비스 주소 전환", "담당": "이우빈", "단계": "3 이관", "구성요소": "s3,alb"}, {"id": "t42", "작업": "워커 장애 테스트 · ASG 교체 시간 측정", "담당": "이우빈", "단계": "4 검증·시연", "구성요소": "eks"}, {"id": "t43", "작업": "RDS 스냅샷 복원 시간 측정", "담당": "이우빈", "단계": "4 검증·시연", "구성요소": "rds"}, {"id": "t44", "작업": "예상 비용 · 실제 비용 정리", "담당": "이우빈", "단계": "4 검증·시연", "구성요소": ""}, {"id": "t45", "작업": "GitHub 저장소 · Webhook", "담당": "강찬영", "단계": "1 구축", "구성요소": "ci0"}, {"id": "t46", "작업": "Jenkins (EC2) 설치 · Jenkinsfile", "담당": "강찬영", "단계": "1 구축", "구성요소": "ci1"}, {"id": "t47", "작업": "Maven 테스트 · WAR 빌드", "담당": "강찬영", "단계": "1 구축", "구성요소": "ci1"}, {"id": "t48", "작업": "Dockerfile · 커밋 태그 이미지 빌드", "담당": "강찬영", "단계": "1 구축", "구성요소": "ci1"}, {"id": "t49", "작업": "ECR 푸시", "담당": "강찬영", "단계": "1 구축", "구성요소": "ci3"}, {"id": "t50", "작업": "Ansible 플레이북으로 EKS Green 배포", "담당": "강찬영", "단계": "2 연동", "구성요소": "ci6"}, {"id": "t51", "작업": "Kubernetes Deployment · Service · Probe", "담당": "강찬영", "단계": "2 연동", "구성요소": "eks"}, {"id": "t52", "작업": "Green 검증 (글 작성 · 조회 검사)", "담당": "강찬영", "단계": "2 연동", "구성요소": "ci6"}, {"id": "t53", "작업": "ALB 전환 · 롤백을 Jenkins에 연동", "담당": "강찬영", "단계": "2 연동", "구성요소": "ci6"}, {"id": "t54", "작업": "Jenkins 결과 슬랙 알림 (post 단계)", "담당": "강찬영", "단계": "2 연동", "구성요소": "ci1"}, {"id": "t55", "작업": "무중단 배포 · 자동 롤백 시연", "담당": "강찬영", "단계": "4 검증·시연", "구성요소": "ci6"}, {"id": "t65", "작업": "접근 시도 로그 타임라인 정리 (SSH·Nginx·Tomcat · 중앙 로그)", "담당": "이준호", "단계": "4 검증·시연", "구성요소": "n_bak"}, {"id": "t66", "작업": "운영 알림 수신 시연 ([백업]·[장애]·[배포])", "담당": "이준호", "단계": "4 검증·시연", "구성요소": "n_mail"}, {"id": "t67", "작업": "EKS · ECR 권한 · ALB 대상 그룹 강찬영에게 인계", "담당": "이우빈", "단계": "2 연동", "구성요소": "eks"}, {"id": "t68", "작업": "AWS 보안 그룹 점검 (ALB 443만 · RDS는 워커·Bastion만)", "담당": "이우빈", "단계": "4 검증·시연", "구성요소": "alb"}, {"id": "t69", "작업": "Ansible 공통 설정 role (계정·SSH·chrony·rsyslog·node_exporter·firewalld) 3대 일괄 적용", "담당": "이준호", "단계": "1 구축", "구성요소": "n_bak"}, {"id": "t70", "작업": "Prometheus · Grafana · Alertmanager 구축 (관리 서버)", "담당": "이준호", "단계": "2 연동", "구성요소": "n_bak"}, {"id": "t71", "작업": "모니터링 알림 규칙 (CPU·디스크·서비스 다운·웹 응답) → [장애] 슬랙 알림", "담당": "이준호", "단계": "2 연동", "구성요소": "n_bak,n_mail"}, {"id": "t73", "작업": "부하 시연: 트래픽 증가 → 대시보드 → 슬랙 알림 → 로그로 원인 확인", "담당": "이준호", "단계": "4 검증·시연", "구성요소": "n_bak,n_tomcat"}, {"id": "u01", "작업": "서버 접근 통제 정리: firewalld 허용표 · SSH root 차단 (Ansible)", "담당": "이준호", "단계": "1 구축", "구성요소": "n_bak"}, {"id": "u02", "작업": "장애 시연 순서 (data 중지 → 장애 메일 → 복구 → 대조)", "담당": "이준호", "단계": "4 검증·시연", "구성요소": "n_db,n_mail"}, {"id": "u03", "작업": "복구 시간(RTO) · 데이터 손실 범위 측정", "담당": "이우빈", "단계": "4 검증·시연", "구성요소": "rds,s3"}, {"id": "u04", "작업": "부하 중 블루그린 전환 반복 · 실패 요청 0건 검증", "담당": "강찬영", "단계": "4 검증·시연", "구성요소": "ci6,eks"}, {"id": "u05", "작업": "결함 버전 배포 → 자동 롤백 시간 측정 · [배포] 메일", "담당": "강찬영", "단계": "4 검증·시연", "구성요소": "ci6"}, {"id": "u06", "작업": "SQS 대기열 · 온프레미스 수신 전용 최소 권한 인계", "담당": "이우빈", "단계": "2 연동", "구성요소": "sqs"}];
+  const PEOPLE=[["이준호","srv"],["이우빈","aws"],["강찬영","cicd"]];
+  const STAGES=["1 구축","2 연동","3 이관","4 검증·시연"];
+  const LS="smoke-checklist-v1";
+  const state={};            // id -> true/false
+  const busy=new Set();
+  let db=null,mode="loading",filt="all",timer=null,canWrite=true;
+  const showDone=document.getElementById("showDone"),onlyDone=document.getElementById("onlyDone");
+  const setStamp=t=>document.querySelectorAll(".pstamp").forEach(e=>e.textContent=t);
+  function say(t,warn){document.querySelectorAll(".nmsg").forEach(m=>{m.className="nmsg on"+(warn?" warn":"");m.textContent=t})}
+  const hush=()=>document.querySelectorAll(".nmsg").forEach(m=>m.className="nmsg");
+  const isDone=t=>!!state[t.id];
+
+  function renderDiagram(){
+    document.querySelectorAll("#arch .done-ov").forEach(n=>n.remove());
+    document.querySelectorAll("#arch .isdone,#arch .ispart").forEach(n=>n.classList.remove("isdone","ispart"));
+    const svg=document.getElementById("arch");
+    svg.classList.toggle("onlydone",showDone.checked&&onlyDone.checked);
+    if(!showDone.checked)return;
+    const C={};
+    TASKS.forEach(t=>String(t["구성요소"]||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(id=>{C[id]=C[id]||{d:0,t:0};C[id].t++;if(isDone(t))C[id].d++}));
+    const NS="http://www.w3.org/2000/svg";
+    Object.entries(C).forEach(([id,v])=>{
+      const el=document.getElementById(id);if(!el||!el.getBBox||v.d===0)return;
+      const full=v.d===v.t;el.classList.add(full?"isdone":"ispart");
+      const b=el.getBBox();if(!b.width)return;
+      const corner=!!el.querySelector(".bg"),label=full?"완료":`진행 ${v.d}/${v.t}`,w=full?62:label.length*8+22,h=22;
+      const xr=corner?b.x+b.width-4:b.x+b.width+14+w,y=corner?b.y-11:b.y+b.height/2-h/2,col=full?"#16a34a":"#f59e0b";
+      const g=document.createElementNS(NS,"g");g.setAttribute("class","done-ov");
+      g.innerHTML=`<rect x="${xr-w}" y="${y}" width="${w}" height="${h}" rx="11" fill="${col}" stroke="#fff" stroke-width="2.5"/>`+(full?`<path d="M${xr-w+10} ${y+11}l3.5 3.5 6.5-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="${xr-w+26}" y="${y+15.5}" font-size="12.5" font-weight="800" fill="#fff">${label}</text>`:`<text x="${xr-w/2}" y="${y+15.5}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${label}</text>`);
+      (el.parentNode||svg).appendChild(g);
+    });
+  }
+  function renderProgress(){
+    const tot=TASKS.length,d=TASKS.filter(isDone).length,pct=tot?Math.round(d/tot*100):0;
+    document.getElementById("ring").style.setProperty("--p",pct);
+    document.getElementById("ringPct").textContent=pct+"%";
+    document.getElementById("totNum").textContent=`${d} / ${tot}`;
+    document.getElementById("totLeft").textContent=`남은 작업 ${tot-d}개`;
+    document.getElementById("people").innerHTML=PEOPLE.map(([n,k])=>{const o=OWN[k],m=TASKS.filter(r=>r["담당"]===n),dd=m.filter(isDone).length,p=m.length?Math.round(dd/m.length*100):0;
+      return `<div class="pc" style="--c:${o.c}"><div class="phd"><span class="av">${o.i}</span><div><div class="nm">${n}</div><div class="rl">${o.r}</div></div><span class="pct">${p}%</span></div><div class="pgb"><div style="width:${p}%"></div></div><div class="cnt">${dd} / ${m.length} 완료 · 남은 ${m.length-dd}개</div></div>`}).join("");
+    document.getElementById("stages").innerHTML=STAGES.map(st=>{const m=TASKS.filter(r=>r["단계"]===st),dd=m.filter(isDone).length,p=m.length?Math.round(dd/m.length*100):0;
+      return `<div class="stg">${st}<div class="pgb"><div style="width:${p}%;background:${p===100?"#16a34a":"#334155"}"></div></div><span>${dd} / ${m.length} · ${p}%</span></div>`}).join("");
+    renderChecklist();
+  }
+  function renderChecklist(){
+    const off=mode==="loading"||!canWrite;
+    document.getElementById("cl").innerHTML=PEOPLE.map(([n,k])=>{const o=OWN[k],m=TASKS.filter(r=>r["담당"]===n),dd=m.filter(isDone).length;
+      let html=`<div class="col" style="--c:${o.c}"><div class="ch">${n}<span>${dd} / ${m.length}</span></div>`,any=false;
+      STAGES.forEach(st=>{const list=m.filter(r=>r["단계"]===st).filter(r=>filt==="all"||(filt==="todo"?!isDone(r):isDone(r)));if(!list.length)return;any=true;
+        html+=`<div class="sg">${st}</div>`+list.map(r=>{const dn=isDone(r),b=busy.has(r.id);
+          return `<div class="tk${dn?" done":""}${b?" busy":""}"><input type="checkbox" id="c_${r.id}" data-id="${r.id}" ${dn?"checked":""} ${(off||b)?"disabled":""}><label for="c_${r.id}" class="tt">${esc(r["작업"])}</label>${r["구성요소"]?`<button type="button" class="loc" data-loc="${esc(r["구성요소"])}" title="구성도에서 위치 보기" aria-label="구성도에서 위치 보기">📍</button>`:""}</div>`}).join("")});
+      if(!any)html+=`<div class="empty">${filt==="todo"?"남은 작업이 없어요 🎉":"해당하는 작업이 없어요"}</div>`;
+      return html+"</div>"}).join("");
+  }
+  const renderAll=()=>{renderDiagram();renderProgress();document.dispatchEvent(new CustomEvent("checks"))};
+
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+  function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||"{}");Object.assign(state,v)}catch(e){}}
+
+  document.getElementById("cl").addEventListener("change",async e=>{
+    const t=e.target;if(t.type!=="checkbox")return;
+    const id=t.dataset.id,next=t.checked,prev=!!state[id];
+    state[id]=next;
+    if(mode!=="shared"){saveLocal();renderAll();return}
+    busy.add(id);renderAll();
+    try{
+      await db.collection("checks").doc(id).set({done:next,at:new Date().toISOString()});
+      hush();
+    }catch(err){
+      state[id]=prev;
+      const c=err&&err.code;
+      if(c==="invalid_argument"){canWrite=false;say("이 페이지에서 체크할 권한이 없어요. 페이지 주인에게 편집(Contributor 이상) 권한을 요청해 주세요. 지금은 보기만 할 수 있어요.",true)}
+      else if(c==="quota_exceeded")say("저장 공간이 가득 차서 체크를 저장하지 못했어요.",true);
+      else say("체크를 저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",true);
+    }finally{busy.delete(id);renderAll()}
+  });
+  document.getElementById("cl").addEventListener("click",e=>{const b=e.target.closest(".loc");if(!b)return;pulse(b.dataset.loc.split(","))});
+  document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderChecklist()}));
+  function pulse(ids){
+    location.hash="#architecture";
+    setTimeout(()=>{const els=ids.map(i=>document.getElementById(i.trim())).filter(Boolean);
+      els.forEach(el=>{el.classList.remove("pulse");void el.getBBox();el.classList.add("pulse")});
+      if(els[0])els[0].scrollIntoView({behavior:"smooth",block:"center"});
+      setTimeout(()=>els.forEach(el=>el.classList.remove("pulse")),3200)},80);
+  }
+  showDone.addEventListener("change",renderDiagram);onlyDone.addEventListener("change",renderDiagram);
+
+  function goLocal(note){
+    mode="local";loadLocal();setStamp("이 브라우저에만 저장");
+    say(note,false);renderAll();
+  }
+  renderAll();
+  (async()=>{
+    try{db=await claude.use("db")}catch(e){db=null}
+    if(!db){goLocal("팀 공유 저장은 claude.ai에 로그인한 상태로 열었을 때 동작해요. 지금 체크한 내용은 이 브라우저에만 저장돼요.");return}
+    timer=setTimeout(()=>{if(mode==="loading"){setStamp("연결 대기 중");say("체크 상태를 아직 불러오지 못했어요. 연결되면 자동으로 보여요.",true)}},10000);
+    db.collection("checks").onSnapshot(snap=>{
+      Object.keys(state).forEach(k=>{if(!busy.has(k))delete state[k]});
+      snap.docs.forEach(d=>{if(busy.has(d.id))return;const v=d.data();state[d.id]=!!(v&&v.done)});
+      if(!snap.metadata.fromCache){clearTimeout(timer);if(mode==="loading")hush()}
+      mode="shared";setStamp(snap.metadata.fromCache?"저장된 상태 표시 중 · 동기화 중":(window.__SMOKE_STATIC?"이 브라우저에 저장 · GitHub Pages 판":"팀 전체와 실시간 공유"));
+      renderAll();
+    },err=>{
+      clearTimeout(timer);
+      if(mode!=="shared")goLocal("팀 공유 저장에 연결하지 못했어요. 지금 체크한 내용은 이 브라우저에만 저장돼요.");
+      else{setStamp("연결 끊김");say("실시간 연결이 끊겼어요. 페이지를 다시 열면 최신 상태를 불러와요.",true);canWrite=false;renderAll()}
+    });
+  })();
+  return {renderDiagram,done:id=>!!state[id]};
+})();
+
+
+/* ============ 요구사항 명세서 ============ */
+(function(){
+  const P=["srv","aws","cicd"];
+  const SRS=[
+   {id:"SRS-REQ-01",cat:"서버·접근 통제",main:["srv"],co:["aws"],flows:["D"],
+    items:[["온프레미스 서버 3대를 관리·서비스·데이터로 역할 분리하고 서버 방화벽으로 필요한 포트만 허용 (3인 체제: 네트워크 장비 대신 서버 단 통제)",["srv"],[]],["SSH root 차단·허용 계정 제한, AWS는 보안 그룹·IAM 최소 권한",["srv"],["aws"]]],
+    verify:["허용표에 없는 포트 접속 차단, DB·첨부는 web에서만 접근 확인","root 원격 접속 차단과 접속 기록의 중앙 로그 수집 확인"],
+    tasks:["u01","t13","t69","t68","t28"]},
+   {id:"SRS-REQ-02",cat:"인프라·보안",main:["aws"],co:["cicd","srv"],flows:["A","B"],
+    items:[["2개 가용 영역에 EKS 워커 분산, ALB HTTPS 및 블루그린 전환·복귀 구성",["aws"],["cicd"]],["게시글은 사설 RDS로, 첨부파일은 비공개 S3로 이관",["aws"],["srv"]]],
+    verify:["전환 전후 응답 버전, 워커 장애 시 서비스 회복·ASG 교체 시간 확인","이관 전후 글 건수·파일 해시 대조, 외부 직접 접근 차단 확인"],
+    tasks:["t28","t29","t30","t31","t32","t33","t34","t35","t36","t37","t40","t41","t42","t43","t44","t67","t68","t24","t25","t26","t27"]},
+   {id:"SRS-REQ-03",cat:"자동화",main:["cicd"],co:["aws"],flows:["C"],
+    items:[["Git 변경 시 Jenkins 테스트·Docker 빌드·ECR 등록 자동화",["cicd"],[]],["Ansible로 EKS 후보 배포, 기능 검증 후 전환·전환 후 오류 시 자동 롤백",["cicd"],["aws"]]],
+    verify:["커밋·빌드 로그·배포 이미지 버전 대조","배포 중 공지 조회 실패 건수, 롤백 후 이전 버전 응답 확인"],
+    tasks:["t45","t46","t47","t48","t49","t50","t51","t52","t53","t39","t55","t23"]},
+   {id:"SRS-REQ-04",cat:"장애 대응·복구 검증",main:["srv","aws"],co:["cicd"],flows:["F","B"],
+    items:[["온프레미스 data 서버 장애를 감지해 알리고, 백업으로 AWS(RDS·S3)에 복구",["srv","aws"],[]],["복구 데이터 대조와 복구 시간 측정, 복구 후 무중단 배포·자동 롤백 검증",["srv","aws"],["cicd"]]],
+    verify:["장애 메일 도착 시각, 복구 후 게시글·첨부·문의 건수와 해시 일치","복구 시간(RTO)·데이터 손실 범위, 부하 중 전환 실패 0건·자동 롤백 성공"],
+    tasks:["u02","u03","u04","u05","t27","t65"]},
+   {id:"SRS-REQ-05",cat:"서버·운영",main:["srv"],co:["aws","cicd"],flows:["E"],
+    items:[["Linux 서버의 계정·SSH·로그·백업 체계 정비 및 원본 데이터 목록화",["srv"],[]],["메일 서버(Postfix·Roundcube)를 백업·장애·배포 알림 수신처로 구성",["srv"],["aws","cicd"]],["Ansible로 서버 OS 설정을 표준화하고, 중앙 로그(Syslog)와 리소스 모니터링(Prometheus·Grafana)을 연동해 장애·트래픽 증가에 대응 (멘토 의견 반영)",["srv"],[]]],
+    verify:["원본 백업과 게시글 건수·파일 해시 목록, 이관 후 대조 결과","백업·장애(Grafana)·CloudWatch·Jenkins 슬랙 알림 수신 확인","플레이북 1회 실행으로 3대 설정 일치, 부하 시 Grafana 그래프·[장애] 메일·중앙 로그로 원인 확인"],
+    tasks:["t14","t15","t16","t17","t18","t19","t20","t21","t22","t66","t38","t54","t70","t71","t73","u06"]}];
+  const NFR=[["NFR-01","가용성","워커 1대가 멈춰도 공지 조회가 유지되고, ASG가 대체 워커를 투입하는 시간을 측정해 제시",["aws"]],
+   ["NFR-02","무중단 배포","배포 중 공지 조회 실패 0건을 목표로 하고, 전환 후 검사 실패 시 이전 버전으로 자동 복귀",["cicd"]],
+   ["NFR-03","데이터 무결성","이관 전후 게시글 건수·대표 글 본문·파일 해시가 100% 일치해야 서비스 주소 전환",["srv","aws"]],
+   ["NFR-04","보안","최소 권한 원칙: 서버 방화벽·보안 그룹·IAM은 필요한 포트만 허용, 관리 접속은 Bastion과 SSH 키 인증만",["aws","srv"]],
+   ["NFR-05","성능","첨부파일 다운로드가 몰려도 게시판 응답이 유지되도록 S3·CloudFront로 분리하고 캐시되지 않는 경로를 따로 측정",["aws"]],
+   ["NFR-06","운영성","백업·장애·배포 알림이 한 슬랙 채널로 모이고, 운영팀이 재현할 수 있는 대응 절차를 인계",["srv"]],
+   ["NFR-08","관측성","CPU·메모리·디스크·서비스 상태 이상을 1분 안에 감지해 슬랙으로 알리고, 서버 로그를 시간 동기화된 상태로 한곳에 30일 보관",["srv"]],
+   ["NFR-07","비용","예상 비용과 실습 기간 실제 비용을 비교하고, 블루그린 중복 기간의 워커 용량까지 산정",["aws","cicd"]]];
+  const CONS=[["CON-01","실습 환경","온프레미스는 VMware 가상 서버 3대로 구성. 네트워크 장비(GNS3·ASA·VPN)는 3인 체제로 범위에서 제외"],
+   ["CON-02","외부 연결","온프레미스는 NAT로 밖으로 나가는 연결만 가능. AWS → 사내로 들어오는 연결 대신 운영 알림은 슬랙(SNS → Amazon Q · 웹훅)으로 대체"],
+   ["CON-03","고객 조건","기존 공지·첨부파일 보존, 배포 중에도 조회 가능, 소규모 운영팀이 감당할 비용·절차"],
+   ["CON-04","AWS 사용","학습용 계정 비용 한도 안에서 운영. 모의해킹은 AWS 허용 서비스 범위 안에서만 하고 DDoS·부하 공격은 제외"],
+   ["CON-05","일정·인원","3인 팀, 최종 발표 일정 안에서 구축·복구·검증·시연 완료"],
+   ["CON-06","제출 양식","KDT 공인 PPT 양식 (성명·문제번호·머리말·쪽번호 기재)"]];
+  const chip=(k,co,label)=>{const o=OWN[k];return `<span class="ochip${co?" co":""}" style="--c:${o.c}"><i></i>${o.n}${label?` · ${label}`:""}</span>`};
+  const num=["①","②","③","④"];
+  // 매트릭스
+  document.getElementById("srsMat").innerHTML=`<tr><th>요구사항</th>${P.map(k=>`<th class="p" style="--c:${OWN[k].c}">${OWN[k].n}<br><span style="font-weight:500;color:#9a958b">${OWN[k].r}</span></th>`).join("")}</tr>`+
+    SRS.map(r=>`<tr><td><b>${r.id}</b>${r.cat}</td>${P.map(k=>`<td>${r.main.includes(k)?`<span class="m" style="--c:${OWN[k].c}">●</span>`:r.co.includes(k)?`<span class="s" style="--c:${OWN[k].c}">○</span>`:""}</td>`).join("")}</tr>`).join("");
+  function prog(r){const n=r.tasks.length,d=r.tasks.filter(id=>CHECK.done(id)).length;return [d,n]}
+  function render(){
+    document.getElementById("srsList").innerHTML=SRS.map(r=>{const [d,n]=prog(r);
+      return `<div class="card req"><div class="rh"><span class="rid">${r.id}</span><span class="rcat">${r.cat}</span><span class="rown">${r.main.map(k=>chip(k,false,"주 담당")).join("")}${r.co.map(k=>chip(k,true)).join("")}</span>
+        <span class="rprog"><span>관련 작업 ${d} / ${n}</span><span class="pgb"><div style="width:${n?d/n*100:0}%"></div></span></span></div>
+        <div class="rb"><div class="rcol"><h4>요구사항 상세 내용</h4>${r.items.map((it,i)=>`<div class="it"><span class="k">${num[i]}</span><span class="d">${it[0]}</span><span class="w">${it[1].map(k=>chip(k)).join("")}${it[2].map(k=>chip(k,true)).join("")}</span></div>`).join("")}</div>
+        <div class="rcol"><h4>검증 기준 (비고)</h4>${r.verify.map((v,i)=>`<div class="it"><span class="k">${num[i]}</span><span class="vt">${v}</span></div>`).join("")}</div></div>
+        <div class="rf">구성도에서 보기 ${r.flows.map(f=>`<a href="#architecture" data-goflow="${f}" style="--c:${FLOW[f].c}">${FLOW[f].n}. ${FLOW[f].t}</a>`).join("")}${r.gns?`<a href="#architecture" data-gognss="1" style="--c:#1e3a8a">GNS3 연결</a>`:""}<a href="#progress" style="--c:#7a766e">체크리스트 →</a></div></div>`}).join("");
+  }
+  document.getElementById("nfr").innerHTML=`<tr><th>ID</th><th>항목</th><th>기준</th><th>담당</th></tr>`+NFR.map(([i,n,d,o])=>`<tr><td>${i}</td><td class="n">${n}</td><td>${d}</td><td>${o.map(k=>chip(k)).join("")}</td></tr>`).join("");
+  document.getElementById("cons").innerHTML=`<tr><th>ID</th><th>항목</th><th>내용</th></tr>`+CONS.map(([i,n,d])=>`<tr><td>${i}</td><td class="n">${n}</td><td>${d}</td></tr>`).join("");
+  render();document.addEventListener("checks",render);
+  document.getElementById("srsList").addEventListener("click",ev=>{const a=ev.target.closest("[data-goflow],[data-gognss]");if(!a)return;
+    const f=a.dataset.goflow;setTimeout(()=>{const b=f?document.querySelector(`#flows button[data-v="${f}"]`):document.querySelector("#gnsbtn button");if(b&&b.getAttribute("aria-pressed")!=="true")b.click();document.getElementById("arch").scrollIntoView({behavior:"smooth",block:"start"})},80)});
+  // 표 복사 (구글 문서용)
+  document.getElementById("srsCopy").addEventListener("click",async()=>{
+    const names=ks=>ks.map(k=>OWN[k].n).join(", ");
+    const rows=SRS.map(r=>`<tr><td>${r.id}</td><td>${r.cat}</td><td>${r.items.map((it,i)=>`${num[i]} ${it[0]}`).join("<br>")}</td><td>${r.verify.map((v,i)=>`${num[i]} ${v}`).join("<br>")}</td><td>주: ${names(r.main)}${r.co.length?`<br>협업: ${names(r.co)}`:""}</td></tr>`).join("");
+    const html=`<table border="1"><tr><th>요구사항 ID</th><th>구분</th><th>요구사항 상세 내용</th><th>비고 (검증 기준)</th><th>담당</th></tr>${rows}</table>`;
+    const txt=SRS.map(r=>[r.id,r.cat,r.items.map((it,i)=>num[i]+" "+it[0]).join(" "),r.verify.map((v,i)=>num[i]+" "+v).join(" "),"주: "+names(r.main)+(r.co.length?" / 협업: "+names(r.co):"")].join("\t")).join("\n");
+    const msg=document.getElementById("srsMsg");
+    try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([txt],{type:"text/plain"})})]);msg.textContent="복사했어요. 구글 문서에 붙여넣으면 표로 들어가요."}
+    catch(e){try{await navigator.clipboard.writeText(txt);msg.textContent="글자만 복사했어요 (이 화면에서는 표 복사가 막혀 있어요)."}catch(_){msg.textContent="이 화면에서는 복사가 막혀 있어요. 표를 직접 드래그해서 복사해 주세요."}}
+  });
+})();
+
+/* ============ 5. AWS 비용 · 켜고 끄기 기록 ============ */
+(function(){
+  /* on: 켜짐 시간당, off: 중지 상태 시간당(null이면 중지 불가 = 삭제만 가능) */
+  const RES=[
+    {id:"eks",n:"EKS 클러스터",s:"컨트롤 플레인",o:"aws",on:.10,off:null,note:"중지 기능 없음. 켜 두는 내내 과금돼요. 끝나면 eksctl delete cluster"},
+    {id:"node",n:"EKS 워커 노드",s:"t3.small × 2",o:"aws",on:.056,off:0,note:"인스턴스를 직접 중지하면 ASG가 다시 띄워요. 노드 그룹 크기를 0으로 줄여서 끄세요",offLabel:"0대로"},
+    {id:"nat",n:"NAT Gateway",s:"탄력적 IP 포함",o:"aws",on:.05,off:null,note:"중지 기능 없음. 2주 비용에서 가장 큰 항목이에요"},
+    {id:"alb",n:"ALB",s:"퍼블릭 IP 2개 포함",o:"aws",on:.0325,off:null,note:"중지 기능 없음. 대상 그룹은 따로 지워야 해요"},
+    {id:"rds",n:"RDS MariaDB",s:"db.t3.micro · 20GB",o:"aws",on:.029,off:.0035,note:"중지해도 디스크 요금은 나가요. 중지 7일 뒤 자동으로 다시 켜져요",rds:true},
+    {id:"redis",n:"ElastiCache Redis",s:"cache.t3·t4g.micro 1개",o:"aws",on:.02,off:null,note:"중지 기능 없음. 공지 목록 캐시라 시연 직전에 만들어도 돼요"},
+    {id:"jenkins",n:"Jenkins EC2",s:"t3.small · 퍼블릭 IP",o:"cicd",on:.032,off:.0015,note:"중지하면 디스크 요금만 남아요. 탄력적 IP를 붙였다면 그 요금도 계속 나가요"},
+    {id:"ansible",n:"Ansible EC2",s:"t3.micro",o:"cicd",on:.019,off:.0015,note:"Jenkins와 같이 켜고 끄면 편해요"},
+    {id:"bastion",n:"Bastion EC2",s:"t3.micro · 퍼블릭 IP",o:"aws",on:.019,off:.0015,note:"이관할 때만 켜 두면 돼요"},
+    {id:"eip",n:"남는 탄력적 IP",s:"연결 안 된 IP 1개",o:"aws",on:.005,off:null,note:"안 쓰면 바로 릴리스하세요"}
+  ];
+  /* 사용량만큼 나가는 것: m=월 단가(기간 비례), f=기간과 상관없이 고정 */
+  const USE=[
+    {id:"r53",n:"Route 53 호스팅 영역",u:"개",d:2,p:.5,f:true,note:"퍼블릭·프라이빗 영역마다 월 $0.50. 일할 계산 없이 만든 달에 바로 청구, 12시간 안에 지우면 무료"},
+    {id:"dom",n:"도메인 등록",u:"개",d:0,p:3,f:true,note:"연 1회 결제(.click 등 약 $3). 이미 산 도메인을 쓰면 0"},
+    {id:"ecr",n:"ECR 이미지 저장",u:"GB",d:2,p:.10,note:"빌드할 때마다 쌓여요. 수명 주기 정책으로 최근 5개만 남기기"},
+    {id:"s3",n:"S3 첨부파일",u:"GB",d:1,p:.025,note:"서울 Standard 기준"},
+    {id:"efs",n:"EFS 공유 경로",u:"GB",d:1,p:.33,note:"쓴 용량만큼. 대략값"},
+    {id:"nat",n:"NAT 처리량",u:"GB",d:10,p:.045,m:"gb",note:"NAT를 지나간 GB당. 이미지 pull·패키지 설치가 대부분"},
+    {id:"out",n:"인터넷으로 나가는 전송",u:"GB",d:2,p:.126,m:"gb",note:"계정 전체 월 100GB까지는 무료라 시연 수준이면 0에 가까워요"},
+    {id:"cwa",n:"CloudWatch 알람",u:"개",d:3,p:.10,free:10,note:"표준 알람 개당 월 $0.10, 10개까지 무료"},
+    {id:"cwl",n:"CloudWatch 로그 수집",u:"GB",d:1,p:.5,m:"gb",free:5,note:"월 5GB까지 무료. 대략값"}
+  ];
+  const CLEAN=[["NAT Gateway 삭제","몇 분 걸려요. 끝나야 탄력적 IP를 풀 수 있어요"],["로드 밸런서 → 대상 그룹 삭제","로드 밸런서만 지우면 대상 그룹이 남아요"],["EKS 클러스터 삭제","eksctl delete cluster --name … --region ap-northeast-2"],["RDS 삭제","최종 스냅샷 생성 체크 해제, 자동 백업 확인"],["EC2 종료 · 추가 EBS 볼륨 삭제","Jenkins, Ansible, Bastion"],["탄력적 IP 릴리스","남아 있으면 계속 과금돼요"],["ECR 이미지 · S3 버킷 정리","시연이 끝난 뒤"],["IAM 액세스 키 삭제","aws configure에 쓴 키"],["안 쓰는 VPC 삭제","위 리소스가 모두 지워진 뒤"]];
+  const PEOPLE=[["srv","이준호"],["aws","이우빈"],["cicd","강찬영"]];
+  const LS="smoke-cost-v1";
+  let S={res:{},cfg:{end:"2026-12-09",fx:1340,start:"2026-11-25"},log:[],clean:{},use:{}};
+  let db=null,mode="loading";
+  const $=id=>document.getElementById(id);
+  const now=()=>Date.now();
+  const st=id=>S.res[id]||{st:"none",since:null,aOn:0,aOff:0};
+  const cfg=()=>Object.assign({end:"2026-12-09",fx:1340,start:"2026-11-25"},S.cfg);
+  const days=()=>Math.max(1,Math.round((new Date(cfg().end)-new Date(cfg().start))/864e5)+1);
+  const qty=u=>{const v=S.use&&S.use[u.id];return v==null?u.d:+v};
+  function useCost(u){const q=Math.max(0,qty(u)-(u.free||0));if(u.f)return q*u.p;if(u.m==="gb")return q*u.p;return q*u.p*days()/30}
+  const useTot=()=>USE.reduce((a,u)=>a+useCost(u),0);
+  const usd=x=>"$"+(x<10?x.toFixed(3):x.toFixed(2));
+  const krw=x=>Math.round(x*cfg().fx).toLocaleString()+"원";
+  const hrs=s=>{const h=s/3600;return h<1?Math.round(s/60)+"분":(h<48?h.toFixed(1)+"시간":(h/24).toFixed(1)+"일")};
+  const tfmt=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+  function secs(r){const x=st(r.id),e=x.since?(now()-x.since)/1000:0;return {on:x.aOn+(x.st==="on"?e:0),off:x.aOff+(x.st==="off"?e:0)}}
+  function cost(r){const s=secs(r);return s.on/3600*r.on+s.off/3600*(r.off||0)}
+  function rateNow(r){const x=st(r.id).st;return x==="on"?r.on:x==="off"?(r.off||0):0}
+  function say(t,warn){const m=$("cMsg");m.textContent=t;m.className="cmsg on"+(warn?" warn":"")}
+  const hush=()=>$("cMsg").className="cmsg";
+
+
+  function renderList(){
+    $("cList").innerHTML=RES.map(r=>{const x=st(r.id),o=OWN[r.o];
+      const canOff=r.off!==null;
+      let note=r.note,warn=false;
+      if(r.rds&&x.st==="off"&&x.since){const left=7-(now()-x.since)/864e5;if(left<2){warn=true;note=left>0?`${Math.ceil(left*24)}시간 뒤 자동으로 다시 켜져요. 다시 중지하거나 삭제하세요`:"7일이 지나 자동으로 켜졌을 수 있어요. 콘솔에서 확인하세요"}}
+      const btn=(v,l,c)=>`<button type="button" class="${c}" data-r="${r.id}" data-s="${v}" aria-pressed="${x.st===v}">${l}</button>`;
+      return `<div class="rr" style="--c:${o.c}"><div class="nm"><b>${r.n}</b><small><span style="color:${o.c};font-weight:700">${o.n}</span> · ${r.s}</small></div>
+        <div class="rate">켜짐 ${usd(r.on)}/h<br>${canOff?`중지 ${usd(r.off)}/h`:"중지 불가"}</div>
+        <div class="note${warn?" warn":""}">${note}</div>
+        <div><span class="sw">${btn("on","켜짐","on")}${canOff?btn("off",r.offLabel||"중지","off"):""}${btn("none",x.st==="none"&&!x.aOn&&!x.aOff?"없음":"삭제","no")}</span>${x.since&&x.st!=="none"?`<span class="since">${tfmt(x.since)}부터</span>`:""}</div>
+        <div class="acc"><b data-acc="${r.id}">${usd(cost(r))}</b><small data-hrs="${r.id}">켜짐 ${hrs(secs(r).on)}</small></div></div>`}).join("");
+  }
+  function tick(){
+    let tot=0,hr=0,on=0;RES.forEach(r=>{const c=cost(r);tot+=c;hr+=rateNow(r);if(st(r.id).st==="on")on++;
+      const a=document.querySelector(`[data-acc="${r.id}"]`);if(a)a.textContent=usd(c);const h=document.querySelector(`[data-hrs="${r.id}"]`);if(h)h.textContent="켜짐 "+hrs(secs(r).on)});
+    $("kOn").textContent=on+"개";$("kOnSub").textContent=`전체 ${RES.length}개 중`;
+    $("kHr").textContent=usd(hr);$("kHrW").textContent=krw(hr)+" · 하루 "+krw(hr*24);
+    $("kAcc").textContent="$"+tot.toFixed(4);$("kAccW").textContent=krw(tot);
+    const end=new Date(cfg().end+"T23:59:59").getTime(),left=Math.max(0,(end-now())/36e5),fc=tot+hr*left+useTot();
+    $("kFc").textContent=usd(fc);$("kFcW").textContent=`${krw(fc)} · 남은 ${Math.ceil(left/24)}일 · 사용량 ${usd(useTot())} 포함`;
+  }
+  function renderLog(){const L=(S.log||[]).slice().sort((a,b)=>b.t-a.t).slice(0,12);
+    $("cLog").innerHTML=L.length?L.map(l=>{const r=RES.find(x=>x.id===l.r);const o=OWN[r?r.o:"aws"];const lab={on:"켰어요",off:"중지했어요",none:"삭제했어요"}[l.s]||l.s;
+      return `<div style="--c:${o.c}"><time>${tfmt(l.t)}</time><span><em>${r?r.n:l.r}</em> ${lab}</span></div>`}).join(""):`<div><span>아직 기록이 없어요. 리소스를 만들 때 "켜짐"을 눌러 주세요.</span></div>`}
+  function renderClean(){$("cCln").innerHTML=CLEAN.map((c,i)=>`<label><input type="checkbox" data-c="${i}" ${S.clean[i]?"checked":""}><span>${i+1}. ${c[0]}<small>${c[1]}</small></span></label>`).join("");
+    const k=CLEAN.filter((_,i)=>S.clean[i]).length;$("clnCnt").textContent=k===CLEAN.length?"전부 정리 완료 · 하루 뒤 결제 대시보드 확인":`${CLEAN.length}단계 중 ${k}단계`}
+  function renderUse(){$("uList").innerHTML=USE.map(u=>`<div class="ur"><div class="nm"><b>${u.n}</b><small>${u.note}</small></div>
+      <div class="rate">${u.f?"$"+u.p.toFixed(2)+" / "+u.u:u.m==="gb"?"$"+u.p.toFixed(3)+" / GB":"$"+u.p.toFixed(3)+" / "+u.u+"·월"}${u.free?`<br>${u.free}${u.u} 무료`:""}</div>
+      <label class="q"><input type="number" min="0" step="${u.u==="GB"?0.5:1}" data-u="${u.id}" value="${qty(u)}" aria-label="${u.n} ${u.u}"> ${u.u}${u.m==="gb"?" (기간 전체)":u.f?"":" 보관"}</label>
+      <div class="acc"><b>${usd(useCost(u))}</b><small>${krw(useCost(u))}</small></div></div>`).join("");
+    $("uTot").textContent=`${days()}일 기준 합계 ${usd(useTot())} · ${krw(useTot())}`}
+  $("uList").addEventListener("change",e=>{const i=e.target.dataset.u;if(!i)return;S.use=Object.assign({},S.use,{[i]:Math.max(0,+e.target.value||0)});renderUse();tick();put("cost","_usage",S.use)});
+  function renderCfg(){$("cStart").value=cfg().start;$("cEnd").value=cfg().end;$("cFx").value=cfg().fx}
+  const renderAll=()=>{renderList();renderUse();renderLog();renderClean();renderCfg();tick()};
+
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+  async function put(col,id,val){if(mode!=="shared"){saveLocal();return}try{await db.collection(col).doc(id).set(val);hush()}catch(err){const c=err&&err.code;say(c==="invalid_argument"?"이 페이지에 기록할 권한이 없어요. 페이지 주인에게 편집 권한을 요청해 주세요.":"저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",true)}}
+
+  $("cList").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;
+    const id=b.dataset.r,to=b.dataset.s,x=Object.assign({},st(id));if(x.st===to)return;
+    const e2=x.since?(now()-x.since)/1000:0;if(x.st==="on")x.aOn+=e2;else if(x.st==="off")x.aOff+=e2;
+    x.st=to;x.since=to==="none"?null:now();delete x.by;S.res[id]=x;
+    const lg={t:now(),r:id,s:to};S.log=(S.log||[]).concat(lg);renderAll();
+    put("cost",id,x);put("costlog",lg.t+"_"+id,lg)});
+  $("cCln").addEventListener("change",e=>{const i=e.target.dataset.c;if(i==null)return;S.clean[i]=e.target.checked;renderClean();put("costclean","c"+i,{done:e.target.checked,at:now()})});
+  $("cStart").addEventListener("change",()=>{S.cfg=Object.assign(cfg(),{start:$("cStart").value||"2026-11-25"});renderUse();tick();put("cost","_cfg",S.cfg)});
+  $("cEnd").addEventListener("change",()=>{S.cfg=Object.assign(cfg(),{end:$("cEnd").value||"2026-12-09"});renderUse();tick();put("cost","_cfg",S.cfg)});
+  $("cFx").addEventListener("change",()=>{S.cfg=Object.assign(cfg(),{fx:Math.max(1,+$("cFx").value||1340)});renderAll();put("cost","_cfg",S.cfg)});
+
+  try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+  let armT=null;
+  $("cReset").addEventListener("click",async()=>{const b=$("cReset");
+    if(!b.dataset.arm){b.dataset.arm="1";b.textContent="정말 초기화할까요? 한 번 더 누르기";b.classList.add("dark");armT=setTimeout(()=>{delete b.dataset.arm;b.textContent="기록 초기화";b.classList.remove("dark")},5000);return}
+    clearTimeout(armT);delete b.dataset.arm;b.textContent="초기화 중…";b.disabled=true;
+    const ids=Object.keys(S.res),logs=(S.log||[]).map(l=>l.t+"_"+l.r),cl=Object.keys(S.clean||{});
+    S.res={};S.log=[];S.clean={};renderAll();
+    if(mode==="shared"){try{for(const i of ids)await db.collection("cost").doc(i).delete();for(const i of logs)await db.collection("costlog").doc(i).delete();for(const i of cl)await db.collection("costclean").doc("c"+i).delete();say("켜고 끈 기록, 누적 금액, 삭제 체크를 모두 비웠어요. 기간·환율·사용량 수량은 그대로예요.")}catch(err){say("일부를 지우지 못했어요. 편집 권한이 있는지 확인하고 다시 눌러 주세요.",true)}}
+    else{saveLocal();say("켜고 끈 기록, 누적 금액, 삭제 체크를 모두 비웠어요. 기간·환율·사용량 수량은 그대로예요.")}
+    b.disabled=false;b.textContent="기록 초기화";b.classList.remove("dark")});
+  renderAll();setInterval(()=>{if(!document.getElementById("v-cost").hidden)tick()},1000);
+  setInterval(()=>{if(!document.getElementById("v-cost").hidden)renderList()},60000);
+  (async()=>{
+    try{db=await claude.use("db")}catch(e){db=null}
+    if(!db){mode="local";$("cStamp").textContent="이 브라우저에만 저장";say("팀 공유 저장은 claude.ai에 로그인한 상태로 열었을 때 동작해요. 지금 기록은 이 브라우저에만 남아요.");return}
+    $("cStamp").textContent="연결 중";
+    const live={res:false,log:false,clean:false};
+    const mark=(k,snap)=>{live[k]=true;mode="shared";$("cStamp").textContent=snap.metadata.fromCache?"저장된 상태 · 동기화 중":(window.__SMOKE_STATIC?"이 브라우저에 저장 · GitHub Pages 판":"팀 전체와 실시간 공유")};
+    db.collection("cost").onSnapshot(snap=>{const r={};let c=null;let u=null;snap.docs.forEach(d=>{if(d.id==="_cfg")c=d.data();else if(d.id==="_usage")u=d.data();else r[d.id]=d.data()});S.res=r;if(c)S.cfg=c;if(u)S.use=u;mark("res",snap);renderAll()},()=>{$("cStamp").textContent="연결 끊김"});
+    db.collection("costlog").onSnapshot(snap=>{S.log=snap.docs.map(d=>d.data());mark("log",snap);renderLog()},()=>{});
+    db.collection("costclean").onSnapshot(snap=>{const c={};snap.docs.forEach(d=>{c[d.id.slice(1)]=!!(d.data()||{}).done});S.clean=c;mark("clean",snap);renderClean()},()=>{});
+  })();
+})();
+
+/* ============ 6. 블루그린 배포 시각화 ============ */
+(function(){
+  const $=id=>document.getElementById(id);const NS="http://www.w3.org/2000/svg";
+  const STEPS=["① 빌드·푸시","② Green 배포","③ 검증","④ ALB 전환","⑤ 관찰","⑥ 결과"];
+  const PIPE=["GitHub","Jenkins","Maven","Docker","ECR","Ansible","EKS Green","ALB 전환"];
+  let tm=[],spd=1,dotT=null,toGreen=false,errRate=0;
+  function steps(cur,bad,done){$("bgSteps").innerHTML=STEPS.map((s,i)=>`<div class="${i<cur||(done&&i===cur)?"ok":""}${i===cur&&!done?(bad?" bad":" cur"):""}">${s}</div>`).join("")}
+  function pipe(n,bad){const w=1040/PIPE.length;$("bgPipe").innerHTML=PIPE.map((p,i)=>{const x=120+i*w,on=i<n,cur=i===n-1;
+    return `<rect x="${x}" y="36" width="${w-14}" height="30" rx="15" fill="${on?(bad&&cur?"#fbe9e7":"#efe8f6"):"#fff"}" stroke="${on?(bad&&cur?"#b4231b":"#7b4a9e"):"#e3e0d9"}"/><text x="${x+(w-14)/2}" y="56" font-size="13" font-weight="600" text-anchor="middle" fill="${on?(bad&&cur?"#b4231b":"#5b3378"):"#9a958b"}">${p}</text>`}).join("")}
+  function pods(g,n,state){const el=$(g==="b"?"bgBPods":"bgGPods"),y=g==="b"?128:310;let h="";for(let i=0;i<2;i++){const x=1010+i*66,ready=i<n;const c=state==="bad"?"#b4231b":(g==="b"?"#2f6fd6":"#1f8a4c");
+    h+=`<rect x="${x}" y="${y}" width="54" height="48" rx="10" fill="${ready?c:"#fff"}" stroke="${c}" stroke-dasharray="${ready?"":"4 3"}" opacity="${ready?1:.6}"/><text x="${x+27}" y="${y+30}" font-size="12.5" font-weight="700" text-anchor="middle" fill="${ready?"#fff":c}">Pod</text>`}el.innerHTML=h}
+  function route(g){toGreen=g;const b=$("bgPB"),gr=$("bgPG");b.setAttribute("stroke-width",g?1.5:6);b.setAttribute("stroke-dasharray",g?"6 6":"");gr.setAttribute("stroke-width",g?6:1.5);gr.setAttribute("stroke-dasharray",g?"":"6 6");$("bgPct").textContent=g?"Blue 0% · Green 100%":"Blue 100% · Green 0%"}
+  function err(p){errRate=p;$("bgErr").textContent=`5xx 오류율 ${p}%`;$("bgErr").setAttribute("fill",p>5?"#b4231b":"#7a766e");$("bgErr").setAttribute("font-weight",p>5?"700":"400")}
+  function dots(){const g=$("bgDots");if(!g.isConnected)return;const p=$(toGreen?"bgPG":"bgPB"),len=p.getTotalLength();const c=document.createElementNS(NS,"circle");c.setAttribute("r","7");const bad=toGreen&&errRate>5&&Math.random()<.6;c.setAttribute("fill",bad?"#b4231b":(toGreen?"#1f8a4c":"#2f6fd6"));c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2");g.appendChild(c);
+    const t0=performance.now(),dur=1400/spd;(function f(t){const k=Math.min(1,(t-t0)/dur),pt=p.getPointAtLength(k*len);c.setAttribute("cx",pt.x);c.setAttribute("cy",pt.y);if(k<1)requestAnimationFrame(f);else c.remove()})(t0)}
+  function log(cls,t){const d=new Date();$("bgLog").innerHTML+=`<div><span class="t">${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}</span>  <span class="${cls}">${t}</span></div>`}
+  function reset(){tm.forEach(clearTimeout);tm=[];steps(-1);pipe(0);route(false);err(0);pods("b",2);pods("g",0);$("bgGreen").setAttribute("opacity",".45");$("bgBlue").setAttribute("opacity","1");$("bgBT").textContent="운영 중 · Pod 2/2";$("bgGT").textContent="비어 있음";$("bgLog").innerHTML=`<div><span class="t">위 버튼으로 시나리오를 골라 재생하세요.</span></div>`}
+  function play(sc){reset();$("bgLog").innerHTML="";let T=0;const at=(d,f)=>{T+=d;tm.push(setTimeout(f,T/spd))};
+    at(0,()=>{steps(0);log("y","[GitHub] main 브랜치 push 감지")});
+    at(900,()=>{pipe(2);log("","[Jenkins] Maven 테스트 통과 · notice.war 빌드")});
+    at(1000,()=>{pipe(5);log("","[Docker] notice:v2 이미지 빌드 → ECR 푸시")});
+    at(1000,()=>{steps(1);pipe(7);$("bgGreen").setAttribute("opacity","1");$("bgGT").textContent="배포 중 · Pod 0/2";log("","[Ansible] EKS Green Deployment 적용")});
+    at(900,()=>{pods("g",1);$("bgGT").textContent="배포 중 · Pod 1/2"});
+    at(800,()=>{pods("g",2);$("bgGT").textContent="대기 · Pod 2/2 Ready";log("g","[k8s] readinessProbe 통과")});
+    at(900,()=>{steps(2);log("","[검증] Green 주소로 글 작성 → 조회 테스트")});
+    if(sc==="pre"){
+      at(1300,()=>{steps(2,true);pipe(7,true);pods("g",2,"bad");$("bgGT").textContent="검증 실패 · 트래픽 받지 않음";log("r","[검증] 글 작성 500 오류 · DB 연결 실패");log("r","[Jenkins] 검증 실패 → ALB 전환 중단")});
+      at(1300,()=>{$("bgGreen").setAttribute("opacity",".45");log("g","[결과] 사용자는 계속 Blue v1 사용 · 영향 0초");log("y","[알림] [배포] 실패 → 슬랙 #smoke-alerts")});
+      return}
+    at(1300,()=>{log("g","[검증] 작성 201 · 조회 200 통과");steps(3);pipe(8)});
+    at(900,()=>{route(true);$("bgBlue").setAttribute("opacity",".55");$("bgBT").textContent="대기 · 롤백용으로 유지";$("bgGT").textContent="운영 중 · Pod 2/2";log("y","[ALB] 리스너 기본 동작 → Green 대상 그룹")});
+    at(900,()=>{steps(4);log("","[관찰] CloudWatch로 5xx 오류율 감시 (5분)")});
+    if(sc==="ok"){
+      at(1600,()=>{log("g","[관찰] 5xx 0건 · 응답 시간 정상")});
+      at(1000,()=>{steps(5,false,true);log("g","[결과] 무중단 배포 완료 · Blue는 다음 배포 때 재사용");log("y","[알림] [배포] 성공 → 슬랙 #smoke-alerts")});
+      return}
+    at(1100,()=>{err(3)});at(700,()=>{err(12);pods("g",2,"bad");$("bgGT").textContent="오류 증가";log("r","[CloudWatch] 5xx 오류율 12% · 알람 발생")});
+    at(1200,()=>{steps(5,true);log("r","[Jenkins] 자동 롤백 실행");route(false);err(0);$("bgBlue").setAttribute("opacity","1");$("bgBT").textContent="운영 중 · 복귀 완료";$("bgGreen").setAttribute("opacity",".45");$("bgGT").textContent="격리 · 원인 분석 대기";log("y","[ALB] 리스너 → Blue 대상 그룹으로 복귀")});
+    at(1100,()=>{log("g","[결과] 오류 노출 약 30초 · 재배포 없이 이전 버전 복구");log("y","[알림] [장애]·[배포] 롤백 → 슬랙 #smoke-alerts")});
+  }
+  document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>play(b.dataset.sc));
+  $("bgReset").onclick=reset;
+  $("bgSpd").oninput=()=>{spd=+$("bgSpd").value;$("bgSpdO").textContent=spd+"배"};
+  reset();
+  setInterval(()=>{if(!document.getElementById("v-bg").hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)dots()},500);
+})();
+
+/* ============ 페이지 전환 ============ */
+function route(){
+  const h=location.hash.slice(1),v=["architecture","progress","srs","cost","bg","script"].includes(h)?h:"scenario";
+  ["scenario","architecture","progress","srs","cost","bg","script"].forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
+  document.body.dataset.v=v;
+  if(v==="architecture")requestAnimationFrame(()=>CHECK.renderDiagram());
+  document.querySelectorAll(".nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+
+/* ============ 시나리오 (3인) ============ */
+(function(){
+  const C={srv:OWN.srv.c,aws:OWN.aws.c,cicd:OWN.cicd.c};
+  const ACTS=[
+   {t:"평소 운영",d:"온프레미스에서 홈페이지·공지 자료실·사내 메일이 돌아가고, 매일 밤 백업과 사본 보관, 모니터링이 자동으로 돌아요.",s:"홈페이지 · 백업 결과 메일 · Grafana 3대 정상",o:["srv"]},
+   {t:"서버 고장",d:"DB와 첨부파일이 있는 data 서버를 일부러 멈춰요. 홈페이지 조회가 실패해요.",s:"홈페이지 오류 화면",o:["srv"]},
+   {t:"장애 알림",d:"모니터링과 서비스 점검이 이상을 감지해 슬랙 #smoke-alerts 로 알림을 보내요.",s:"슬랙에 도착한 장애 알림(FIRING·RESOLVED)과 도착 시각",o:["srv"]},
+   {t:"백업으로 AWS 복구",d:"mgmt에 남아 있던 어젯밤 백업을 AWS에 한 번 올려 RDS·S3에 복원하고, 건수와 해시를 원본과 대조해요.",s:"게시글 14 · 첨부 1 · 문의 6, 본문·첨부 해시 일치",o:["srv","aws"]},
+   {t:"무중단 운영 검증",d:"Jenkins가 EKS에 블루그린으로 배포해요. 부하를 건 채 전환을 반복하고, 결함 버전을 넣어 자동 롤백까지 확인해요.",s:"전환 반복 중 실패 요청 0건 · 자동 롤백 성공 · [배포] 메일",o:["cicd","aws"]}];
+  document.getElementById("acts").innerHTML=ACTS.map((a,i)=>`<div class="act"><span class="an">${i+1}</span><div><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><div class="show">${esc(a.s)}</div></div><div class="awho">${a.o.map(o=>`<span style="--c:${C[o]}">${OWN[o].n}</span>`).join("")}</div></div>`).join("");
+  const V=[
+   ["V1","백업·복구 무결성","온프레미스 백업을 임시 DB에 복원해 v_migration_check와 첨부 해시를 원본과 비교","건수·본문 해시·첨부 해시 모두 일치","srv","ok","온프레미스 11/27 확인"],
+   ["V2","AWS 복구 데이터 대조","같은 백업을 RDS·S3에 복원한 뒤 같은 조회와 sha256sum -c 실행","게시글 14 · 첨부 1 · 문의 6, 해시 일치","srv aws","todo",""],
+   ["V3","복구 시간","data 서버 중지부터 AWS에서 공지 조회 성공까지 시각 기록","걸린 시간(RTO)과 잃은 범위(마지막 백업 이후)를 숫자로 제시","aws","todo",""],
+   ["V4","부하 중 무중단 배포","부하 도구로 계속 요청을 보내면서 블루그린 전환을 반복","전환 반복 중 실패 요청 0건 (횟수는 팀 합의)","cicd","todo",""],
+   ["V5","자동 롤백","검증에 실패하는 결함 버전을 배포","트래픽이 Blue로 자동 복귀, 걸린 시간 기록, [배포] 롤백 메일 수신","cicd","todo",""],
+   ["V6","가용성","부하 중 워커 노드 하나를 중지","요청 실패율과 대체 노드 투입 시간 기록","aws","todo",""],
+   ["V7","알림 도달","백업·장애·배포 이벤트를 일으켜 smoke@ 도착 시각 기록","이벤트별 메일 수신과 도착 시간","srv","part","백업·문의 알림 수신 완료"]];
+  document.querySelector("#vt tbody").innerHTML=V.map(v=>{const st={ok:"완료",part:"일부 완료",todo:"예정"}[v[5]];return `<tr><td>${v[0]}</td><td><b>${esc(v[1])}</b></td><td>${esc(v[2])}</td><td>${esc(v[3])}</td><td>${v[4].split(" ").map(o=>`<span class="vown" style="--c:${C[o]}">${OWN[o].n}</span>`).join("<br>")}</td><td><span class="vst ${v[5]}">${st}</span>${v[6]?`<br><small>${esc(v[6])}</small>`:""}</td></tr>`}).join("");
+  const H=[
+   ["srv","aws","백업 묶음과 기준값","DB 덤프 · 첨부 원본 · 첨부 해시 목록 · v_migration_check 결과. RDS·S3 복원 후 함께 대조해요."],
+   ["srv","cicd","팀 표준 앱","app/ 소스, /health·/version·검증 API 계약, DB 계정 권한 기준. 빌드와 배포 검증에 써요."],
+   ["aws","cicd","배포 대상","EKS · ALB 대상 그룹(Blue·Green) · ECR · SNS 토픽과 Jenkins 역할의 발행 권한."],
+   ["aws","srv","알림 수신 경로","SNS smoke-alerts → Amazon Q → 슬랙 #smoke-alerts 연결. ARN·웹훅은 개인 메시지로만 전달해요."],
+   ["cicd","srv","배포 결과·롤백 알림","Jenkins 가 [배포] 결과를 슬랙 웹훅으로 #smoke-alerts 에 보냄."]];
+  document.getElementById("hand3").innerHTML=H.map(h=>`<div><b><span style="color:${C[h[0]]}">${OWN[h[0]].n}</span><em>→</em><span style="color:${C[h[1]]}">${OWN[h[1]].n}</span></b><p><b style="font-size:14.5px">${esc(h[2])}</b> · ${esc(h[3])}</p></div>`).join("");
+})();
+</script>
+<script>
+/* ============ 발표 대본 ============ */
+{
+const TPL=[["intro", "1", "표지", ""], ["intro", "2", "목차", ""], ["intro", "3", "프로젝트 개요", ""], ["intro", "4", "전체 아키텍처 구성도", ""], ["intro", "5", "팀 구성 및 역할", ""], ["intro", "6", "수행 절차 및 방법", ""], ["srv", "7", "PART 01 표지 · Linux 서버", "이준호"], ["srv", "8", "Linux 서버 토폴로지", "이준호"], ["srv", "9-10", "[mgmt] Ansible 중앙 관리", "이준호"], ["srv", "11-12", "[3대] SSH 접속 보안", "이준호"], ["srv", "13-15", "[data] 저장소 분리 (LVM · NFS)", "이준호"], ["srv", "16-17", "[web] 회사 홈페이지 · 공지 자료실", "이준호"], ["srv", "18-19", "[web] 사내 메일 서버 (Postfix · Dovecot)", "이준호"], ["srv", "20-21", "[web] 사내 웹메일 (Roundcube)", "이준호"], ["srv", "22", "[mgmt] 중앙 로그 수집 (rsyslog)", "이준호"], ["srv", "23-25", "[mgmt] 서버 모니터링 (Prometheus · Grafana)", "이준호"], ["srv", "26-27", "[mgmt · data] 백업 자동화와 복구 검증", "이준호"], ["srv", "28", "[data] 이관 원본 검증", "이준호"], ["srv", "29-30", "[data] 장애 감지 시연 · 서버 다운", "이준호"], ["net", "31", "PART 02 표지 · 사내 개발망", "이우빈"], ["net", "32", "GNS3 사내 개발망 구성", "이우빈"], ["net", "33", "VLAN 분리 및 게이트웨이 설정", "이우빈"], ["net", "34", "방문자망의 개발망 접근 차단 검증", "이우빈"], ["net", "35", "개발망 주소 변환 및 GitHub 접속 확인", "이우빈"], ["net", "36", "GitHub 시험 브랜치 반영 확인", "이우빈"], ["aws", "37", "PART 03 표지 · AWS", "이우빈"], ["aws", "38", "AWS 클라우드 토폴로지", "이우빈"], ["aws", "39", "두 가용 영역의 VPC 및 EKS 구축", "이우빈"], ["aws", "40", "도메인 연결 및 HTTPS 접속 검증", "이우빈"], ["aws", "41", "사내 데이터 이관 및 RDS 정합성 검증", "이우빈"], ["aws", "42", "게시글 조회 및 첨부파일 무결성 검증", "이우빈"], ["aws", "43", "EFS 파일 공유 및 CloudFront 다운로드 검증", "이우빈"], ["aws", "44", "워커 교체 시험 및 Pod 편중 확인", "이우빈"], ["aws", "45", "가용 영역별 Pod 재분산 및 운영 점검", "이우빈"], ["aws", "46", "RDS 시점 복원 및 S3 파일 복구", "이우빈"], ["aws", "47", "CloudWatch 경보 및 비용 관리 구성", "이우빈"], ["cicd", "48", "PART 04 표지 · CI/CD", "강찬영"], ["cicd", "49", "CI/CD 도입 배경과 설계 목적", "강찬영"], ["cicd", "50", "전체 CI/CD 아키텍처", "강찬영"], ["cicd", "51", "구현 검증 — CI #50 커밋에서 운영 응답까지", "강찬영"], ["cicd", "52", "Blue/Green — 운영 중인 버전을 덮어쓰지 않는 배포", "강찬영"], ["cicd", "53", "Blue/Green 검증 결과 — HTTPS 443 실환경", "강찬영"], ["cicd", "54", "Descheduler와 배포 자동화 충돌 방지", "강찬영"], ["cicd", "55", "Redis Cache-Aside와 RDS Fallback 설계", "강찬영"], ["cicd", "56", "Redis 11/30 실제 검증", "강찬영"], ["team", "57", "PART 05 표지 · 통합 운영 및 성능 검증", ""], ["team", "58", "Slack 통합 운영 알림 — 세 파트 알림을 한 채널로", ""], ["team", "59", "Slack 통합 운영 알림 — 실제 수신 화면", ""], ["team", "60-61", "[mgmt] 장애·부하 알림 (Grafana → 슬랙)", "이준호"], ["team", "62-63", "[슬랙] 백업 결과 알림", "이준호"], ["team", "64-65", "[AWS 홈페이지] 문의 → 슬랙 알림", "이준호"], ["team", "66-67", "AWS 경보와 비용 리포트 → 슬랙", "이우빈"], ["team", "68", "부하 시험 도입 배경과 설계", "강찬영"], ["team", "69", "고부하 환경에서 문제 발견 — 1,000 VU", "강찬영"], ["team", "70", "지표 기반 병목 분석 ① — 자원은 여유, 연결 수가 한도 초과", "강찬영"], ["team", "71", "지표 기반 병목 분석 ② — 원인 가설", "강찬영"], ["team", "72", "연결 구조 개선 — AS-IS / TO-BE", "강찬영"], ["team", "73", "팀 협업 — 역할별 실제 수행 내용", "강찬영"], ["team", "74", "개선 배포 이후 추가 검증 ① — 재시험 전 조건 확인", "강찬영"], ["team", "75", "개선 배포 이후 추가 검증 ② — CPU Limit A/B 비교", "강찬영"], ["team", "76", "동일 조건 성능 개선 전후 비교 — 1,000 VU", "강찬영"], ["team", "77-78", "[상세 증빙] 부하 시험 원본 화면", "강찬영"], ["team", "79-80", "[상세 증빙] CloudWatch 운영 지표 (최종 시험 구간)", "강찬영"], ["team", "81", "최종 성능 검증과 한계", "강찬영"], ["team", "82", "회고 및 향후 개선 방향", "강찬영"], ["end", "83", "프로젝트를 마치며 (자체 평가)", ""], ["end", "84", "감사합니다", ""]];
+const PT={intro:{n:"도입",c:"#4a4a4a"},srv:{n:"PART 01 · Linux 서버",c:"#0f7a5a"},net:{n:"PART 02 · 사내 개발망",c:"#2b5fa8"},aws:{n:"PART 03 · AWS",c:"#c45a1c"},cicd:{n:"PART 04 · CI/CD",c:"#7b4a9e"},team:{n:"PART 05 · 통합 운영 및 성능 검증",c:"#b4231b"},end:{n:"마무리",c:"#4a4a4a"}};
+const g=id=>document.getElementById(id);
+const WHO=[["all","전체",""],["이준호","이준호","#0f7a5a"],["이우빈","이우빈","#c45a1c"],["강찬영","강찬영","#7b4a9e"],["","공동·미지정","#4a4a4a"]];
+let who="all";try{const w=localStorage.getItem("scWho");if(w!==null&&WHO.some(x=>x[0]===w))who=w}catch(e){}
+let col=null,S={},ready=false,cur=0,fs=22,tAcc=0,t0=0,tOn=false,delArm=null;
+try{fs=+localStorage.getItem("scFs")||22;cur=+localStorage.getItem("scCur")||0}catch(e){}
+const pend={},tmr={},busy={};
+const LA=()=>Object.keys(S).map(id=>Object.assign({id},S[id])).sort((a,b)=>(a.order||0)-(b.order||0));
+const wk=c=>{const w=(c.who||"").trim();return WHO.some(x=>x[0]===w&&w)?w:""};
+const L=()=>who==="all"?LA():LA().filter(c=>wk(c)===who);
+function tabs(){const a=LA();g("scTabs").innerHTML=WHO.map(([k,n,c])=>{const cnt=k==="all"?a.length:a.filter(x=>wk(x)===k).length;return `<button type="button" role="tab" data-w="${esc(k)}" aria-selected="${k===who}" style="${c?`--tc:${c}`:""}">${esc(n)}<i>${cnt}</i></button>`}).join("")}
+const st=(t,bad)=>{const e=g("scSt");e.textContent=t;e.style.color=bad?"#b4231b":""};
+const fmt=s=>{s=Math.round(s||0);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const pc=k=>PT[k]||PT.intro;
+function meta(){tabs();const l=L(),tot=l.reduce((a,c)=>a+(+c.sec||0),0),done=l.filter(c=>(c.text||"").trim()).length;g("scMeta").textContent=`${who==="all"?"전체":(who||"공동·미지정")} ${l.length}칸 · 대본 작성 ${done}칸 · 예상 ${fmt(tot)}`}
+function save(id,p,now){pend[id]=Object.assign(pend[id]||{},p);st("저장 중…");clearTimeout(tmr[id]);tmr[id]=setTimeout(()=>flush(id),now?0:700)}
+async function flush(id){if(busy[id]||!pend[id]||!col)return;const p=pend[id];delete pend[id];busy[id]=true;try{await col.doc(id).update(p);st("저장됨")}catch(e){st("저장하지 못했어요. 페이지 주인 계정인지 확인해 주세요.",true)}busy[id]=false;if(pend[id])flush(id)}
+function card(c){const p=pc(c.part),a=x=>esc(c[x]==null?"":c[x]),i=esc(c.id);
+ return `<article class="sc-card" style="--c:${p.c}" data-id="${i}">
+ <div class="sc-row"><label>쪽<input data-f="slide" value="${a("slide")}" placeholder="예: 8"></label><label>슬라이드 제목<input data-f="title" value="${a("title")}"></label><label>발표자<input data-f="who" value="${a("who")}"></label><label>시간(초)<input data-f="sec" type="number" min="0" step="5" inputmode="numeric" value="${a("sec")}"></label></div>
+ <label>대본<textarea data-f="text" rows="4" placeholder="이 슬라이드에서 말할 내용을 적어 주세요">${a("text")}</textarea></label>
+ <label>메모 · 키워드 · 다음 장으로 넘어가는 말<input data-f="memo" value="${a("memo")}"></label>
+ <div class="sc-act"><select data-f="part" aria-label="파트">${Object.keys(PT).map(k=>`<option value="${k}"${k===c.part?" selected":""}>${esc(PT[k].n)}</option>`).join("")}</select><span class="sp"></span><button type="button" class="sc-b sm" data-a="up">위로</button><button type="button" class="sc-b sm" data-a="down">아래로</button><button type="button" class="sc-b sm" data-a="add">아래에 칸 추가</button><button type="button" class="sc-b sm" data-a="go">여기부터 발표 보기</button><button type="button" class="sc-b sm warn" data-a="del">삭제</button></div></article>`}
+function render(){const l=L();meta();
+ if(!l.length&&LA().length){g("scPartNav").innerHTML="";g("scList").innerHTML=`<div class="sc-note">이 발표자의 칸이 아직 없어요. 위의 <b>맨 아래에 칸 추가</b>로 만들어 주세요.</div>`;return}
+ if(!l.length){g("scPartNav").innerHTML="";g("scList").innerHTML=`<div class="sc-note">아직 칸이 없어요. 지금 PPT(84장) 순서대로 제목·쪽·발표자만 채운 빈 칸 ${TPL.length}개를 만들 수 있어요. 대본은 비어 있어요.<br><br><button type="button" class="sc-b pri" id="scSeed">PPT 순서대로 기본 칸 만들기</button></div>`;g("scSeed").onclick=seed;return}
+ let h="",lp=null,nav=[];l.forEach(c=>{if(c.part!==lp){const p=pc(c.part);h+=`<div class="sc-part" id="sc-p-${esc(c.part||"intro")}" style="--c:${p.c}">${esc(p.n)}</div>`;nav.push(`<a href="#script" data-p="${esc(c.part||"intro")}" style="--c:${p.c}">${esc(p.n)}</a>`);lp=c.part}h+=card(c)});
+ if(jhNeed())h=`<div class="sc-note" style="margin-bottom:14px">최종 PPT 내용으로 만든 <b>이준호 대본</b>이 준비돼 있어요. 비어 있는 칸만 채우고, 이미 적은 칸은 건드리지 않아요. 쪽 번호도 최종 PPT 기준으로 맞춰요.<br><br><button type="button" class="sc-b pri" id="scJh">이준호 대본 채우기</button></div>`+h;
+ g("scList").innerHTML=h;g("scPartNav").innerHTML=nav.join("");const jb=g("scJh");if(jb)jb.onclick=jhFill}
+function patch(){document.querySelectorAll("#scList .sc-card").forEach(el=>{const d=S[el.dataset.id];if(!d)return;el.querySelectorAll("[data-f]").forEach(f=>{if(f===document.activeElement||(pend[el.dataset.id]&&f.dataset.f in pend[el.dataset.id]))return;const v=d[f.dataset.f]==null?"":String(d[f.dataset.f]);if(f.value!==v)f.value=v})});meta()}
+const sig=o=>Object.keys(o).sort().map(k=>k+":"+o[k].order+":"+o[k].part).join("|");
+g("scList").addEventListener("input",e=>{const f=e.target.closest("[data-f]"),el=e.target.closest(".sc-card");if(!f||!el||f.tagName==="SELECT")return;const id=el.dataset.id,k=f.dataset.f,v=k==="sec"?(f.value===""?null:+f.value):f.value;if(S[id])S[id][k]=v;meta();save(id,{[k]:v})});
+g("scList").addEventListener("change",e=>{const f=e.target.closest("select[data-f]"),el=e.target.closest(".sc-card");if(!f||!el)return;const id=el.dataset.id;if(S[id])S[id].part=f.value;save(id,{part:f.value},true);render()});
+async function add(after){if(!col)return;const fl=L(),al=LA(),a=after?al.find(c=>c.id===after):fl[fl.length-1]||al[al.length-1],ai=a?al.indexOf(a):-1,b=al[ai+1];const order=a?(b?(a.order+b.order)/2:a.order+10):10;const id="c"+Date.now().toString(36);const d={order,part:a?a.part:(who==="이준호"?"srv":who==="강찬영"?"cicd":who==="이우빈"?"aws":"intro"),slide:"",title:"",who:who!=="all"?who:(a?a.who||"":""),sec:null,text:"",memo:""};S[id]=d;render();st("저장 중…");try{await col.doc(id).set(d);st("저장됨");const n=document.querySelector(`.sc-card[data-id="${id}"] [data-f="title"]`);if(n)n.focus()}catch(e){delete S[id];render();st("칸을 추가하지 못했어요. 페이지 주인 계정인지 확인해 주세요.",true)}}
+g("scList").addEventListener("click",async e=>{const b=e.target.closest("[data-a]"),el=e.target.closest(".sc-card");if(!b||!el||!col)return;const id=el.dataset.id,a=b.dataset.a,l=L(),i=l.findIndex(c=>c.id===id);
+ if(a==="add")return add(id);
+ if(a==="go"){cur=i;return openP()}
+ if(a==="up"||a==="down"){const j=a==="up"?i-1:i+1;if(j<0||j>=l.length)return;const x=l[i],y=l[j],ox=x.order,oy=y.order;S[x.id].order=oy;S[y.id].order=ox;if(x.part!==y.part){S[x.id].part=y.part;save(x.id,{order:oy,part:y.part},true)}else save(x.id,{order:oy},true);save(y.id,{order:ox},true);render();return}
+ if(a==="del"){if(delArm!==id){delArm=id;b.textContent="한 번 더 누르면 삭제";setTimeout(()=>{if(delArm===id){delArm=null;b.textContent="삭제"}},3000);return}delArm=null;const keep=S[id];delete S[id];render();try{await col.doc(id).delete();st("삭제했어요")}catch(err){S[id]=keep;render();st("삭제하지 못했어요.",true)}}});
+g("scPartNav").addEventListener("click",e=>{const a=e.target.closest("[data-p]");if(!a)return;e.preventDefault();const t=g("sc-p-"+a.dataset.p);if(t)t.scrollIntoView({behavior:"smooth"})});
+g("scTabs").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;who=b.dataset.w;cur=0;try{localStorage.setItem("scWho",who)}catch(err){}render();if(!g("scPres").hidden)pres()});
+g("scAddEnd").onclick=()=>add(null);
+const JH_FILL={"s07": {"slide": "8", "text": "첫 번째 파트, 본사 전산실 Linux 서버를 맡은 이준호입니다.\n저는 회사가 실제로 쓰는 서버 세 대를 직접 구축하고, 보안과 백업, 모니터링까지 운영할 수 있는 상태로 만드는 일을 맡았습니다.", "memo": "약 10초"}, "s08": {"slide": "9", "text": "서버는 역할별로 세 대로 나눴습니다.\n관리 서버 mgmt는 설정 자동화와 로그, 모니터링, 백업 사본을 맡고, 서비스 서버 web은 홈페이지와 메일을, 데이터 서버 data는 DB와 첨부파일을 맡습니다.\n한 대에 문제가 생겨도 역할이 섞이지 않도록 나눈 구조입니다.", "memo": "그림의 세 칸을 왼쪽부터 가리키며"}, "s09": {"slide": "10-11", "text": "서버 세 대를 하나씩 손으로 설정하면 빠뜨리는 부분이 생기고, 서버마다 설정이 달라집니다.\n그래서 mgmt에서 Ansible 플레이북 하나로 세 대를 한 번에 설정했습니다.\n세 대 모두 연결을 확인했고, 공통 설정은 실패 없이 적용됐습니다.\n서버를 새로 만들어도 같은 명령 한 번이면 똑같이 맞출 수 있습니다.", "memo": "핵심 숫자: 3대 · failed=0"}, "s10": {"slide": "12-13", "text": "서버를 노리는 가장 흔한 방법은 root 계정 비밀번호를 계속 대입해 보는 것입니다.\n그래서 root 원격 로그인을 막고 rocky 계정만 허용했으며, 로그인은 세 번까지만 시도할 수 있게 했습니다.\n이 정책도 Ansible로 세 대에 똑같이 적용했고, root로 접속하면 거부되고 그 기록이 남는 것까지 확인했습니다.", "memo": "질문 대비: 12/06 점검 때 정책 파일이 비어 있던 것을 발견 → sshd.yml 재적용 → sshd -T로 3대 확인"}, "s11": {"slide": "14-16", "text": "디스크 하나에 모든 걸 넣으면 첨부파일이 늘어날 때 DB까지 같이 멈출 수 있습니다.\n그래서 첨부파일 디스크와 DB 디스크를 나누고, 공간이 부족하면 바로 늘릴 수 있는 LVM으로 만들었습니다.\n첨부파일은 data 서버 한 곳에만 두고 web 서버가 NFS로 빌려 쓰기 때문에, 백업과 이관도 한 곳만 챙기면 됩니다.", "memo": ""}, "s12": {"slide": "17-18", "text": "다음은 회사 홈페이지입니다.\n앱 서버인 Tomcat을 외부에 그대로 열어 두면 공격을 바로 받기 때문에, 외부 접속은 Nginx가 받고 Tomcat은 안쪽에서만 동작하게 했습니다.\n첨부파일을 올릴 때는 파일 해시를 함께 저장해서, AWS로 옮긴 뒤에도 파일이 그대로인지 확인할 수 있게 했습니다.\n이 앱을 팀 표준으로 정해 온프레미스와 AWS가 같은 앱을 씁니다.", "memo": ""}, "s13": {"slide": "19-20", "text": "회사 업무 메일을 외부 서비스가 아닌 우리 서버에서 직접 운영하려고 메일 서버를 만들었습니다.\n메일을 보내고 받는 Postfix와 메일함 역할의 Dovecot을 설치했고, 사내에서만 메일을 보낼 수 있게 막아 스팸 발송에 악용되지 않게 했습니다.\n메일을 보내고 메일함에서 확인하는 것까지 확인했습니다.", "memo": ""}, "s14": {"slide": "21-22", "text": "직원마다 메일 프로그램을 설치하고 설정하는 건 번거롭기 때문에, 브라우저만 있으면 쓸 수 있는 웹메일 Roundcube를 올리고 회사 디자인으로 꾸몄습니다.\n웹에는 꼭 필요한 폴더만 열어 설정 파일을 보호했고, user1이 user2에게 보낸 메일이 받은편지함에 도착하는 것까지 확인했습니다.", "memo": ""}, "s15": {"slide": "없음", "text": "※ 이 슬라이드는 최종 PPT에서 빠졌습니다. 내용은 다음 모니터링 슬라이드 끝에서 한 줄로 말합니다.\nweb과 data 서버의 로그는 mgmt로 실시간 모아 두어서, 서버가 고장 나도 누가 접속했고 무엇이 멈췄는지 한 곳에서 확인할 수 있습니다.", "memo": "넘어가도 되는 칸"}, "s16": {"slide": "23-25", "text": "디스크가 가득 차서 서비스가 멈추는 일을 미리 막고 싶었습니다.\n그래서 세 대의 CPU, 메모리, 디스크 상태를 15초마다 모아 그래프로 보여 주게 했습니다.\n수집은 Prometheus가, 화면은 Grafana가 맡고, 세 대 모두 정상적으로 수집되는 것을 확인했습니다.\n그리고 web과 data의 로그도 mgmt 한 곳으로 모아 두어, 문제가 생기면 한 곳에서 원인을 찾을 수 있습니다.", "memo": "핵심 숫자: 15초 · 3/3 UP"}, "s17": {"slide": "26-27", "text": "백업을 같은 서버에만 두면 그 서버가 고장 날 때 백업도 같이 사라집니다.\n그래서 매일 새벽 2시에 data 서버에서 DB와 첨부파일을 백업하고, 한 시간 뒤 mgmt 서버에 한 벌 더 복사해 둡니다.\n백업으로 실제 복구해 보니 글 개수와 내용, 첨부파일이 원본과 모두 같았습니다.\n테스트 중 VM을 꺼 둔 날은 백업이 빠진다는 것도 발견해서, 12월 3일에 다시 백업하고 사본까지 확인했습니다.", "memo": "질문 대비: 꺼져 있던 날을 자동으로 보충하는 기능은 아직 미구현 (향후 과제)"}, "s18": {"slide": "28", "text": "AWS로 옮긴 뒤 ‘잘 옮겨진 것 같다’가 아니라 숫자로 확인하고 싶었습니다.\n그래서 옮기기 전에 게시글 수와 내용, 첨부파일의 해시를 기준값으로 만들어 두었습니다.\n기준값은 게시글 14건, 첨부 1건, 문의 6건이고, AWS의 DB가 이 값과 같으면 이관 성공입니다.\n실제 대조 결과는 이우빈 님 파트에서 보여 드립니다.", "memo": "핵심 숫자: 게시글 14 · 첨부 1 · 문의 6"}, "s19": {"slide": "29-30", "text": "마지막으로 지금까지 만든 알림과 백업이 실제 장애 때도 작동하는지 확인했습니다.\ndata 서버가 멈춘 것처럼 만들자 몇 분 뒤 슬랙으로 장애 알림이 왔고, 다시 켜자 복구 알림이 왔습니다.\n그동안 mgmt의 백업 사본은 그대로여서, 서버가 멈춰도 데이터는 안전했습니다.", "memo": "질문 대비: 알림까지 걸린 시간은 날마다 2~4분 (12/02 시험 2~3분, 12/06 촬영 약 4분)"}, "s49": {"slide": "64-65", "text": "대시보드는 누군가 계속 보고 있어야 문제를 알 수 있습니다.\n그래서 서버가 죽거나 디스크, CPU, 메모리가 기준을 넘으면 Grafana가 슬랙으로 바로 알려 주게 했습니다.\n잠깐 튀는 값은 무시하고, 문제가 생길 때와 해결됐을 때 모두 알림이 옵니다.\nweb 서버에 일부러 부하를 주어 CPU와 메모리 알림이 오고 복구되는 것까지 확인했습니다.", "memo": "핵심 숫자: 규칙 4개 · CPU 100% · 메모리 92%"}, "s50": {"slide": "66-67", "text": "백업이 실패해도 아무도 모르면 정작 필요할 때 백업이 없을 수 있습니다.\n그래서 매일 백업이 끝나면 성공인지 실패인지 팀 슬랙으로 알려 주게 했습니다.\n처음엔 메일로 받다가 팀 세 명이 한곳에서 보도록 슬랙으로 바꿨고, 실패하면 원인 로그도 함께 옵니다.\n슬랙 주소는 코드에 넣지 않고 서버에만 보관합니다.", "memo": ""}, "s51": {"slide": "68-69", "text": "홈페이지를 AWS로 옮기자 사내 메일 서버로 문의 메일이 오지 않는 문제가 생겼습니다.\n그래서 문의를 먼저 DB에 저장한 뒤, 팀 슬랙으로 알림을 보내도록 바꿨습니다.\n슬랙이 잠깐 안 돼도 문의는 DB에 남고, 실제 문의가 슬랙에 도착하는 것을 확인했습니다.", "memo": ""}};const JH_NEW={"s19v": {"order": 195, "part": "srv", "sec": null, "slide": "31", "title": "시연 영상 · 본사 전산실 서버 운영", "who": "이준호", "text": "지금까지 설명한 내용을 실제 화면으로 보여 드리겠습니다.\n홈페이지와 웹메일, 문의 알림부터 백업, 서버 보안, 모니터링, 장애 감지까지 약 3분 정도의 영상입니다.", "memo": "영상 3:03 · 시간이 부족하면 1:38(⑤ 서버 관리 · 보안)부터 재생"}};
+function jhNeed(){return who==="이준호"&&(Object.keys(JH_FILL).some(id=>S[id]&&!(S[id].text||"").trim())||Object.keys(JH_NEW).some(id=>!S[id]))}
+async function jhFill(){if(!col)return;const b=g("scJh");if(b){b.disabled=true;b.textContent="채우는 중…"}let n=0;
+ try{for(const[id,d]of Object.entries(JH_FILL)){if(S[id]&&!(S[id].text||"").trim()){await col.doc(id).update(d);Object.assign(S[id],d);n++}}
+  for(const[id,d]of Object.entries(JH_NEW)){if(!S[id]){await col.doc(id).set(d);S[id]=Object.assign({},d);n++}}
+  st(`이준호 대본 ${n}칸을 채웠어요`);render()}catch(e){if(b){b.disabled=false;b.textContent="다시 시도"}st("대본을 채우지 못했어요. 페이지 주인 계정인지 확인해 주세요.",true)}}
+async function seed(){if(!col)return;const b=g("scSeed");b.disabled=true;let i=0;try{for(const r of TPL){i++;b.textContent=`만드는 중… ${i} / ${TPL.length}`;await col.doc("s"+String(i).padStart(2,"0")).set({order:i*10,part:r[0],slide:r[1],title:r[2],who:r[3],sec:null,text:"",memo:""})}st("기본 칸을 만들었어요")}catch(e){b.disabled=false;b.textContent="다시 시도";st("칸을 만들지 못했어요. 페이지 주인 계정인지 확인해 주세요.",true)}}
+/* 발표 보기 */
+const deck=g("scDeck");
+function pres(){const l=L();deck.style.setProperty("--fs",fs+"px");
+ deck.innerHTML=l.length?l.map(c=>{const p=pc(c.part);return `<section class="sc-sl" style="--c:${p.c}"><div class="sc-sh"><span class="c">${esc(p.n)}</span>${c.slide?`<span>${esc(c.slide)}쪽</span>`:""}${c.who?`<span>${esc(c.who)}</span>`:""}${c.sec?`<span>${esc(c.sec)}초</span>`:""}</div><h3>${esc(c.title||"제목 없음")}</h3><div class="sc-tx">${(c.text||"").trim()?esc(c.text):'<span class="sc-empty">대본이 아직 비어 있어요</span>'}</div>${(c.memo||"").trim()?`<div class="sc-mm">${esc(c.memo)}</div>`:""}</section>`}).join(""):`<section class="sc-sl"><h3>아직 칸이 없어요</h3></section>`;
+ go(cur,false)}
+function go(i,sm){const n=deck.children.length;cur=Math.max(0,Math.min(n-1,i|0));deck.scrollTo({left:cur*deck.clientWidth,behavior:sm?"smooth":"auto"});num()}
+function num(){g("scN").textContent=`${deck.children.length?cur+1:0} / ${deck.children.length}`;try{localStorage.setItem("scCur",cur)}catch(e){}}
+let sT;deck.addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{if(deck.clientWidth){cur=Math.round(deck.scrollLeft/deck.clientWidth);num()}},120)});
+function openP(){g("scPres").hidden=false;document.body.classList.add("sc-on");pres()}
+function closeP(){g("scPres").hidden=true;document.body.classList.remove("sc-on");const c=L()[cur],el=c&&document.querySelector(`.sc-card[data-id="${c.id}"]`);if(el)el.scrollIntoView({block:"center"})}
+g("scPlay").onclick=openP;g("scClose").onclick=closeP;
+g("scPrev").onclick=()=>go(cur-1,true);g("scNext").onclick=()=>go(cur+1,true);
+const setFs=d=>{fs=Math.max(16,Math.min(40,fs+d));deck.style.setProperty("--fs",fs+"px");try{localStorage.setItem("scFs",fs)}catch(e){}};
+g("scFm").onclick=()=>setFs(-2);g("scFp").onclick=()=>setFs(2);
+const tick=()=>{g("scTmT").textContent=fmt((tAcc+(tOn?Date.now()-t0:0))/1000)};
+g("scTm").onclick=()=>{if(tOn){tAcc+=Date.now()-t0;tOn=false}else{t0=Date.now();tOn=true}tick()};
+g("scTr").onclick=()=>{tAcc=0;t0=Date.now();tick()};
+setInterval(()=>{if(tOn)tick()},1000);
+addEventListener("keydown",e=>{if(g("scPres").hidden)return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1,true)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1,true)}else if(e.key==="Escape")closeP()});
+addEventListener("resize",()=>{if(!g("scPres").hidden)go(cur,false)});
+/* 불러오기 */
+(async()=>{const lt=setTimeout(()=>{if(!ready)st("불러오는 데 시간이 걸려요. 잠시 뒤 새로고침해 주세요.",true)},10000);let db=null;
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){clearTimeout(lt);g("scMeta").textContent="대본을 열 수 없어요";st("로그인한 페이지 주인만 대본을 보고 쓸 수 있어요.",true);g("scList").innerHTML="";return}
+ col=db.collection("script");
+ col.onSnapshot(snap=>{clearTimeout(lt);const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});Object.keys(pend).forEach(id=>{if(n[id])Object.assign(n[id],pend[id])});const re=!ready||sig(n)!==sig(S);S=n;ready=true;if(re)render();else patch();if(!g("scPres").hidden)pres()},err=>{clearTimeout(lt);g("scMeta").textContent="대본을 열 수 없어요";st("이 대본은 페이지 주인만 볼 수 있어요.",true);g("scList").innerHTML=""});
+})();
+}
+</script>
+</body>
+</html>
