@@ -299,6 +299,8 @@ CloudWatch·DB 설정·Pod 로그·소스 코드를 대조해 DB 연결 한도 �
 
 ## 결과물 및 저장소 안내
 
+**[제출 자료 아카이브](docs/submissions/README.md)** · [6일간 의사결정 및 트러블슈팅 기록](docs/submissions/meeting-decisions.md) — 수행계획서, 중간점검, 발표 자료 및 회의록의 제출본 대조와 공개용 기록.
+
 | 경로 | 내용 |
 | --- | --- |
 | [server/](server/) | 서버·애플리케이션·백업 및 검증 |
