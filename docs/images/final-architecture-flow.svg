@@ -32,12 +32,12 @@ text{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Noto Sans KR','Malg
 <path d="M405 514H435" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M405 514H435" class="flow" stroke="#c4a0ff"/>
 <path d="M312 543V575H665V543" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M312 543V575H665V543" class="flow" stroke="#c4a0ff"/>
 <path d="M602 514H632" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/>
-<path d="M722 485V404H707V308" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M722 485V404H707V308" class="flow" stroke="#c4a0ff"/>
+<path d="M722 485V410H605V278H622" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M722 485V410H605V278H622" class="flow" stroke="#c4a0ff"/>
 <path d="M812 514H853" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M812 514H853" class="flow" stroke="#c4a0ff"/>
-<path d="M1035 514H1110V389H508V220" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M1035 514H1110V389H508V220" class="flow" stroke="#c4a0ff"/>
+<path d="M1035 485V458H610V235H508V220" fill="none" stroke="#c4a0ff" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#deploy)"/><path d="M1035 485V458H610V235H508V220" class="flow" stroke="#c4a0ff"/>
 <!-- data and alert -->
 <path d="M576 698H602" fill="none" stroke="#ffc575" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#data)"/><path d="M576 698H602" class="flow" stroke="#ffc575"/>
-<path d="M780 698H807" fill="none" stroke="#65e4b3" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#alert)"/><path d="M780 698H807" class="flow" stroke="#65e4b3"/>
+
 <path d="M1006 698H1030" fill="none" stroke="#65e4b3" stroke-opacity=".3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#alert)"/><path d="M1006 698H1030" class="flow" stroke="#65e4b3"/>
 <!-- nodes -->
 <g><rect x="62" y="160" width="128" height="60" rx="9" fill="#13243a" stroke="#55d9ff" stroke-opacity=".65"/><rect x="71" y="171" width="4" height="38" rx="2" fill="#55d9ff"/><text x="83" y="185" class="node">사용자</text><text x="83" y="204" class="sub">HTTPS</text></g>
