@@ -1,4 +1,4 @@
-![SMOKE · KDT Final Project](docs/images/team-smoke-cover.svg)
+[![SMOKE · KDT Final Project](docs/images/team-smoke-cover.svg)](https://chanyoungkang.github.io/Final_4gl_team_smoke/)
 
 <div align="center">
 
@@ -15,6 +15,25 @@
 [![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins&logoColor=white)](#cicd-및-배포-안정성)
 
 </div>
+
+<p align="center"><a href="https://chanyoungkang.github.io/Final_4gl_team_smoke/"><strong>🌐 프로젝트 포트폴리오</strong></a> · <a href="https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#architecture">인터랙티브 아키텍처</a> · <a href="https://chanyoungkang.github.io/Final_4gl_team_smoke/demo/index.html">배포 시뮬레이터</a> · <a href="https://www.youtube.com/watch?v=oy39zR8fQdY">전체 시연 영상</a></p>
+
+<p align="center"><a href="#시스템-아키텍처">시스템 설계</a> · <a href="#팀-구성-및-역할">팀 구성</a> · <a href="#통합-운영-및-성능-검증">성능 개선</a> · <a href="#결과물-및-저장소-안내">기술 문서</a></p>
+
+## 주요 검증 성과
+
+| 검증 항목 | 실측 결과 |
+| --- | --- |
+| HTTPS 전환·복귀 | **698/698** 요청 성공 (세 번의 별도 시험 표본 합계) |
+| 신규 버전 전환 확인 | **23.55초** |
+| 자동 롤백 확인 | **25.09초** (합성 실패 시험) |
+| 1,000 VU HTTP 503 | **4,618건 → 0건** |
+| P95 응답시간 | **1,550 → 200.73ms (87.05% 감소)** |
+| 1,500 VU 조회 시험 | **60초 통과**, 83,125/83,183 HTTP 200, 1,363.49 RPS |
+| 데이터 이관 | 게시글 14건 · 첨부 정보 1건 · 문의 6건 대조 |
+| 공개 첨부파일 무결성 | 원본·다운로드 189,525 bytes 및 SHA-256 일치 |
+
+전환·복귀 확인 시간은 전체 배포 시간이 아니다. 부하 시험은 캐시 활성화 공지 목록 GET 단기 시나리오이며 VU는 실제 사용자 수가 아니다.
 
 ## 최종 프로젝트 통합 시연 영상
 
@@ -37,7 +56,7 @@
 | 자료 | 내용 | 바로가기 |
 | --- | --- | --- |
 | 프로젝트 아키텍처 대시보드 · 이준호 | 시나리오, 전체 구성도, 요구사항, 팀 인계 및 프로젝트 설계 자료 | [웹에서 열기](https://chanyoungkang.github.io/Final_4gl_team_smoke/showcase.html#scenario) · [HTML 원본](docs/showcase.html) |
-| Blue/Green 배포 시뮬레이터 · 강찬영 | 후보 검증, 정상 전환, 실패 시 자동 롤백 흐름 | [웹에서 열기](https://smoke-release-lab.chanyoungcplus.chatgpt.site) · [오프라인 소스](docs/demo/) |
+| Blue/Green 배포 시뮬레이터 · 강찬영 | 후보 검증, 정상 전환, 실패 시 자동 롤백 흐름 | [웹에서 열기](https://chanyoungkang.github.io/Final_4gl_team_smoke/demo/index.html) · [오프라인 소스](docs/demo/) |
 
 아키텍처 대시보드는 Claude Artifact를 GitHub Pages에 배포한 정적 보존본이다. 내부 체크리스트와 비용 기록은 브라우저별 로컬 저장이며, 기존 설계 및 발표 준비 당시 내용은 최종 실측 결과와 구분한다. 최종 프로젝트 결과는 이 README와 통합 시연 영상을 기준으로 한다.
 
@@ -52,21 +71,6 @@
 | 수동 배포와 복구 지연 | Jenkins·Ansible·Blue/Green, 운영 승인, 자동 복귀 |
 | 운영 정보의 분산 | 서버·AWS·CI/CD 알림을 Slack 공용 채널로 통합 |
 | 고부하 HTTP 503 | k6·CloudWatch·코드 대조, 연결 구조 개선 및 재검증 |
-
-## 주요 검증 성과
-
-| 검증 항목 | 실측 결과 |
-| --- | --- |
-| HTTPS 전환·복귀 | **698/698** 요청 성공 (세 번의 별도 시험 표본 합계) |
-| 신규 버전 전환 확인 | **23.55초** |
-| 자동 롤백 확인 | **25.09초** (합성 실패 시험) |
-| 1,000 VU HTTP 503 | **4,618건 → 0건** |
-| P95 응답시간 | **1,550 → 200.73ms (87.05% 감소)** |
-| 1,500 VU 조회 시험 | **60초 통과**, 83,125/83,183 HTTP 200, 1,363.49 RPS |
-| 데이터 이관 | 게시글 14건 · 첨부 정보 1건 · 문의 6건 대조 |
-| 공개 첨부파일 무결성 | 원본·다운로드 189,525 bytes 및 SHA-256 일치 |
-
-전환·복귀 확인 시간은 전체 배포 시간이 아니다. 부하 시험은 캐시 활성화 공지 목록 GET 단기 시나리오이며 VU는 실제 사용자 수가 아니다.
 
 ## 팀 구성 및 역할
 
@@ -95,7 +99,8 @@
 | 성능 검증 | [503 장애 분석 및 개선 결과](cicd/verification/1202-performance-final.md) · [성능 실측 CSV](cicd/verification/1202-performance-observed.csv) |
 | 통합 운영 | [Slack 알림 구축](server/docs/1130-slack-alerts-guide.md) · [AWS 비용 관리](aws/operations/1202-cost-monitoring.md) |
 
-### 논리 구성도
+<details>
+<summary>Mermaid 논리 구성도 펼치기</summary>
 
 ```mermaid
 flowchart LR
@@ -135,6 +140,8 @@ flowchart LR
 ```
 
 최종 발표 기준 논리 구성도. ALB HTTPS는 ACM 인증서를 사용한다. Blue/Green은 동시에 준비하되 운영 트래픽은 한 슬롯에 전달한다. RDS·EFS·Redis 공유 및 S3 다운로드 경로를 구분한다.
+
+</details>
 
 ## Linux 서버 및 사내 개발망
 
@@ -202,9 +209,9 @@ flowchart LR
 
 ### Blue/Green 실환경 검증
 
-[![Blue/Green 전환 및 복귀 설계 애니메이션](docs/images/blue-green-flow.gif)](https://smoke-release-lab.chanyoungcplus.chatgpt.site)
+[![Blue/Green 전환 및 복귀 설계 애니메이션](docs/images/blue-green-flow.gif)](https://chanyoungkang.github.io/Final_4gl_team_smoke/demo/index.html)
 
-[배포 설계 시뮬레이터](https://smoke-release-lab.chanyoungcplus.chatgpt.site) · [오프라인 시뮬레이터](docs/demo/) · [실측 로그](cicd/verification/1202-final-release.md)
+[배포 설계 시뮬레이터](https://chanyoungkang.github.io/Final_4gl_team_smoke/demo/index.html) · [오프라인 시뮬레이터](docs/demo/) · [실측 로그](cicd/verification/1202-final-release.md)
 
 | 시험 | 전환 확인 | 복귀 확인 | HTTPS 요청 |
 | --- | ---: | ---: | ---: |
