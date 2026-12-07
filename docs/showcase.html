@@ -606,7 +606,7 @@ window.__SMOKE_SEED = {"script-final-89":{"p001":{"order":10,"part":"intro","sli
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="페이지 이동"><div class="in"><a class="brand" href="./" aria-label="SMOKE 포트폴리오 홈">SMOKE <span> / ENGINEERING</span></a><a href="#scenario" data-v="scenario"><span>1</span>시나리오 · 팀 협업</a><a href="#architecture" data-v="architecture"><span>2</span>전체 아키텍처</a><a href="#progress" data-v="progress"><span>3</span>진행도 · 체크리스트</a><a href="#srs" data-v="srs"><span>4</span>요구사항 명세서</a><a href="#cost" data-v="cost"><span>5</span>AWS 비용</a><a href="#bg" data-v="bg"><span>6</span>블루그린 배포</a><a href="#script" data-v="script"><span>7</span>발표 대본</a></div></nav>
+<nav class="nav" aria-label="페이지 이동"><div class="in"><a class="brand" href="./" aria-label="SMOKE 포트폴리오 홈">SMOKE <span> / ENGINEERING</span></a><a href="#scenario" data-v="scenario"><span>1</span>시나리오 · 팀 협업</a><a href="#architecture" data-v="architecture"><span>2</span>전체 아키텍처</a><a href="#progress" data-v="progress"><span>3</span>진행도 · 체크리스트</a><a href="#srs" data-v="srs"><span>4</span>요구사항 명세서</a><a href="#cost" data-v="cost"><span>5</span>AWS 비용</a><a href="#bg" data-v="bg"><span>6</span>블루그린 배포</a><a href="#script" data-v="script"><span>7</span>발표 대본</a><a href="#presentation" data-v="presentation"><span>8</span>최종 발표자료</a></div></nav>
 <div class="wrap">
 
 <header>
@@ -898,6 +898,7 @@ body.sc-on{overflow:hidden}
 <div class="sc-note" style="margin:14px 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div><strong style="color:var(--ink);font-size:16px">최종 발표 자료 · PowerPoint</strong><div style="margin-top:4px">89장 · 시연 영상 5편 포함 · 발표 대본과 동일한 페이지 순서</div></div>
+    <a class="sc-b" href="#presentation" style="text-decoration:none">슬라이드 전체 보기</a>
     <a class="sc-b pri" id="scPptDownload" href="presentation/SMOKE_Final.pptx" download="SMOKE_Final.pptx" hidden style="text-decoration:none">최종 PPT 다운로드</a>
   </div>
   <div id="scPptStatus" role="status" style="margin-top:8px">PPT 파일 등록 상태 확인 중…</div>
@@ -932,6 +933,54 @@ body.sc-on{overflow:hidden}
 </div>
 </section>
 
+<section class="view" id="v-presentation" hidden>
+<style>
+#v-presentation .ppt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0}
+#v-presentation .ppt-head h2{margin:0;font-size:clamp(24px,3vw,34px)}
+.ppt-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ppt-actions a,.ppt-actions button,.ppt-actions select,.ppt-actions input,.ppt-jump button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 13px;text-decoration:none;cursor:pointer;min-height:42px}
+.ppt-actions .primary{background:var(--ink);color:white;border-color:var(--ink)}
+.ppt-actions button:disabled{opacity:.4;cursor:default}
+.ppt-shell{background:#fff;border:1px solid var(--line);border-radius:15px;padding:clamp(12px,2vw,24px);display:grid;gap:14px}
+.ppt-jump{display:flex;flex-wrap:wrap;gap:6px}
+.ppt-jump button{font-size:12px;min-height:36px;padding:6px 9px}
+.ppt-stage{background:#141922;border-radius:10px;aspect-ratio:16/9;position:relative;display:grid;place-items:center;overflow:hidden}
+.ppt-stage img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}
+.ppt-stage img[hidden]{display:none}
+.ppt-status{color:#e3e8f0;text-align:center;padding:18px;font-size:14px}
+.ppt-stage:fullscreen{width:100vw;height:100vh;border-radius:0}
+.ppt-stage:fullscreen img{object-fit:contain}
+.ppt-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ppt-meta h3{margin:2px 0;font-size:clamp(17px,2vw,22px)}
+.ppt-meta small{color:var(--muted)}
+.ppt-thumbs{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 10px;scroll-snap-type:x proximity}
+.ppt-thumbs button{flex:0 0 124px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);text-align:left;overflow:hidden;padding:4px;cursor:pointer;scroll-snap-align:center}
+.ppt-thumbs button[aria-current=true]{border:2px solid #087d71;background:#e6f2f0}
+.ppt-thumbs img{width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:#edf2f7;display:block}
+.ppt-thumbs span{display:block;font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px}
+.ppt-script-preview{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:16px;white-space:pre-wrap;line-height:1.75}
+.smoke-slide-preview{margin:9px 0 12px;display:block;width:min(100%,760px);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f0f3f7;padding:0;cursor:zoom-in;text-align:left;color:var(--ink)}
+.smoke-slide-preview img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.smoke-slide-preview span{display:block;font-size:12px;font-weight:650;padding:7px 10px}
+.sc-sl .smoke-slide-preview{max-width:620px;margin:0 auto 14px}
+.smoke-slide-preview[hidden]{display:none}
+#smokeSlideDialog{max-width:min(96vw,1440px);max-height:94vh;width:100%;border:0;padding:12px;border-radius:12px;background:#fff;color:#17263a}
+#smokeSlideDialog::backdrop{background:#101828dd}
+#smokeSlideDialog img{display:block;max-height:80vh;max-width:100%;margin:auto;object-fit:contain}
+#smokeSlideDialog header{display:flex!important;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;padding:0}
+@media(max-width:700px){.ppt-thumbs button{flex-basis:104px}.ppt-actions button,.ppt-actions a,.ppt-actions select{font-size:12px;padding:8px}.sc-sl .smoke-slide-preview{max-width:100%}.ppt-meta{align-items:flex-start}}
+</style>
+<div class="ppt-head"><div><div class="eyebrow">TEAM SMOKE · FINAL PRESENTATION</div><h2>최종 발표자료</h2><p style="color:var(--muted);margin:5px 0">최종 PPT 89장 · 슬라이드별 발표 대본 연동</p></div><div class="ppt-actions"><a href="#script">발표 대본</a><a class="primary" href="presentation/SMOKE_Final.pptx" download="SMOKE_Final.pptx">PPT 원본 다운로드</a></div></div>
+<div class="ppt-shell">
+<div class="ppt-jump" id="pptJump" aria-label="발표 구간 바로가기"></div>
+<div class="ppt-meta"><div><small id="pptWho"></small><h3 id="pptTitle">최종 발표자료</h3></div><div class="ppt-actions"><select id="pptSelect" aria-label="슬라이드 선택"></select><button type="button" id="pptFull">전체 화면</button></div></div>
+<div class="ppt-stage" id="pptStage"><span class="ppt-status" id="pptStatus" role="status">슬라이드 불러오는 중…</span><img id="pptImage" alt="발표 슬라이드" hidden></div>
+<div class="ppt-meta"><div class="ppt-actions"><button type="button" id="pptPrev">◀ 이전</button><strong id="pptCount" aria-live="polite">1 / 89</strong><button type="button" id="pptNext">다음 ▶</button></div><div class="ppt-actions" id="pptVideo"></div><small>← → 방향키로 이동</small></div>
+<div class="ppt-thumbs" id="pptThumbs" aria-label="슬라이드 목록"></div>
+<details open><summary style="cursor:pointer;font-weight:750;padding:6px 0">이 페이지 발표 대본</summary><div class="ppt-script-preview" id="pptText"></div></details>
+</div>
+</section>
+<dialog id="smokeSlideDialog"><header><strong id="smokeSlideDialogTitle">슬라이드 확대</strong><button class="sc-b" type="button" id="smokeSlideClose">닫기 ×</button></header><img id="smokeSlideLarge" alt="확대된 슬라이드"></dialog>
 <section class="view" id="v-bg" hidden>
 <div class="sec"><span class="no">01</span><h2>블루그린 배포 · 자동 롤백</h2><p>강찬영 파트의 무중단 배포가 어떻게 움직이는지 재생해서 보여줘요. 발표 때 실제 시연 전에 흐름을 설명하는 용도예요.</p></div>
 <div class="card bgw">
@@ -1660,8 +1709,8 @@ const CHECK=(function(){
 
 /* ============ 페이지 전환 ============ */
 function route(){
-  const h=location.hash.slice(1),v=["architecture","progress","srs","cost","bg","script"].includes(h)?h:"scenario";
-  ["scenario","architecture","progress","srs","cost","bg","script"].forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
+  const h=location.hash.slice(1),v=["architecture","progress","srs","cost","bg","script","presentation"].includes(h)?h:"scenario";
+  ["scenario","architecture","progress","srs","cost","bg","script","presentation"].forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
   document.body.dataset.v=v;
   if(v==="architecture")requestAnimationFrame(()=>CHECK.renderDiagram());
   document.querySelectorAll(".nav a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -1721,6 +1770,7 @@ async function flush(id){if(busy[id]||!pend[id]||!col)return;const p=pend[id];de
 function card(c){const p=pc(c.part),a=x=>esc(c[x]==null?"":c[x]),i=esc(c.id);
  return `<article class="sc-card" style="--c:${p.c}" data-id="${i}">
  <div class="sc-row"><label>쪽<input data-f="slide" value="${a("slide")}" placeholder="예: 8"></label><label>슬라이드 제목<input data-f="title" value="${a("title")}"></label><label>발표자<input data-f="who" value="${a("who")}"></label><label>시간(초)<input data-f="sec" type="number" min="0" step="5" inputmode="numeric" value="${a("sec")}"></label></div>
+ ${window.smokeSlidePreview(c.slide,c.title)}
  <label>대본<textarea data-f="text" rows="4" placeholder="이 슬라이드에서 말할 내용을 적어 주세요">${a("text")}</textarea></label>
  <label>메모 · 키워드 · 다음 장으로 넘어가는 말<input data-f="memo" value="${a("memo")}"></label>
  <div class="sc-act"><select data-f="part" aria-label="파트">${Object.keys(PT).map(k=>`<option value="${k}"${k===c.part?" selected":""}>${esc(PT[k].n)}</option>`).join("")}</select><span class="sp"></span><button type="button" class="sc-b sm" data-a="up">위로</button><button type="button" class="sc-b sm" data-a="down">아래로</button><button type="button" class="sc-b sm" data-a="add">아래에 칸 추가</button><button type="button" class="sc-b sm" data-a="go">여기부터 발표 보기</button><button type="button" class="sc-b sm warn" data-a="del">삭제</button></div></article>`}
@@ -1752,7 +1802,7 @@ async function seed(){if(!col)return;const b=g("scSeed");if(b)b.disabled=true;tr
 /* 발표 보기 */
 const deck=g("scDeck");
 function pres(){const l=L();deck.style.setProperty("--fs",fs+"px");
- deck.innerHTML=l.length?l.map(c=>{const p=pc(c.part);return `<section class="sc-sl" style="--c:${p.c}"><div class="sc-sh"><span class="c">${esc(p.n)}</span>${c.slide?`<span>${esc(c.slide)}쪽</span>`:""}${c.who?`<span>${esc(c.who)}</span>`:""}${c.sec?`<span>${esc(c.sec)}초</span>`:""}</div><h3>${esc(c.title||"제목 없음")}</h3><div class="sc-tx">${(c.text||"").trim()?esc(c.text):'<span class="sc-empty">대본이 아직 비어 있어요</span>'}</div>${(c.memo||"").trim()?`<div class="sc-mm">${esc(c.memo)}</div>`:""}</section>`}).join(""):`<section class="sc-sl"><h3>아직 칸이 없어요</h3></section>`;
+ deck.innerHTML=l.length?l.map(c=>{const p=pc(c.part);return `<section class="sc-sl" style="--c:${p.c}"><div class="sc-sh"><span class="c">${esc(p.n)}</span>${c.slide?`<span>${esc(c.slide)}쪽</span>`:""}${c.who?`<span>${esc(c.who)}</span>`:""}${c.sec?`<span>${esc(c.sec)}초</span>`:""}</div><h3>${esc(c.title||"제목 없음")}</h3>${window.smokeSlidePreview(c.slide,c.title)}<div class="sc-tx">${(c.text||"").trim()?esc(c.text):'<span class="sc-empty">대본이 아직 비어 있어요</span>'}</div>${(c.memo||"").trim()?`<div class="sc-mm">${esc(c.memo)}</div>`:""}</section>`}).join(""):`<section class="sc-sl"><h3>아직 칸이 없어요</h3></section>`;
  go(cur,false)}
 function go(i,sm){const n=deck.children.length;cur=Math.max(0,Math.min(n-1,i|0));deck.scrollTo({left:cur*deck.clientWidth,behavior:sm?"smooth":"auto"});num()}
 function num(){g("scN").textContent=`${deck.children.length?cur+1:0} / ${deck.children.length}`;try{localStorage.setItem("scCur",cur)}catch(e){}}
@@ -1777,6 +1827,64 @@ addEventListener("resize",()=>{if(!g("scPres").hidden)go(cur,false)});
  col.onSnapshot(snap=>{clearTimeout(lt);const n={};snap.docs.forEach(d=>{n[d.id]=d.data()});Object.keys(pend).forEach(id=>{if(n[id])Object.assign(n[id],pend[id])});const re=!ready||sig(n)!==sig(S);S=n;ready=true;if(re)render();else patch();if(!g("scPres").hidden)pres()},err=>{clearTimeout(lt);g("scMeta").textContent="대본을 열 수 없어요";st("이 이 페이지는 공개입니다.",true);g("scList").innerHTML=""});
 })();
 }
+</script>
+<script>
+(function(){
+  const by=id=>document.getElementById(id), seed=window.__SMOKE_SEED["script-final-89"], slides=Object.values(seed).sort((a,b)=>Number(a.slide)-Number(b.slide));
+  const url=n=>"presentation/slides/slide-"+String(n).padStart(3,"0")+".webp";
+  const safe=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  window.smokeSlidePreview=function(page,title){
+    const n=Number(page);
+    if(!Number.isInteger(n)||n<1||n>89)return "";
+    return '<button class="smoke-slide-preview" type="button" data-slide-preview="'+n+'"><img loading="lazy" decoding="async" src="'+url(n)+'" alt="'+n+'쪽 '+safe(title)+'" onerror="this.parentElement.hidden=true"><span>'+n+'쪽 · 클릭하여 확대</span></button>';
+  };
+  const dlg=by("smokeSlideDialog");
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-slide-preview]");if(!b)return;
+    const n=Number(b.dataset.slidePreview);if(!Number.isInteger(n)||n<1||n>89)return;
+    by("smokeSlideDialogTitle").textContent=n+"쪽 · "+slides[n-1].title;
+    by("smokeSlideLarge").src=url(n);if(!dlg.open)dlg.showModal();
+  });
+  by("smokeSlideClose").onclick=()=>dlg.close();
+  dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+  let n=1, started=false;
+  const image=by("pptImage"), status=by("pptStatus");
+  const select=by("pptSelect"), thumb=by("pptThumbs");
+  const groups=[[1,"도입"],[8,"Linux 서버"],[33,"개발망"],[39,"AWS"],[51,"CI/CD"],[62,"Slack"],[72,"부하 시험"],[87,"마무리"]];
+  const videos={6:"소개영상.mp4",60:"cicd.mp4",86:"부하테스트.mp4"};
+  function init(){
+    if(started)return;started=true;
+    groups.forEach(([page,label])=>{const b=document.createElement("button");b.type="button";b.textContent=page+" · "+label;b.onclick=()=>go(page);by("pptJump").append(b)});
+    slides.forEach(c=>{
+      const p=Number(c.slide);const o=document.createElement("option");o.value=p;o.textContent=p+"쪽 · "+c.title;select.append(o);
+      const b=document.createElement("button");b.type="button";b.dataset.page=p;b.title=p+"쪽 · "+c.title;
+      const im=document.createElement("img");im.loading="lazy";im.decoding="async";im.src=url(p);im.alt=p+"쪽";im.onerror=()=>{im.style.visibility="hidden"};
+      const label=document.createElement("span");label.textContent=p+" · "+c.title;b.append(im,label);b.onclick=()=>go(p);thumb.append(b);
+    });
+    select.onchange=()=>go(Number(select.value));
+    by("pptPrev").onclick=()=>go(n-1);by("pptNext").onclick=()=>go(n+1);
+    by("pptFull").onclick=()=>{const stage=by("pptStage");if(document.fullscreenElement){document.exitFullscreen?.()}else if(stage.requestFullscreen){stage.requestFullscreen().catch(()=>{by("smokeSlideLarge").src=url(n);by("smokeSlideDialogTitle").textContent=n+"쪽";dlg.showModal()})}else{by("smokeSlideLarge").src=url(n);by("smokeSlideDialogTitle").textContent=n+"쪽";dlg.showModal()}};
+    image.onload=()=>{image.hidden=false;status.hidden=true};
+    image.onerror=()=>{image.hidden=true;status.hidden=false;status.textContent="슬라이드 이미지가 아직 등록되지 않았습니다. 원본 PPT를 다운로드해 확인할 수 있습니다."};
+    go(1);
+  }
+  function go(page){
+    if(!Number.isFinite(page))return;
+    n=Math.min(89,Math.max(1,Math.trunc(page)));const c=slides[n-1];
+    by("pptTitle").textContent=c.title;by("pptWho").textContent=n+"쪽 · "+c.who;
+    by("pptCount").textContent=n+" / 89";select.value=n;
+    by("pptPrev").disabled=n===1;by("pptNext").disabled=n===89;
+    by("pptText").textContent=c.text+(c.memo?"\n\n진행 메모 · "+c.memo:"");
+    const target=url(n);if(image.getAttribute("src")!==target){image.hidden=true;status.hidden=false;status.textContent="슬라이드 불러오는 중…";image.src=target}
+    thumb.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-current",Number(b.dataset.page)===n?"true":"false")});
+    const active=thumb.querySelector('[aria-current="true"]');if(active)thumb.scrollLeft=Math.max(0,active.offsetLeft-thumb.offsetLeft-thumb.clientWidth/2+active.clientWidth/2);
+    const v=by("pptVideo");v.replaceChildren();if(videos[n]){const a=document.createElement("a");a.href="presentation/"+videos[n];a.target="_blank";a.rel="noopener";a.textContent="시연 영상 재생";v.append(a)}
+  }
+  function onRoute(){if(location.hash==="#presentation")init()}
+  window.addEventListener("hashchange",onRoute);
+  document.addEventListener("keydown",e=>{if(location.hash!=="#presentation"||!started||dlg.open||/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName||""))return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(n+(e.key==="ArrowRight"?1:-1))}});
+  onRoute();
+})();
 </script>
 </body>
 </html>
