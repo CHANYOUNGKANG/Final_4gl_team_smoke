@@ -12,6 +12,10 @@
 | [migration/](migration/) | RDS·S3 이관 절차와 원본 대조 결과 |
 | [operations/](operations/) | 전환·복귀 스크립트, 복구 시간과 실제 비용 기록 |
 
+## 2026-12-07 — 종료 정리 및 최종 발표
+
+[종료 정리·발표 대조](operations/1207-closeout-and-presentation.md) · [실제 삭제 전 출력 발췌](verification/1207-cleanup-preflight-observed.log) · [공동 일지](../docs/daily/1207.md). 실제 사용자 첨부에서 Terraform 작업 디렉터리 및 Helm lock 오류, Ansible destroy 계획, 삭제 전 EKS 2 Ready·TGB 2·PV/PVC Bound·예약 작업 정지를 확인했다. 후속 사용자 CLI 결과의 검색 요약은 주요 자원 없음·기본 VPC 잔존이나 최종 출력 전문은 미확보. Support 예외 해지 요청 제출, 최종 승인/청구 미확인. 89장 발표본 및 [PR #83](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/83) 원고 반영을 대조했다. 아래 구축/실측 내용은 과거 결과로 보존하며 현재 가동을 뜻하지 않는다. 공식 구축 이정표 8/8 유지.
+
 ## 2026-12-05 — 개인 시연 합본 및 공개 첨부 재확인 (12/06 회수)
 
 [시연 원본 분석·화면 전사](operations/1205-demo-final-review.md) · [공동 일지](../docs/daily/1205.md). 115초 합본 실제 파일 확인, 두 AZ 앱 서브넷과 Blue/Green 각 READY 2/2 표시, 과거 재분산·이관 기록 활용, 12/05 23:53:28 파일 크기·SHA-256 일치 화면 확인. 신규 AWS 구축이나 운영 전환 실적 아님. 기존 8/8 유지.

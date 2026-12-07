@@ -8,6 +8,15 @@
 
 ---
 
+## 2026-12-07 — 종료 정리 및 최종 발표 자료 대조
+
+- **실제 원문:** 프로젝트 첨부 텍스트 2개(117행/206행)를 열람했다. root에서 Terraform 경로가 없어 state 없음 및 No changes가 나온 오류와 kubectl context 미설정을 확인. ec2-user 실제 경로에서는 EKS state 2개, Ansible state 1개 및 destroy 계획 1개 확인. EKS Helm dependency lock 오류는 당시 미해결 출력이다. 삭제 전 EKS 워커 2대 Ready, TGB 2개, PV/PVC 5Gi RWX Bound·Retain, CronJob 2개 Suspend=True·Active=0 확인.
+- **후속 보고:** 15:28:57 KST 사용자 최종 CLI 결과의 검색 요약은 주요 AWS 자원 없음·Backup 복구지점 0·기본 VPC 잔존. 명령별 최종 출력 전문 미확보로 독립 검증 완료가 아니다. 15:39:24 Support 예외 해지 요청 답변 제출, 최종 승인·환불 미확인. Cloudflare는 팀원 범위.
+- **발표 산출물:** 89장 PPT 파싱 본문 및 낭독용 TXT 82행을 대조. 담당 33~50장·70~71장, 약 8분 목표(영상 160초 계획). [PR #83](https://github.com/CHANYOUNGKANG/Final_4gl_team_smoke/pull/83) 및 최신 main의 발표 HTML 원고 반영 확인. 93장 제출본과 번호 구분.
+- **범위:** 종료 정리와 산출물 문서화이며 이번 게시에서 AWS 재실행 없음. 과거 구축 점수 8/8 유지; 가동 상태나 최종 비용 0을 보장하지 않는다.
+- **다음 작업:** 지원팀 승인·청구 반영, Route 53/CloudFront/ALB/NAT/EIP 등 글로벌·리전별 최종 목록 및 IAM 잔여 권한 확인, 발표 준비. 기존 실행 증거 보존.
+- **증빙:** [상세 정리](operations/1207-closeout-and-presentation.md) · [실제 삭제 전 출력 발췌](verification/1207-cleanup-preflight-observed.log) · [공동 일지](../docs/daily/1207.md). 신규 이미지 0장, 미검수 PPT 및 원본 로그 미게시.
+
 ## 2026-12-05 — 개인 시연 합본 및 공개 첨부 재확인 (12/06 회수)
 
 - **실제로 확인한 결과:** 합본 MP4 115초, 23개 샘플 프레임·110초 원본 프레임 확인. Fedora 시험 브랜치 로컬·원격 SHA 일치, VPC 두 AZ 앱 서브넷, Blue/Green 각 READY 2/2 표시, 과거 12/01 Pod 재분산·11/27 이관 수치 활용. 23:53:28 KST 다운로드 비교 화면에서 189,525 bytes 및 전체 SHA-256 일치, 11/27 기준과 동일.
