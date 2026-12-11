@@ -4,6 +4,10 @@
 
 **규칙**　민감값을 가린 사본(`*-masked.png`)만 링크한다. 슬라이드 설명은 “무엇을 했다”가 아니라 **“이 화면이 무엇을 증명하는가”**로 쓴다.
 
+## DAY7 최종 발표 및 시연 준비 (12/04)
+
+[CI/CD 최종 발표·공동 시연 준비](cicd-day7-final-demo.md) — 기존 실측·마스킹 캡처 연결 및 공동 장면 인계 기준. 신규 실행 또는 녹화 완료 아님.
+
 ## 최신 CI/CD 발표 인계 (12/02)
 
 [강찬영 대표 트러블슈팅·슬라이드 구성](cicd-day5-storyboard.md) · [최종 성능 그래프](../../cicd/evidence/1202-performance-final.svg) · [AS-IS/TO-BE](../../cicd/evidence/1202-pool-architecture.svg) · [실제 마스킹 캡처 32장](../../cicd/evidence/1202-afternoon-screenshot-index.md). 1,000 VU 동일조건 503 4,618→0, 1,500 VU PASS, 2,000 VU 자동 중단. 오전의 무중단/롤백 근거와 분리해 발표한다.
