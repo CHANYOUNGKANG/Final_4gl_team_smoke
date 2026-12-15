@@ -2,6 +2,10 @@
 
 최신 항목이 맨 위. 항목마다 **확인한 결과(직접 실행·관찰한 것만) · 막힌 부분 · 다음 작업 · 증빙**을 남긴다. 캡처는 민감값을 가린 사본만 [evidence/](evidence/)에 둔다.
 
+## 2026-12-04 · DAY7 최종 발표·시연 준비
+
+- [DAY7 발표 및 시연 준비](../docs/presentation/cicd-day7-final-demo.md): 팀 합본 구성과 CI/CD·공동 부하 검증의 역할 정리, 기존 실측·캡처 연결, 팀원별 자체평가 구성 요청 및 공동 촬영 인계 기준 기록. AWS PR #73은 main 병합 확인, 전일 CI/CD 발표 검토 PR #71은 별도 상태 유지. 신규 운영 배포·부하 시험·실제 녹화는 미확인. 공식 CI/CD 8/8 및 팀 24/32 유지; 신규 점수 가산 없음.
+
 ## 2026-12-02 · DAY5 오후 — 대표 트러블슈팅 및 부하 시험 종료
 
 - [상세](verification/1202-performance-final.md) · [CSV](verification/1202-performance-observed.csv) · [CI50](verification/1202-ci50-excerpt.log) · [발표 가이드](../docs/presentation/cicd-day5-storyboard.md). PR63 병합, 25/25 테스트, ECR digest, Blue 72c29ee 운영; Redis env 복구 및 양쪽 DB_POOL_MAX=4. 500m/1000m A/B 및 500m 복원. 1,000 VU 503 4,618→0, P95 1550→200.73ms, 1,500 VU 60초 PASS(83,183건), 2,000 VU 12초 FAIL(636 status0), 최종 health UP/Pod4 restart0. 원인 미확정/팀원 보고/실측을 구분. 설정 정합성 사전 검사 미구현, 추가 시험 종료. 점수 임의 변경 없음.
